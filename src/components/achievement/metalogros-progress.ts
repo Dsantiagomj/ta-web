@@ -8,6 +8,7 @@
 // El botón «Juegas con …» vive en `.mt-who` y se muda a la cabecera de la zona que se abra
 // (metalogros-zones.ts la marca con `data-open`). Pinta la lista de zonas, el mapa y cada logro.
 
+import { cityProgress, type CityProgress, type Progress } from './metalogros-city-progress'
 import { achievementDoneStrings } from './page/done-strings'
 import {
   paintPlayNow,
@@ -18,6 +19,7 @@ import {
   type Player,
 } from '@/components/game/play-now'
 import { openPlaySelect, type PlaySelect } from '@/components/game/play-select'
+import { questDoneStrings } from '@/components/game/quest-done-strings'
 import { guideWhoStrings } from '@/components/game/guide-who-strings'
 import type { QuestPage } from '@/components/game/quest-done-island'
 import type { Target } from '@/components/game/team-parts'
@@ -36,7 +38,7 @@ import { localStore } from '@/lib/browser-storage/storage'
 import { onCharacterChange, type Character } from '@/lib/checklists/progress/character'
 import { readRecent } from '@/lib/checklists/progress/character-list'
 import { isQuestDone } from '@/lib/checklists/progress/quest-done'
-import { isMarkDone } from '@/lib/checklists/progress/quest-mark'
+import { isMarkDone, type QuestMark } from '@/lib/checklists/progress/quest-mark'
 import { readProgress } from '@/lib/checklists/progress/store'
 
 import '@/components/game/team.css'
@@ -56,7 +58,8 @@ function el(tag: string, className: string, text = '') {
 
 const goalsOf = (section: HTMLElement) => [...section.querySelectorAll<HTMLElement>('.wm-goal')]
 const requirements = (goal: HTMLElement): AchievementRows => {
-  const link = goal.querySelector<HTMLElement>(':scope > a')
+  // Uno de alineamiento se despliega: sus misiones van en su `details` (MetalogrosCities.tsx).
+  const link = goal.querySelector<HTMLElement>(':scope > a, :scope > details')
   return { rows: link?.dataset.logro, more: link?.dataset.mas !== undefined }
 }
 
@@ -81,6 +84,8 @@ interface Zone {
   /** Lo que se enciende con la zona completa: su sitio en la lista, en el mapa y su contorno. */
   row: HTMLElement | null
   counted: number
+  /** Alineamiento: se marca y se cuenta por misión. */
+  cities: CityProgress | null
 }
 
 /**
@@ -101,6 +106,10 @@ export function startMetalogrosProgress(host: HTMLElement, page: QuestPage): () 
         goals.map(({ needs }) => needs),
         () => false,
       ).total,
+      cities: cityProgress(section, {
+        circle: ({ row, name, mark }, on) => paintQuest(row, name, mark, on),
+        repaint: () => paint(),
+      }),
     }
   })
   const opened = () => zones.find(({ section }) => section.id === root.dataset.open)
@@ -110,7 +119,8 @@ export function startMetalogrosProgress(host: HTMLElement, page: QuestPage): () 
   const wanted = new Set<number>()
   const data = teamProgress(storage, { ids: () => wanted, paint: () => paint() })
   const learn = (list: Zone[]) => {
-    for (const { goals } of list) {
+    for (const { goals, cities } of list) {
+      for (const id of cities?.ids ?? []) wanted.add(id)
       for (const { needs } of goals) {
         for (const id of questsInRows(needs.rows ?? '')) wanted.add(id)
       }
@@ -216,22 +226,25 @@ export function startMetalogrosProgress(host: HTMLElement, page: QuestPage): () 
 
   // ---------- marcar un logro entero ----------
   /** Lo que marcó el último toque con todo el equipo: volver a tocarlo solo deshace eso. */
-  let batch: { goal: HTMLElement; targets: Target[] } | null = null
+  let batch: { row: HTMLElement; targets: Target[] } | null = null
 
-  const press = (goal: HTMLElement, needs: AchievementRows) => {
-    const name = goal.querySelector('.wm-goal__t b')!.textContent!
-    const texts = needs.more ? { ...achievementDoneStrings, ...onlyQuests } : achievementDoneStrings
+  /** El círculo de `row`, un logro o una misión: `markOf`, lo que marca para cada uno. */
+  const press = (
+    row: HTMLElement,
+    name: string,
+    markOf: (c: Character | null) => QuestMark,
+    texts?: Parameters<QuestPage['toggle']>[2],
+  ) => {
     const at = playerNow(storage!, data.characters())
-    const markOf = (c: Character | null) => achievementMark(needs.rows!, has(c))
     if (!at?.team) return page.toggle(markOf(at?.active ?? null), name, texts)
 
     const { mates } = at
     const missing = mates.filter((c) => !isMarkDone(markOf(c), has(c)))
-    const undo = missing.length === 0 && batch?.goal === goal ? batch.targets : null
+    const undo = missing.length === 0 && batch?.row === row ? batch.targets : null
     const targets = undo
       ? undo.map((target) => ({ ...target, on: false }))
       : (missing.length > 0 ? missing : mates).map((c) => data.flip(c, markOf(c)))
-    const now = missing.length > 0 ? { goal, targets } : null
+    const now = missing.length > 0 ? { row, targets } : null
     batch = now
     void data
       .change(
@@ -245,31 +258,50 @@ export function startMetalogrosProgress(host: HTMLElement, page: QuestPage): () 
         texts,
       )
       .then((saved) => {
-        if (now && batch === now) batch = { goal, targets: saved }
+        if (now && batch === now) batch = { row, targets: saved }
       })
+  }
+
+  function setCircle(
+    row: HTMLElement,
+    on: boolean,
+    labels: Pick<typeof achievementDoneStrings, 'markLabel' | 'unmarkLabel'>,
+    name: string,
+    onPress: () => void,
+  ) {
+    let circle = row.querySelector<HTMLButtonElement>(':scope > .mt-do')
+    if (!circle) {
+      circle = el('button', 'mt-do') as HTMLButtonElement
+      circle.type = 'button'
+      circle.innerHTML = `<span class="mt-ck">${CHECK}</span>`
+      circle.addEventListener('click', onPress)
+      row.append(circle)
+    }
+    circle.setAttribute('aria-pressed', String(on))
+    circle.setAttribute('aria-label', (on ? labels.unmarkLabel : labels.markLabel)(name))
   }
 
   /** El círculo dice si sus misiones están hechas, también en el que pide algo más que ellas. */
   const paintCircle = (goal: HTMLElement, needs: AchievementRows, who: (Character | null)[]) => {
     if (!needs.rows) return
-    let circle = goal.querySelector<HTMLButtonElement>(':scope > .mt-do')
-    if (!circle) {
-      circle = el('button', 'mt-do') as HTMLButtonElement
-      circle.type = 'button'
-      circle.innerHTML = `<span class="mt-ck">${CHECK}</span>`
-      circle.addEventListener('click', () => press(goal, needs))
-      goal.append(circle)
-    }
-    const on = who.every((c) => isMarkDone(achievementMark(needs.rows!, has(c)), has(c)))
+    const markOf = (c: Character | null) => achievementMark(needs.rows!, has(c))
     const name = goal.querySelector('.wm-goal__t b')!.textContent!
-    circle.setAttribute('aria-pressed', String(on))
-    circle.setAttribute(
-      'aria-label',
-      (on ? achievementDoneStrings.unmarkLabel : achievementDoneStrings.markLabel)(name),
+    const texts = needs.more ? { ...achievementDoneStrings, ...onlyQuests } : achievementDoneStrings
+    setCircle(
+      goal,
+      who.every((c) => isMarkDone(markOf(c), has(c))),
+      achievementDoneStrings,
+      name,
+      () => press(goal, name, markOf, texts),
     )
   }
 
-  const paintZone = (zone: Zone, done: number, at: Player | null) => {
+  /** El de una misión de alineamiento. */
+  function paintQuest(row: HTMLElement, name: string, mark: QuestMark, on: boolean) {
+    setCircle(row, on, questDoneStrings, name, () => press(row, name, () => mark))
+  }
+
+  const paintZone = (zone: Zone, done: number, at: Player | null, city?: Progress) => {
     const { section, row, goals, counted } = zone
     const complete = counted > 0 && done === counted
     for (const node of [
@@ -295,11 +327,14 @@ export function startMetalogrosProgress(host: HTMLElement, page: QuestPage): () 
         sum.append(bar, el('b', ''))
         section.querySelector('.wm-zone__h')!.append(sum)
       }
-      sum.style.setProperty('--ratio', String(done / counted))
+      // En Alineamiento, lo que lleva de su ciudad: los logros de la otra no los va a hacer.
+      const own = city ?? { done, total: counted }
+      const [alone, together] = city ? [s.city, s.cityTeam] : [s.zone, s.zoneTeam]
+      sum.style.setProperty('--ratio', String(own.done / own.total))
       const who = at && at.characters.list.length > 1 ? at.active.name : null
       write(
         sum.querySelector('b')!,
-        at?.team ? s.zoneTeam(done, counted) : s.zone(who, done, counted),
+        at?.team ? together(own.done, own.total) : alone(who, own.done, own.total),
       )
     }
     // No depende del progreso: con ponerla una vez basta.
@@ -332,11 +367,12 @@ export function startMetalogrosProgress(host: HTMLElement, page: QuestPage): () 
         for (const { goal, needs } of zone.goals) {
           const state = stateOf(needs, who)
           if (state.complete && !needs.more) done += 1
+          if (zone.cities) continue
           paintGoal(goal, state)
           paintCircle(goal, needs, who)
         }
         total += done
-        paintZone(zone, done, at)
+        paintZone(zone, done, at, zone.cities?.paint(who, has, at?.active ?? null))
       }
     }
     paintButton(at, total)
@@ -356,6 +392,7 @@ export function startMetalogrosProgress(host: HTMLElement, page: QuestPage): () 
     data.stop()
     offCharacter()
     zoneOpened.disconnect()
+    for (const { cities } of zones) cities?.stop()
     select?.close()
     button.remove()
   }

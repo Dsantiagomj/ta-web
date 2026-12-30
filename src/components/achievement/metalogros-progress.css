@@ -5,6 +5,8 @@
 /* ---------- con quién juegas: arriba y, con una zona abierta, en su cabecera ---------- */
 .wm .play-now {
   flex: none;
+  /* En el móvil, guide-who.css lo pone detrás de los datos de una guía; aquí va sobre la barra. */
+  order: 0;
   max-width: 100%;
   margin: 0;
   padding: 0;
@@ -72,6 +74,16 @@ html[data-premium] .wm-goal:has(> a[data-logro]) {
   border-radius: 50%;
   cursor: pointer;
   transition: transform var(--duration-press) var(--ease-out);
+}
+/* En la lista de una ciudad, uno por misión, en la columna de la flecha de su rango. */
+.wm-quests .mt-do {
+  margin-right: -0.625rem;
+}
+.wm-quests li[data-done] {
+  color: var(--color-ink-2);
+}
+.wm-goal__m [data-done] {
+  color: var(--color-success);
 }
 .mt-ck {
   display: grid;
