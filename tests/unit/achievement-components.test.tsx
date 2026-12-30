@@ -456,6 +456,7 @@ describe('AchievementNav', () => {
 
 describe('un logro con vías', () => {
   const card = (position: number, title: string, href?: string) => ({
+    index: position - 1,
     position,
     level: 40,
     title,

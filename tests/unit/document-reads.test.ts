@@ -156,6 +156,9 @@ const EXPECTED: Record<keyof SlugSource, { own: [string, number][]; linked: [str
         ['dungeons', 1],
         ['monsters', 1],
         ['subareas', 1],
+        // El mapa, y el logro que sigue en su metalogro.
+        ['subareas', 1],
+        ['achievement-pages', 0],
       ],
     },
     dofus: {
@@ -265,7 +268,7 @@ describe('lo que lee la página de un documento', () => {
   })
 
   it.each([
-    ['achievement', ['givers', 'noteItems', 'dungeonBosses']],
+    ['achievement', ['givers', 'noteItems', 'dungeonBosses', 'subAreas']],
     [
       'dofus',
       [

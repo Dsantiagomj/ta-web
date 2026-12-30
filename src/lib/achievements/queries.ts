@@ -5,13 +5,15 @@
 import type { PostgresAdapter } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 
+import { corrected, hiddenByTorre } from '@/lib/game-data/correction'
 import { itemIdsByNameKey } from '@/lib/game-data/name-key'
 import type { ImageAsset } from '@/components/ui/types'
 import { readDungeonBosses } from '@/lib/guides/dungeon-bosses'
 import { needKey } from '@/lib/guides/need-notes'
 import { findPublishedGuideLinks } from '@/lib/guides/queries'
-import { MAIN_WORLD } from '@/lib/guides/route'
+import { MAIN_WORLD, questSpots } from '@/lib/guides/route'
 import { isGuideSlug } from '@/lib/guides/slug'
+import { mediaImageAsset } from '@/lib/media/image-asset'
 import { LINKED_PAGES } from '@/lib/site/linked-pages'
 import { readAccess, VISITOR, type PreviewOptions } from '@/lib/site/read-access'
 import { achievementZoneQuest, type ZoneQuest } from '@/lib/zones/background'
@@ -19,6 +21,7 @@ import { readZoneBackground } from '@/lib/zones/read'
 import type { AchievementPage, Media } from '@/payload-types'
 
 import { chainRows, chainWindow, type QuestChain, questChain } from './chain'
+import type { MapSubArea } from './achievement-map'
 import type { IndexData } from './metalogros'
 import {
   type AchievementPageData,
@@ -158,6 +161,11 @@ export async function readAchievementPage(
     quest: achievementZoneQuest(page.quests as { quests?: (ZoneQuest | number | null)[] }[]),
   })
 
+  const [subAreas, following] = await Promise.all([
+    readMapSubAreas(payload, quests),
+    page.state === 'published' && groupId ? findNextAchievement(payload, page.id, groupId) : null,
+  ])
+
   return {
     page,
     siblings,
@@ -166,7 +174,32 @@ export async function readAchievementPage(
     noteItems,
     dungeonBosses,
     zoneBackground,
+    subAreas,
+    following,
   }
+}
+
+/** Las subzonas por las que pasan unas misiones: en qué mundo están, cómo se llaman y su paisaje. */
+async function readMapSubAreas(
+  payload: Payload,
+  quests: Parameters<typeof questSpots>[0][],
+): Promise<Map<number, MapSubArea>> {
+  const ids = new Set(quests.flatMap(questSpots).flatMap(({ subAreaId }) => subAreaId ?? []))
+  if (ids.size === 0) return new Map()
+  const { docs } = await payload.find({
+    collection: 'subareas',
+    where: { dofusId: { in: [...ids] } },
+    select: { dofusId: true, name: true, worldId: true, background: true },
+    depth: 1,
+    pagination: false,
+    ...VISITOR,
+  })
+  return new Map(
+    docs.map(({ dofusId, name, worldId, background }) => {
+      const image = mediaImageAsset(background as Media | number | null | undefined)
+      return [dofusId, { name, worldId, ...(image && { background: image }) }]
+    }),
+  )
 }
 
 /** Con qué permisos leen los ayudantes: los de un visitante, o todos para un script. */
@@ -249,6 +282,8 @@ export interface NextAchievement {
   zone?: string
   /** El paisaje de su página (readZoneBackground). */
   scene: ImageAsset | null
+  /** Quien da su primera misión. */
+  giver?: ImageAsset
 }
 
 /**
@@ -355,13 +390,36 @@ async function findNextAchievement(
   const levels = levelRange(rows.map((row) => rowLevel(row.quests)))
   const first = achievementZoneQuest(page.quests)
   const zone = first?.zone?.trim()
+  const giver = await readGiver(payload, first)
   return {
     name: page.name,
     slug: page.slug,
     ...(levels && { levels }),
     ...(zone && { zone }),
     scene: await readZoneBackground(payload, { override: page.background, quest: first }),
+    ...(giver && { giver }),
   }
+}
+
+/** El render de quien da una misión, si tiene y Torre no lo ocultó. */
+async function readGiver(
+  payload: Payload,
+  quest: { startPositions?: { npcId?: number | null }[] | null } | null,
+): Promise<ImageAsset | null> {
+  const npcId = quest?.startPositions?.find((position) => position.npcId != null)?.npcId
+  if (npcId == null) return null
+  const { docs } = await payload.find({
+    collection: 'npcs',
+    where: { dofusId: { equals: npcId } },
+    select: { renderRight: true, renderLeft: true, correction: true },
+    limit: 1,
+    depth: 1,
+    ...VISITOR,
+  })
+  const [npc] = docs
+  if (!npc || hiddenByTorre(npc)) return null
+  const { renderLeft, renderRight } = corrected(npc)
+  return mediaImageAsset((renderLeft ?? renderRight) as Media | number | null | undefined)
 }
 
 /**

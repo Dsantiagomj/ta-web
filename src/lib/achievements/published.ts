@@ -8,8 +8,8 @@ import { restoreMaps, storeMaps } from '@/lib/site/stored-maps'
 import type { AchievementPageData } from './page'
 import { readAchievementPage } from './queries'
 
-// Los PNJ, los objetos de las notas y los jefes de las mazmorras.
-const MAPS = ['givers', 'noteItems', 'dungeonBosses'] as const
+// Los PNJ, los objetos de las notas, los jefes de las mazmorras y las subzonas.
+const MAPS = ['givers', 'noteItems', 'dungeonBosses', 'subAreas'] as const
 
 export async function readAchievement(slug: string, options?: PreviewOptions) {
   const data = await readAchievementPage(await sitePayload(), slug, options)
