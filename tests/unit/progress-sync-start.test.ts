@@ -44,6 +44,13 @@ afterEach(() => {
 })
 
 describe('arranque de la sincronización', () => {
+  it('apunta si la cuenta lleva una imagen subida, y lo quita cuando deja de llevarla', async () => {
+    await startProgressSync({ ...me(), avatarUploaded: true }, show)
+    expect(readCharacters(window.localStorage)?.photo).toBe(true)
+    await startProgressSync({ ...me(), avatarUploaded: false }, show)
+    expect(readCharacters(window.localStorage)).not.toHaveProperty('photo')
+  })
+
   it('primera vez con progreso guardado: abre el diálogo y no pide ni envía nada', async () => {
     withProgress()
     expect(await startProgressSync(me(), show)).toBeUndefined()

@@ -14,7 +14,8 @@ import { accountStrings as s } from './account-strings'
 // nada indica que aquí se haya iniciado sesión) y solo si hay sesión baja el botón de verdad, en su propio
 // trozo, pasándole la cuenta: quien no ha entrado nunca lo descarga, en ningún modo.
 // - Encendido para todos (`on`): el servidor pinta un «Entrar» normal (las páginas son ISR, igual
-//   para todos) y la isla lo cambia por el avatar si hay sesión.
+//   para todos) y la isla lo cambia por el avatar si hay sesión. Con el indicio de sesión no llega
+//   a verse: en su sitio va la cara del personaje hasta que responde (data-member, account.css).
 // - Beta (`beta`): no se pinta nada. Visitantes y buscadores no ven ninguna entrada; quien ya
 //   tiene sesión ve su botón en cuanto llega la respuesta.
 type Shown = { Button: ComponentType<{ member: Member }>; member: Member }
@@ -29,10 +30,12 @@ export function AccountSlot({ mode }: { mode: 'beta' | 'on' }) {
   // guía no paga otra carga.
   useEffect(() => {
     let alive = true
+    // Sin respuesta no se sabe si sigue habiendo sesión: el CSS deja de esconder «Entrar».
+    const forget = () => document.documentElement.removeAttribute('data-member')
     const load = () =>
       getMe()
         .then(async (data) => {
-          if (!data) return
+          if (!data) return forget()
           void import('../theme-picker/picker-ui').then((ui) => ui.applyPremium(data))
           if (!alive || !data.signedIn) return
           const loaded = await import('./AccountButton')
@@ -40,7 +43,7 @@ export function AccountSlot({ mode }: { mode: 'beta' | 'on' }) {
             setShown({ Button: loaded.AccountButton, member: data })
           }
         })
-        .catch(() => {})
+        .catch(forget)
     void load()
     const stop = subscribe(load)
     return () => {
