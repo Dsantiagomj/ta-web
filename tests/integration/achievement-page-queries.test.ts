@@ -627,6 +627,34 @@ describe('un logro con las misiones de cada ciudad solo en el texto', () => {
     expect(data?.guides.map((guide) => guide.slug)).toEqual(['seis-pies-bajo-tierra'])
   })
 
+  it('en el índice de metalogros también salen por ciudad', async () => {
+    const { docs } = await payload.find({ collection: 'achievement-groups', limit: 1 })
+    await payload.update({
+      collection: 'achievement-pages',
+      where: { slug: { equals: 'en-guardia-prueba' } },
+      data: { group: docs[0]!.id },
+    })
+    const { sections } = metalogrosIndexView(await readMetalogrosIndex(payload))
+    const found = sections
+      .flatMap(({ zones }) => zones.flatMap(({ achievements }) => achievements))
+      .find(({ href }) => href === '/en-guardia-prueba')
+    expect(found?.cities).toEqual([
+      {
+        city: 'bonta',
+        meta: 'Misión 1',
+        quests: [
+          {
+            number: 1,
+            title: 'Seis pies bajo tierra',
+            href: '/seis-pies-bajo-tierra',
+            mark: '1976',
+          },
+        ],
+      },
+      { city: 'brakmar', meta: 'Misión 1', quests: [{ number: 1, title: 'El cazador cazado' }] },
+    ])
+  })
+
   it('al cambiar una de esas guías, también caduca la página: solo la enlaza el texto', async () => {
     const shown = async (slug: string) =>
       (await pagesShowingGuide({ payload } as never, [], [], [slug])).achievements

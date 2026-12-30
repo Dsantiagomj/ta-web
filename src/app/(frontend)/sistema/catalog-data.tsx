@@ -847,6 +847,26 @@ export const metalogroRows: IndexAchievement[] = [
   { name: 'La gran biblioteca', meta: '1 misión · Nivel 25', off: true, icon: achievement.icon },
 ]
 
+/** Un logro de alineamiento, desplegado: las misiones de la ciudad elegida. */
+export const metalogroCities: IndexAchievement[] = [
+  {
+    name: 'En guardia',
+    href: '#logro',
+    meta: '',
+    off: false,
+    icon: achievement.icon,
+    cities: achievementCities.map(({ city, quests }) => ({
+      city: city!,
+      meta: 'Misiones 1 a 2',
+      quests: quests.map(({ position, title, href }) => ({
+        number: position,
+        title,
+        ...(href && { href }),
+      })),
+    })),
+  },
+]
+
 /** Las guías sueltas de una zona con muchas, como Alineamiento: «Otras guías» plegada. */
 export const metalogroGuides: IndexZone = zone({
   name: 'Alineamiento',

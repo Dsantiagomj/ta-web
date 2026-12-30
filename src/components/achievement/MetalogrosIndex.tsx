@@ -15,6 +15,7 @@ import { indexTextDefaults, type IndexTexts } from '@/lib/site-copy/defaults'
 // Solo su propia hoja: importar también game.css y achievement.css hacía que Turbopack
 // partiera las de las guías y los logros en más trozos, y su LCP subía medio segundo.
 import './metalogros.css'
+import { CityGoal, CityOrders, CityPicker } from './MetalogrosCities'
 import { MetalogrosIsland } from './MetalogrosIsland'
 
 /** El JSON dentro de <script>: sin «<», para que ningún nombre pueda cerrar la etiqueta. */
@@ -162,9 +163,13 @@ function AchievementRow({ achievement }: { achievement: IndexAchievement }) {
 export function AchievementList({ achievements }: { achievements: IndexAchievement[] }) {
   return (
     <ul className="wm-goals" role="list">
-      {achievements.map((achievement) => (
-        <AchievementRow key={achievement.name} achievement={achievement} />
-      ))}
+      {achievements.map((achievement, index) =>
+        achievement.cities ? (
+          <CityGoal key={achievement.name} achievement={achievement} open={index === 0} />
+        ) : (
+          <AchievementRow key={achievement.name} achievement={achievement} />
+        ),
+      )}
     </ul>
   )
 }
@@ -195,6 +200,8 @@ export function ZoneGuides({ zone }: { zone: IndexZone }) {
 /** Una zona abierta. Sin JavaScript salen todas, bajo la lista. */
 function Zone({ zone }: { zone: IndexZone }) {
   const title = `zona-${zone.anchor}`
+  const orders = zone.achievements.filter(({ order }) => order)
+  const goals = zone.achievements.filter(({ order }) => !order)
   return (
     <section
       className="wm-zone"
@@ -207,10 +214,14 @@ function Zone({ zone }: { zone: IndexZone }) {
         <h2 id={title} tabIndex={-1}>
           {zone.name}
         </h2>
-        <p>{joined([zone.counts, zone.levels && s.levels(zone.levels)])}</p>
+        <p>
+          {zone.cities ? s.cityLead : joined([zone.counts, zone.levels && s.levels(zone.levels)])}
+        </p>
         {zone.prep && <p>{zone.prep}</p>}
       </header>
-      {zone.achievements.length > 0 && <AchievementList achievements={zone.achievements} />}
+      {zone.cities && <CityPicker />}
+      {goals.length > 0 && <AchievementList achievements={goals} />}
+      {orders.length > 0 && <CityOrders achievements={orders} />}
       {zone.guides.length > 0 && <ZoneGuides zone={zone} />}
     </section>
   )

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { CityPicker } from '@/components/achievement/MetalogrosCities'
 import { AchievementList, ZoneGuides, ZoneRow } from '@/components/achievement/MetalogrosIndex'
 import { AchievementRewards } from '@/components/achievement/page/AchievementAside'
 import { AchievementNeedList } from '@/components/achievement/page/AchievementNeedList'
@@ -78,6 +79,7 @@ import {
   images,
   items,
   metalogroGuides,
+  metalogroCities,
   metalogroRows,
   metalogroTiles,
   prose,
@@ -267,6 +269,10 @@ export function CatalogSection({ theme, mode }: { theme: Theme; mode: Mode }) {
               <div>
                 <AchievementList achievements={metalogroRows} />
                 <ZoneGuides zone={metalogroGuides} />
+              </div>
+              <div className="wm-zone" data-on="">
+                <CityPicker name={`ciudad-${key}`} />
+                <AchievementList achievements={metalogroCities} />
               </div>
             </div>
           </Group>

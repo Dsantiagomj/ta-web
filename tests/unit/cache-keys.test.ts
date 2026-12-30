@@ -70,7 +70,7 @@ const lists: Entry[] = [
   { key: ['site-search-index', 'own-pages'], tags: [...EVERY_PAGE, 'site-copy'] },
   { key: ['sitemap'], tags: [...EVERY_PAGE, 'sitemap'] },
   { key: ['ads'], tags: ['ads'] },
-  { key: ['metalogros-index'], tags: ['achievement-pages'] },
+  { key: ['metalogros-index-2'], tags: ['achievement-pages'] },
   { key: ['dofus-guides-index-2'], tags: ['dofus-guides'] },
   { key: ['planner-cards'], tags: ['dofus-guides'] },
   { key: ['planner-data'], tags: ['dofus-guides', 'guide-pages', 'achievement-pages'] },

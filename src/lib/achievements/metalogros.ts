@@ -10,9 +10,20 @@ import { slugAliases } from '@/lib/redirects/lost-letters'
 import type { Media } from '@/payload-types'
 
 import { achievementRowsAttr, type AchievementRows } from './completion'
+import { distinctRows, questMarkAttr } from '@/lib/checklists/progress/quest-mark'
+import type { City } from '@/lib/guides/city-lists'
+
 import { mapStops } from './map-stops'
 import type { IndexSearchData } from './metalogros-search'
-import { asksAll, type GameQuestRow, pathNames, rowQuestIds, splitPaths } from './page'
+import { cityQuestIds } from './cities'
+import {
+  asksAll,
+  type GameQuestRow,
+  type PageCities,
+  pathNames,
+  rowQuestIds,
+  splitPaths,
+} from './page'
 import { achievementStrings, metalogrosStrings, type GroupSection, type PageState } from './strings'
 
 type MediaRef = number | Media | (Partial<Media> & { id: number }) | null | undefined
@@ -40,6 +51,15 @@ export interface IndexGroupDoc {
   guides?: Relation<{ id: number }>[] | null
 }
 
+/** Lo que usa el índice de una misión. */
+type IndexQuest = {
+  /** La clave de la misión en el progreso: la de DofusDB, no la de Payload. */
+  dofusId?: number | null
+  name?: string | null
+  levelMin?: number | null
+} & Pick<RouteQuest, 'startPositions' | 'stages'> &
+  Corrected
+
 export interface IndexPageDoc {
   id: number
   name: string
@@ -59,19 +79,11 @@ export interface IndexPageDoc {
   quests?:
     | {
         name?: string | null
-        quests?:
-          | Relation<
-              {
-                /** La clave de la misión en el progreso: la de DofusDB, no la de Payload. */
-                dofusId?: number | null
-                name?: string | null
-                levelMin?: number | null
-              } & Pick<RouteQuest, 'startPositions' | 'stages'> &
-                Corrected
-            >[]
-          | null
+        quests?: Relation<IndexQuest>[] | null
       }[]
     | null
+  /** Las de cada ciudad, en un logro de alineamiento (withCityQuests). */
+  cities?: PageCities<IndexQuest> | null
 }
 
 export interface IndexData {
@@ -82,6 +94,15 @@ export interface IndexData {
   guides: Map<number, { title: string; slug: string }>
   /** Las subzonas (su ID del juego) que no están en el Mundo de los Doce (mapStops). */
   elsewhere?: ReadonlySet<number>
+}
+
+/** Las misiones de un logro de alineamiento en una ciudad. */
+export interface IndexCity {
+  city: City
+  /** «Misiones 1 a 10»; el de una orden, su nivel. */
+  meta: string
+  /** `mark`: su marca en el progreso (questMarkAttr). */
+  quests: { number?: number; title: string; order?: string; href?: string; mark?: string }[]
 }
 
 /** Con sus misiones, para saber en el navegador si un personaje lo completó. */
@@ -95,6 +116,10 @@ export interface IndexAchievement extends AchievementRows {
   levels?: [number, number]
   /** Por dónde pasa en el mapamundi: «6515,4969 6584,4969». */
   stops?: string
+  /** Uno de alineamiento: las misiones de Bonta y las de Brakmar. */
+  cities?: IndexCity[]
+  /** De una orden: basta con una de sus misiones. */
+  order?: true
 }
 
 export interface IndexZone {
@@ -122,6 +147,8 @@ export interface IndexZone {
   /** «En preparación: 5 de sus 12 logros». */
   prep?: string
   achievements: IndexAchievement[]
+  /** Se elige ciudad: sus logros son de alineamiento. */
+  cities?: true
   guides: { name: string; href: string }[]
   /** «Otras guías» empieza plegada: tiene más de GUIDES_FOLD_AFTER guías. */
   guidesFolded: boolean
@@ -155,8 +182,12 @@ const fold = (text: string) =>
     .toLowerCase()
     .trim()
 
+/** Las misiones de todas sus ciudades; en un logro que no es de alineamiento, ninguna. */
+const cityRows = (page: IndexPageDoc) => page.cities?.paths.flatMap(({ rows }) => rows) ?? []
+
 function levels(page: IndexPageDoc): [number, number] | null {
-  const known = (page.quests ?? []).flatMap((row) => {
+  const rows = [...(page.quests ?? []), ...cityRows(page).map(({ quest }) => ({ quests: [quest] }))]
+  const known = rows.flatMap((row) => {
     const found = (row.quests ?? []).flatMap((quest) => shown(quest)?.levelMin ?? [])
     return found.length ? [Math.min(...found)] : []
   })
@@ -189,6 +220,7 @@ function onlyAsksQuests(page: IndexPageDoc): boolean {
  * marcar.
  */
 function questRows(page: IndexPageDoc): AchievementRows {
+  if (page.cities) return cityWays(page.cities)
   const rows = (page.quests ?? []).map((row) => ({
     name: '',
     quests: rowQuestIds((row.quests ?? []).map(shown)),
@@ -205,6 +237,57 @@ function questRows(page: IndexPageDoc): AchievementRows {
   if (!attr) return {}
   const enough = onlyAsksQuests(page) && known.length === rows.length
   return { rows: attr, ...(!enough && { more: true }) }
+}
+
+/** Las misiones de DofusDB de cada fila de una ciudad (cityQuestIds). */
+const cityMarks = (rows: PageCities<IndexQuest>['paths'][number]['rows']) =>
+  cityQuestIds(rows.map(({ number, quest }) => ({ number, ids: rowQuestIds([shown(quest)]) })))
+
+/**
+ * Un logro de alineamiento se completa con las de una ciudad: el juego pide «Alineamiento 10» y la décima
+ * misión pide las nueve de antes. El de una orden, con una. Una ciudad con alguna sin misión conocida no
+ * cuenta: no se sabría que está.
+ */
+function cityWays({ choice, paths }: PageCities<IndexQuest>): AchievementRows {
+  const ways = choice
+    ? paths.flatMap(({ rows }) => cityMarks(rows).map((ids) => [ids]))
+    : paths.map(({ rows }) => distinctRows(cityMarks(rows)))
+  const known = ways.filter((way) => way.length > 0 && way.every((ids) => ids.length > 0))
+  return known.length > 0 ? { rows: achievementRowsAttr([], known) } : {}
+}
+
+/** Lo que se ve de un logro de alineamiento en cada ciudad. */
+function citiesOf({ choice, paths }: PageCities<IndexQuest>): IndexCity[] {
+  return paths.map(({ city, rows }) => {
+    const marks = cityMarks(rows)
+    const numbers = rows.flatMap(({ number }) => number ?? [])
+    const range = span(
+      rows.map(({ quest }): [number, number] | undefined => {
+        const level = shown(quest)?.levelMin
+        return level == null ? undefined : [level, level]
+      }),
+    )
+    const meta =
+      !choice && numbers.length > 0
+        ? s.cityNumbers(Math.min(...numbers), Math.max(...numbers))
+        : range
+          ? s.levels(range)
+          : ''
+    return {
+      city,
+      meta,
+      quests: rows.map(({ number, title, order, guide }, at) => {
+        const mark = questMarkAttr(marks[at])
+        return {
+          ...(number && { number }),
+          title,
+          ...(order && { order }),
+          ...(guide && { href: `/${guide}` }),
+          ...(mark && { mark }),
+        }
+      }),
+    }
+  })
 }
 
 function art(group: IndexGroupDoc): ImageAsset | undefined {
@@ -248,14 +331,22 @@ export function metalogrosIndexView(data: IndexData): IndexView {
         ...(!off && questRows(page)),
         ...(range && { levels: range }),
         ...(stops.length > 0 && { stops: stops.join(' ') }),
+        ...(!off && page.cities && { cities: citiesOf(page.cities) }),
+        ...(!off && page.cities?.choice && { order: true }),
       }
     })
+    // Las de Bonta y Brakmar ya están en su logro.
+    const inCity = new Set(
+      pages.flatMap((page) => cityRows(page).flatMap(({ guide }) => guide ?? [])),
+    )
     const guides = (group.guides ?? []).flatMap((guide) => {
       const found = data.guides.get(relationId(guide) ?? -1)
-      return found ? [{ name: found.title, href: `/${found.slug}` }] : []
+      return found && !inCity.has(found.slug) ? [{ name: found.title, href: `/${found.slug}` }] : []
     })
     const questCount =
-      pages.reduce((total, page) => total + (page.quests ?? []).length, 0) + guides.length
+      pages.reduce((total, page) => total + (page.quests ?? []).length, 0) +
+      inCity.size +
+      guides.length
     const preparing = group.state !== 'published'
     const ready = achievements.filter((a) => !a.off).length
     const off = preparing && ready === 0 && guides.length === 0
@@ -290,6 +381,7 @@ export function metalogrosIndexView(data: IndexData): IndexView {
             : s.preparing,
       }),
       achievements,
+      ...(achievements.some(({ cities }) => cities) && { cities: true }),
       guides,
       guidesFolded: guides.length > GUIDES_FOLD_AFTER,
     })
@@ -323,12 +415,16 @@ export function metalogrosIndexView(data: IndexData): IndexView {
       const off = zone.off || page.state !== 'published'
       const rows = page.quests ?? []
       const href = `/${page.slug}`
+      const [city] = page.cities?.paths ?? []
+      const count = page.cities?.choice ? 1 : (city?.rows.length ?? rows.length)
       const index =
         search.a.push(
-          off
-            ? [page.name, zone.name, href, rows.length, 1]
-            : [page.name, zone.name, href, rows.length],
+          off ? [page.name, zone.name, href, count, 1] : [page.name, zone.name, href, count],
         ) - 1
+      cityRows(page).forEach(({ title, number }) => {
+        search.q.push([title, number ?? 1, index])
+        if (!off) selectable.add(fold(title))
+      })
       rows.forEach((row, position) => {
         // El nombre que Torre dio a la fila y el de cada misión de la fila, con su corrección:
         // «Recolección en…» se encuentra, y también cada misión que agrupa.

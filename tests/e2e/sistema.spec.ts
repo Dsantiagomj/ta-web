@@ -105,9 +105,10 @@ test.describe('catálogo /sistema', () => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/sistema?tema=arcano&modo=dark')
     const group = page.locator('[data-component="cards"]')
-    // Una fila con enlace y otra En preparación, sin enlace.
-    await expect(group.locator('.wm-goals a')).toHaveCount(1)
-    await expect(group.locator('.wm-goals [aria-disabled="true"]')).toHaveCount(1)
+    // Una fila con enlace y otra En preparación, sin enlace. La otra lista es la de Alineamiento.
+    const goals = group.locator('.wm-goals').first()
+    await expect(goals.locator('a')).toHaveCount(1)
+    await expect(goals.locator('[aria-disabled="true"]')).toHaveCount(1)
     const more = group.locator('details.wm-more')
     await expect(more).toHaveCount(1)
     await expect(more).not.toHaveAttribute('open')
