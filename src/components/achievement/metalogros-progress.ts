@@ -2,11 +2,13 @@
 // components). La baja quest-done-island.ts, y solo si la página la lleva: a los demás no les cuesta
 // nada. Fuera de React, como el resto del progreso: el servidor dejó en cada logro sus misiones
 // (data-logro) y aquí se cruzan con el progreso del navegador y, si se juega con todo el equipo, con
-// lo que la cuenta dice de los demás.
+// lo que la cuenta dice de los demás (team-progress.ts). El círculo de cada logro marca todas sus
+// misiones de una vez.
 //
 // El botón «Juegas con …» vive en `.mt-who` y se muda a la cabecera de la zona que se abra
 // (metalogros-zones.ts la marca con `data-open`). Pinta la lista de zonas, el mapa y cada logro.
 
+import { achievementDoneStrings } from './page/done-strings'
 import {
   paintPlayNow,
   playerKey,
@@ -16,8 +18,12 @@ import {
   type Player,
 } from '@/components/game/play-now'
 import { openPlaySelect, type PlaySelect } from '@/components/game/play-select'
-import { loadTeam } from '@/components/game/team-load'
+import { guideWhoStrings } from '@/components/game/guide-who-strings'
+import type { QuestPage } from '@/components/game/quest-done-island'
+import type { Target } from '@/components/game/team-parts'
+import { teamProgress } from '@/components/game/team-progress'
 import {
+  achievementMark,
   achievementProgress,
   isAchievementDone,
   questsInRows,
@@ -27,18 +33,17 @@ import {
 } from '@/lib/achievements/completion'
 import { achievementProgressStrings as s } from '@/lib/achievements/progress-strings'
 import { localStore } from '@/lib/browser-storage/storage'
-import {
-  onCharacterChange,
-  readCharacters,
-  type Character,
-} from '@/lib/checklists/progress/character'
+import { onCharacterChange, type Character } from '@/lib/checklists/progress/character'
 import { readRecent } from '@/lib/checklists/progress/character-list'
-import { onProgressChange } from '@/lib/checklists/progress/follow'
 import { isQuestDone } from '@/lib/checklists/progress/quest-done'
+import { isMarkDone } from '@/lib/checklists/progress/quest-mark'
 import { readProgress } from '@/lib/checklists/progress/store'
 
 import '@/components/game/team.css'
 import './metalogros-progress.css'
+
+/** El aviso del que pide algo más que misiones. */
+const onlyQuests = { toastDone: s.toastDone }
 
 const CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>'
 
@@ -81,7 +86,7 @@ interface Zone {
 /**
  * Arranca en `host` (`.mt-who`, vacío en el HTML). Devuelve cómo apagarla al salir de la página.
  */
-export function startMetalogrosProgress(host: HTMLElement): () => void {
+export function startMetalogrosProgress(host: HTMLElement, page: QuestPage): () => void {
   const storage = localStore()
   if (!storage) return () => {}
   const root = host.closest<HTMLElement>('.wm') ?? document.body
@@ -100,36 +105,24 @@ export function startMetalogrosProgress(host: HTMLElement): () => void {
   })
   const opened = () => zones.find(({ section }) => section.id === root.dataset.open)
 
-  let characters = readCharacters(storage)
-  let progress = readProgress(storage)
-
   // ---------- lo que hizo cada uno ----------
-  /** Lo de los demás: se pide lo que se va a enseñar, y se sabe de qué misiones ya contestaron. */
-  let others = new Map<string, Set<number>>()
-  let known = new Set<number>()
-  let asked = new Set<number>()
-  const questsOf = (list: Zone[]) =>
-    list.flatMap(({ goals }) => goals.flatMap(({ needs }) => questsInRows(needs.rows ?? '')))
-  const learn = async (list: Zone[]) => {
-    const mine = asked
-    const ids = [...new Set(questsOf(list))].filter((id) => !mine.has(id)).sort((a, b) => a - b)
-    if (ids.length === 0) return
-    for (const id of ids) mine.add(id)
-    const fresh = await loadTeam(ids)
-    // El personaje cambió o se salió de la página mientras llegaba: ya no vale.
-    if (mine !== asked) return
-    // Sin red: se queda como estaba y se vuelve a pedir cuando haga falta otra vez.
-    if (!fresh) return ids.forEach((id) => mine.delete(id))
-    for (const id of ids) known.add(id)
-    for (const [id, done] of fresh) others.set(id, new Set([...(others.get(id) ?? []), ...done]))
-    paint()
+  /** Lo de los demás: solo se piden las misiones de lo que se va a enseñar. */
+  const wanted = new Set<number>()
+  const data = teamProgress(storage, { ids: () => wanted, paint: () => paint() })
+  const learn = (list: Zone[]) => {
+    for (const { goals } of list) {
+      for (const { needs } of goals) {
+        for (const id of questsInRows(needs.rows ?? '')) wanted.add(id)
+      }
+    }
+    data.read()
   }
+  /** Sin personajes todavía, el progreso de este navegador. */
+  let progress = readProgress(storage)
   const has =
     (c: Character | null): IsDone =>
     (id) =>
-      !c || c.id === characters?.active
-        ? isQuestDone(progress, id)
-        : (others.get(c.id)?.has(id) ?? false)
+      c ? data.did(c, { ids: [id], rows: [[id]] }) : isQuestDone(progress, id)
   /** La zona completa, con todo lo que cuenta. */
   const completed = (c: Character, zone: Zone) => {
     const own = zoneProgress(
@@ -141,21 +134,17 @@ export function startMetalogrosProgress(host: HTMLElement): () => void {
 
   // ---------- con quién se juega ----------
   let select: PlaySelect | null = null
-  const picker = playPicker(
-    storage,
-    () => characters,
-    () => paint(),
-  )
+  const picker = playPicker(storage, data.characters, () => paint())
   const button = playOpener('play-now', () => {
     if (select) return
     const zone = opened()
     // El selector dice quién completó la zona abierta: con todos, no solo con el que se juega.
-    if (zone) void learn([zone])
+    if (zone) learn([zone])
     button.setAttribute('aria-expanded', 'true')
     select = openPlaySelect(button, {
       recent: () => readRecent(storage),
       view: () => {
-        const at = playerNow(storage, characters)
+        const at = playerNow(storage, data.characters())
         if (!at) return null
         const here = opened()
         return {
@@ -217,19 +206,67 @@ export function startMetalogrosProgress(host: HTMLElement): () => void {
 
   const paintGoal = (goal: HTMLElement, { complete, text }: ReturnType<typeof stateOf>) => {
     goal.toggleAttribute('data-done', complete)
-    let mark = goal.querySelector<HTMLElement>('.mt-ck')
-    if (complete && !mark) {
-      mark = el('span', 'mt-ck')
-      mark.innerHTML = CHECK
-      mark.append(el('span', 'sr-only', s.complete))
-      goal.querySelector('.wm-goal__i')!.after(mark)
-    } else if (!complete) mark?.remove()
     let note = goal.querySelector<HTMLElement>('.mt-goal')
     if (text && !note) {
       note = el('small', 'mt-goal')
       goal.querySelector('.wm-goal__t')!.append(note)
     }
     if (note) write(note, text)
+  }
+
+  // ---------- marcar un logro entero ----------
+  /** Lo que marcó el último toque con todo el equipo: volver a tocarlo solo deshace eso. */
+  let batch: { goal: HTMLElement; targets: Target[] } | null = null
+
+  const press = (goal: HTMLElement, needs: AchievementRows) => {
+    const name = goal.querySelector('.wm-goal__t b')!.textContent!
+    const texts = needs.more ? { ...achievementDoneStrings, ...onlyQuests } : achievementDoneStrings
+    const at = playerNow(storage!, data.characters())
+    const markOf = (c: Character | null) => achievementMark(needs.rows!, has(c))
+    if (!at?.team) return page.toggle(markOf(at?.active ?? null), name, texts)
+
+    const { mates } = at
+    const missing = mates.filter((c) => !isMarkDone(markOf(c), has(c)))
+    const undo = missing.length === 0 && batch?.goal === goal ? batch.targets : null
+    const targets = undo
+      ? undo.map((target) => ({ ...target, on: false }))
+      : (missing.length > 0 ? missing : mates).map((c) => data.flip(c, markOf(c)))
+    const now = missing.length > 0 ? { goal, targets } : null
+    batch = now
+    void data
+      .change(
+        targets,
+        name,
+        (saved) =>
+          guideWhoStrings.who(
+            saved.map(({ c }) => c.name),
+            mates.length,
+          ),
+        texts,
+      )
+      .then((saved) => {
+        if (now && batch === now) batch = { goal, targets: saved }
+      })
+  }
+
+  /** El círculo dice si sus misiones están hechas, también en el que pide algo más que ellas. */
+  const paintCircle = (goal: HTMLElement, needs: AchievementRows, who: (Character | null)[]) => {
+    if (!needs.rows) return
+    let circle = goal.querySelector<HTMLButtonElement>(':scope > .mt-do')
+    if (!circle) {
+      circle = el('button', 'mt-do') as HTMLButtonElement
+      circle.type = 'button'
+      circle.innerHTML = `<span class="mt-ck">${CHECK}</span>`
+      circle.addEventListener('click', () => press(goal, needs))
+      goal.append(circle)
+    }
+    const on = who.every((c) => isMarkDone(achievementMark(needs.rows!, has(c)), has(c)))
+    const name = goal.querySelector('.wm-goal__t b')!.textContent!
+    circle.setAttribute('aria-pressed', String(on))
+    circle.setAttribute(
+      'aria-label',
+      (on ? achievementDoneStrings.unmarkLabel : achievementDoneStrings.markLabel)(name),
+    )
   }
 
   const paintZone = (zone: Zone, done: number, at: Player | null) => {
@@ -275,12 +312,20 @@ export function startMetalogrosProgress(host: HTMLElement): () => void {
     }
   }
 
+  /** Lo del equipo en toda la página se pide una vez: lo que cambie después lo sigue `data`. */
+  let teamAsked = false
   function paint() {
-    const at = playerNow(storage!, characters)
+    progress = readProgress(storage!)
+    const at = playerNow(storage!, data.characters())
+    // Con todo el equipo hace falta lo de los demás en toda la página.
+    if (at?.team && !teamAsked) {
+      teamAsked = true
+      return learn(zones)
+    }
     const who: (Character | null)[] = at?.team ? at.mates : [at?.active ?? null]
     let total = 0
     // Los demás del equipo, aún sin leer: no se dice que les falta lo que no se sabe.
-    const ready = !at?.team || questsOf(zones).every((id) => known.has(id))
+    const ready = !at?.team || data.state() === 'ready'
     if (ready) {
       for (const zone of zones) {
         let done = 0
@@ -288,6 +333,7 @@ export function startMetalogrosProgress(host: HTMLElement): () => void {
           const state = stateOf(needs, who)
           if (state.complete && !needs.more) done += 1
           paintGoal(goal, state)
+          paintCircle(goal, needs, who)
         }
         total += done
         paintZone(zone, done, at)
@@ -295,29 +341,19 @@ export function startMetalogrosProgress(host: HTMLElement): () => void {
     }
     paintButton(at, total)
     select?.paint()
-    if (at?.team) void learn(zones)
   }
 
-  const reread = () => {
-    const before = characters?.active
-    characters = readCharacters(storage)
-    progress = readProgress(storage)
-    if (characters?.active !== before) {
-      // El que era activo pasa a ser de los demás: lo suyo se vuelve a leer.
-      others = new Map()
-      known = new Set()
-      asked = new Set()
-    }
-    paint()
-  }
-  const offProgress = onProgressChange(reread)
-  const offCharacter = onCharacterChange(reread)
-  const zoneOpened = new MutationObserver(() => paint())
+  // Después de `data`, que se suscribió antes: ya sabe quién es el activo.
+  const offCharacter = onCharacterChange(() => paint())
+  const zoneOpened = new MutationObserver(() => {
+    // Si no llegó lo de los demás, se vuelve a pedir.
+    if (data.state() === 'lost') data.read()
+    else paint()
+  })
   zoneOpened.observe(root, { attributeFilter: ['data-open'] })
   paint()
   return () => {
-    asked = new Set()
-    offProgress()
+    data.stop()
     offCharacter()
     zoneOpened.disconnect()
     select?.close()

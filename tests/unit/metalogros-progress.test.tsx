@@ -53,6 +53,11 @@ const row = (anchor: string) => `.wm-row[data-zone="${anchor}"]`
 const goal = (anchor: string, n: number) => `#${anchor} .wm-goal:nth-child(${n})`
 const root = () => $('.wm')!
 const button = () => $<HTMLButtonElement>('.play-now')
+/** El círculo que marca un logro entero, y si lo está. */
+const circle = (anchor: string, n: number) => $<HTMLButtonElement>(`${goal(anchor, n)} > .mt-do`)
+const pressed = (anchor: string, n: number) => circle(anchor, n)?.getAttribute('aria-pressed')
+const stored = () => Object.keys(readProgress(localStorage).quests).map(Number)
+const toast = () => $('.toast[data-visible]')
 
 /** Como en la web: la arranca la isla de Premium, que la baja solo si la página la lleva. */
 async function start() {
@@ -75,6 +80,8 @@ const RealObserver = MutationObserver
 /** Lo que la cuenta dice de los demás, y qué misiones se le pidieron. */
 let team: Record<string, number[]> = {}
 let asked: number[][] = []
+/** Lo que se guardó para los demás. */
+let sent: { profile: string; keys: string[] }[] = []
 
 beforeEach(() => {
   vi.stubGlobal(
@@ -88,7 +95,13 @@ beforeEach(() => {
   )
   team = {}
   asked = []
-  vi.stubGlobal('fetch', async (url: string) => {
+  sent = []
+  vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+    if (init?.method === 'POST') {
+      const body = JSON.parse(String(init.body)) as { profile: string; entries: { key: string }[] }
+      sent.push({ profile: body.profile, keys: body.entries.map(({ key }) => key) })
+      return Response.json({ now: Date.now() })
+    }
     const ids = new URL(url, location.href).searchParams.get('q')!.split(',').map(Number)
     asked.push(ids)
     const profiles = Object.entries(team).map(([id, all]) => ({
@@ -143,11 +156,18 @@ describe('los logros de un personaje', () => {
     done(1, 4, 6, 7)
     await start()
     expect(text(`${goal('astrub', 1)} .mt-goal`)).toBe('1 de 2 misiones hechas')
-    expect(text(`${goal('astrub', 2)} .mt-ck`)).toBe('Completo')
+    expect(pressed('astrub', 1)).toBe('false')
+    expect(pressed('astrub', 2)).toBe('true')
+    expect($(goal('astrub', 2))!.hasAttribute('data-done')).toBe(true)
     // Pide algo más que misiones: con todas hechas tampoco se sabe que esté completo.
     expect(text(`${goal('vulkania', 2)} .mt-goal`)).toBe('2 de 2 misiones hechas')
-    expect($(`${goal('vulkania', 2)} .mt-ck`)).toBeNull()
-    expect($(`${goal('vulkania', 1)} :is(.mt-goal, .mt-ck)`)).toBeNull()
+    expect(pressed('vulkania', 2)).toBe('true')
+    expect($(goal('vulkania', 2))!.hasAttribute('data-done')).toBe(false)
+    expect(pressed('vulkania', 1)).toBe('false')
+    expect($(`${goal('vulkania', 1)} .mt-goal`)).toBeNull()
+    // Sin misiones que marcar, o en preparación, no hay círculo.
+    expect(circle('vulkania', 3)).toBeNull()
+    expect(circle('frigost', 2)).toBeNull()
   })
 
   it('otro progreso repinta sin repetir marcas, y la que no cambia no vuelve a entrar', async () => {
@@ -155,15 +175,55 @@ describe('los logros de un personaje', () => {
     await start()
     done(1, 2)
     changed(PROGRESS_KEY)
-    const mark = $(`${goal('astrub', 1)} .mt-ck`)
-    expect(mark).not.toBeNull()
+    const mark = circle('astrub', 1)
+    expect(pressed('astrub', 1)).toBe('true')
     expect(text(`${goal('astrub', 1)} .mt-goal`)).toBe('')
     changed(PROGRESS_KEY)
-    expect($(`${goal('astrub', 1)} .mt-ck`)).toBe(mark)
+    expect(circle('astrub', 1)).toBe(mark)
     done()
     changed(PROGRESS_KEY)
-    expect($(`${goal('astrub', 1)} .mt-ck`)).toBeNull()
+    expect(pressed('astrub', 1)).toBe('false')
     expect(text(`${row('astrub')} .mt-row`)).toBe('')
+  })
+})
+
+describe('marcar un logro entero', () => {
+  it('marca lo que falta y se cuenta al momento; «Deshacer» deja lo que había', async () => {
+    done(1)
+    await start()
+    expect(circle('astrub', 1)!.getAttribute('aria-label')).toBe(
+      'Marcar todas las misiones de «Uno»',
+    )
+    circle('astrub', 1)!.click()
+    expect(stored()).toEqual([1, 2])
+    expect(pressed('astrub', 1)).toBe('true')
+    expect(circle('astrub', 1)!.getAttribute('aria-label')).toBe('Desmarcar las misiones de «Uno»')
+    expect(text('#astrub .mt-zone b')).toBe('Llevas 1 de 2')
+    expect(toast()!.textContent).toContain('«Uno» completo')
+    toast()!.querySelector('button')!.click()
+    expect(stored()).toEqual([1])
+    expect(pressed('astrub', 1)).toBe('false')
+  })
+
+  it('volver a tocarlo quita solo lo que marcó; si ya estaba, lo desmarca', async () => {
+    done(1)
+    await start()
+    circle('astrub', 1)!.click()
+    circle('astrub', 1)!.click()
+    expect(stored()).toEqual([1])
+    done(1, 2)
+    changed(PROGRESS_KEY)
+    circle('astrub', 1)!.click()
+    expect(stored()).toEqual([])
+  })
+
+  it('de unas alternativas marca una, y del que pide algo más no dice que esté completo', async () => {
+    await start()
+    circle('astrub', 2)!.click()
+    expect(stored()).toEqual([3])
+    circle('vulkania', 2)!.click()
+    expect(stored()).toEqual([3, 6, 7])
+    expect(toast()!.textContent).toContain('Misiones de «Vivo» hechas')
   })
 })
 
@@ -248,7 +308,8 @@ describe('con todo el equipo', () => {
     team = { kiwi: [1, 2, 5] }
     await start()
     await vi.waitFor(() => expect(text('#astrub .mt-zone b')).toBe('1 de 2 completos por todos'))
-    expect($(`${goal('astrub', 1)} .mt-ck`)).not.toBeNull()
+    expect(pressed('astrub', 1)).toBe('true')
+    expect(pressed('astrub', 2)).toBe('false')
     expect(text(`${goal('astrub', 2)} .mt-goal`)).toBe('Falta Kiwi')
     expect(text(`${goal('vulkania', 1)} .mt-goal`)).toBe('Falta Lin')
     expect(text('#frigost .mt-zone b')).toBe('Ninguno completo por todos')
@@ -268,7 +329,27 @@ describe('con todo el equipo', () => {
     const island = await import('@/components/game/quest-done-island')
     island.startQuestDone()
     await vi.waitFor(() => expect(button()).not.toBeNull())
-    expect($('.mt-goal, .mt-ck, .mt-zone')).toBeNull()
+    expect($('.mt-goal, .mt-do, .mt-zone')).toBeNull()
+  })
+
+  it('marca a quien le falta, cada uno en su sitio, y al repetir quita solo eso', async () => {
+    done(1, 2)
+    characters('lin', LIN, KIWI)
+    asTeam()
+    team = { kiwi: [1] }
+    await start()
+    await vi.waitFor(() => expect(pressed('astrub', 1)).toBe('false'))
+    circle('astrub', 1)!.click()
+    await vi.waitFor(() => expect(toast()?.textContent).toContain('«Uno» completo para Kiwi'))
+    expect(pressed('astrub', 1)).toBe('true')
+    expect(sent).toEqual([{ profile: 'kiwi', keys: ['2'] }])
+    expect(stored()).toEqual([1, 2])
+
+    circle('astrub', 1)!.click()
+    await vi.waitFor(() => expect(sent).toHaveLength(2))
+    expect(sent[1]).toEqual({ profile: 'kiwi', keys: ['2'] })
+    expect(pressed('astrub', 1)).toBe('false')
+    expect(stored()).toEqual([1, 2])
   })
 })
 
