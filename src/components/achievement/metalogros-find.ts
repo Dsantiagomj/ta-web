@@ -8,7 +8,7 @@ import { indexIslandStrings as s } from '@/lib/achievements/index-strings'
 import { openBands, startsIn, type Levels } from '@/lib/achievements/metalogros-levels'
 import type { IndexSearchData, IndexSearchResult } from '@/lib/achievements/metalogros-search'
 
-import { METALOGROS_BAND_KEY } from '@/lib/browser-storage/keys'
+import { METALOGROS_BAND_KEY } from '@/lib/browser-storage/metalogros-keys'
 import { readText, sessionStore, writeText } from '@/lib/browser-storage/storage'
 
 import type { ZoneMap } from './metalogros-map'

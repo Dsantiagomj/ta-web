@@ -418,8 +418,13 @@ test.describe('índice de metalogros', () => {
   test('el mapa vuela a la zona y vuelve, sin saltos', async ({ page }) => {
     await page.goto('/metalogros')
     // El código del mapa llega con el primer gesto; con él, los contornos de las zonas.
-    await page.mouse.move(20, 20)
-    await expect(page.locator('.wm-land').first()).toBeAttached()
+    // Un gesto antes de que la página escuche no cuenta: se repite hasta que llegan.
+    let step = 0
+    await expect(async () => {
+      step += 1
+      await page.mouse.move(20 + step, 20)
+      await expect(page.locator('.wm-land').first()).toBeAttached({ timeout: 500 })
+    }).toPass()
     /** Cuánto se acerca el mapa en cada fotograma, hasta que se para. */
     const watch = () =>
       page.evaluate(
