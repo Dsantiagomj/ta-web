@@ -8,6 +8,7 @@ import {
   MAP_EDGE,
   type AchievementMap as MapData,
   type MapPin,
+  type MapView,
 } from '@/lib/achievements/achievement-map'
 import type { PageQuest } from '@/lib/achievements/page'
 import { MAIN_WORLD } from '@/lib/guides/route'
@@ -214,6 +215,26 @@ function hoverSheet(pins: MapPin[]): string {
   return `@media (hover:hover) and (pointer:fine){${rules.join('')}}`
 }
 
+/** Lo que encuadra el CSS, con los nombres de achievement-map.pcss. */
+const viewVars = ({ center, size, scale }: MapView): Record<`--${string}`, number> => ({
+  '--cx': center[0],
+  '--cy': center[1],
+  '--bw': Math.max(size[0], 1),
+  '--bh': Math.max(size[1], 1),
+  ...Object.fromEntries(scale.map((k, frame) => [`--k${frame}`, Number(k.toFixed(3))])),
+})
+
+/** Al elegir una vía, el mapa va a donde está: su encuadre manda sobre el de la primera. */
+function viewSheet({ views = [] }: MapData): string {
+  return views
+    .map((view, path) => {
+      const rules = Object.entries(viewVars(view)).map(([name, value]) => `${name}:${value}`)
+      const chosen = path && `.lo:has([data-seg='via'] [value='${path}']:checked) `
+      return `${chosen || ''}.lo__world{${rules.join(';')}}`
+    })
+    .join('')
+}
+
 /**
  * Un logro en el mapa del juego (docs/agents/design/achievements-dofus.md, Achievement map): quién
  * espera en cada sitio, con los números de sus misiones, y la ruta de una a otra. El encuadre lo
@@ -257,22 +278,17 @@ export function AchievementMap({
       {map && (
         <div className="lo__cam">
           <style href={`logro-${slug}`} precedence="medium">
-            {hoverSheet(map.pins) + travelSheet(map)}
+            {hoverSheet(map.pins) + travelSheet(map) + viewSheet(map)}
           </style>
           <div
             className="lo__world"
+            data-views={map.views && ''}
             style={vars({
               '--ww': map.world.width,
               '--wh': map.world.height,
               '--edge': main ? MAP_EDGE : 0,
               '--cell': map.world.cell.width,
-              '--cx': map.center[0],
-              '--cy': map.center[1],
-              '--bw': Math.max(map.size[0], 1),
-              '--bh': Math.max(map.size[1], 1),
-              ...Object.fromEntries(
-                map.scale.map((scale, frame) => [`--k${frame}`, Number(scale.toFixed(3))]),
-              ),
+              ...(!map.views && viewVars(map)),
             })}
           >
             {main && (
