@@ -3,6 +3,7 @@
 // nuevo si el juego cambia el mapa: node scripts/build-territories.ts, y Prettier después.
 import { writeFileSync } from 'node:fs'
 
+import { ZONE_AREAS, ZONE_SUBAREAS } from '../src/lib/achievements/zone-areas.ts'
 import { ZONE_VIEWS } from '../src/lib/achievements/zone-places.ts'
 import { worldById } from '../src/lib/guides/worlds.ts'
 
@@ -35,6 +36,8 @@ async function readSubAreas(): Promise<Map<number, SubArea>> {
 }
 
 const subAreas = await readSubAreas()
+/** Zonas con mapa propio, sin sitio en el mapamundi. */
+const NO_LAND = new Set(['dimensiones-divinas', 'incarnam', 'la-fuente'])
 const outside = ({ shape, customWorldMapId }: SubArea) => !!shape?.length && customWorldMapId <= 0
 /** Las subzonas de unas áreas que se ven en el mapamundi. */
 const inAreas = (...areas: number[]) =>
@@ -42,39 +45,28 @@ const inAreas = (...areas: number[]) =>
     .filter((it) => areas.includes(it.areaId) && it.displayOnWorldMap && outside(it))
     .map(({ id }) => id)
 
-const CAMP = [8, 276, 277]
-const FOREST_EDGE = 22
-const apart = new Set([...CAMP, FOREST_EDGE])
+/** Las que Torre separa de su área: salen de una zona y entran en otra. */
+const apart = new Set(Object.values(ZONE_SUBAREAS).flat())
 
 /** Las subzonas de cada zona de Torre. */
-const TERRITORIES: Record<string, number[]> = {
-  animatopia: inAreas(62),
-  'archipielago-de-las-escamas': [
-    ...new Set([
-      ...[905, 906, 907],
-      ...[...subAreas.values()].filter((it) => it.areaId === 69 && outside(it)).map((it) => it.id),
+const TERRITORIES: Record<string, number[]> = Object.fromEntries(
+  [...new Set([...Object.keys(ZONE_AREAS), ...Object.keys(ZONE_SUBAREAS)])]
+    .filter((zone) => !NO_LAND.has(zone))
+    .map((zone) => [
+      zone,
+      [
+        ...inAreas(...(ZONE_AREAS[zone] ?? [])).filter((id) => !apart.has(id)),
+        ...(ZONE_SUBAREAS[zone] ?? []),
+      ],
     ]),
-  ],
-  'archipielago-de-valonia': inAreas(93),
-  'archipielago-de-vulkania': inAreas(50),
-  'archipielago-wabbit': inAreas(1),
-  astrub: inAreas(18),
-  'atolon-de-los-poseidos': inAreas(86),
-  'bonta-y-brakmar': inAreas(7, 11),
-  'bosque-malefico': [...inAreas(92), FOREST_EDGE],
-  'campamento-bworks-y-goblins': CAMP,
-  cania: inAreas(8),
-  'isla-de-frigost': inAreas(48, 49),
-  'isla-de-moon': inAreas(2),
-  'isla-de-nawidad': inAreas(42),
-  'isla-de-otomai': inAreas(46),
-  'isla-de-pandala': inAreas(78, 79),
-  'montana-de-los-koalaks': inAreas(28),
-  picahari: inAreas(61),
-  'reino-de-amakna': inAreas(0, 6).filter((id) => !apart.has(id)),
-  sidimote: inAreas(12),
-  sufokia: inAreas(5),
-}
+)
+// El juego no dice que se vean en el mapamundi, pero se ven.
+TERRITORIES['archipielago-de-las-escamas'] = [
+  ...new Set([
+    ...[905, 906, 907],
+    ...[...subAreas.values()].filter((it) => it.areaId === 69 && outside(it)).map((it) => it.id),
+  ]),
+]
 
 function ringsOf(id: number): Ring[] {
   const rings: Ring[] = []

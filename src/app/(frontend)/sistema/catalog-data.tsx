@@ -818,7 +818,6 @@ const zone = (z: Partial<IndexZone> & Pick<IndexZone, 'name' | 'anchor'>): Index
   counts: '7 logros · 50 misiones',
   achievements: [],
   guides: [],
-  guidesFolded: false,
   ...z,
 })
 
@@ -867,12 +866,11 @@ export const metalogroCities: IndexAchievement[] = [
   },
 ]
 
-/** Las guías sueltas de una zona con muchas, como Alineamiento: «Otras guías» plegada. */
+/** Las guías sueltas de una zona con muchas, con su nivel y cada cuánto se repiten. */
 export const metalogroGuides: IndexZone = zone({
   name: 'Alineamiento',
   anchor: 'cat-alineamiento',
   achievements: metalogroRows,
-  guidesFolded: true,
   guides: [
     'Entrenamiento con Tarche',
     'Pan para los valientes',
@@ -887,5 +885,9 @@ export const metalogroGuides: IndexZone = zone({
     'El safari de almas jaras',
     'El forjador de leyenda',
     'Aprendizaje escudero',
-  ].map((name, index) => ({ name, href: `#guia-${index + 1}` })),
+  ].map((name, index) => ({
+    name,
+    href: `#guia-${index + 1}`,
+    meta: `Nivel ${20 + index * 10}${index % 3 ? '' : ' · Diaria'}`,
+  })),
 })

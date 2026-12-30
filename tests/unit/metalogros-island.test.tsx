@@ -32,7 +32,12 @@ const view = [
     achievement('La ocasión hace al ladrón', { levels: [60, 80], stops: '6000,3900' }),
     pending('La gran biblioteca'),
   ]),
-  zone('Frigost', frigost),
+  zone('Frigost', frigost, {
+    guides: [
+      { name: 'Queso de inverluza', href: '/queso', level: 100 },
+      { name: 'La siega', href: '/siega', level: 70 },
+    ],
+  }),
   zone('Cania', [achievement('Caniablanca', { levels: [160, 170] })], { aliases: ['caniia'] }),
 ]
 const alignment = [zone('Alineamiento', ranks, { cities: true })]
@@ -298,6 +303,24 @@ describe('el buscador de una zona con muchos logros', () => {
     expect($('#frigost .wm-none').textContent).not.toBe('')
     $('.wm__tools .wm-search__x').click()
     expect(names('#frigost .wm-goal')).toHaveLength(9)
+  })
+
+  it('las guías que no son de un logro se buscan y se filtran con ellos', async () => {
+    const guides = () =>
+      [...document.querySelectorAll<HTMLElement>('#frigost .wm-more li')]
+        .filter((row) => !row.closest('[hidden]'))
+        .map((row) => row.textContent)
+    start('#frigost')
+    expect(guides()).toHaveLength(2)
+    pickBand('#frigost', '51-100')
+    expect(guides()).toHaveLength(2)
+    pickBand('#frigost', '101-150')
+    expect(guides()).toEqual([])
+    expect($('#frigost .wm-more').hidden).toBe(true)
+    pickBand('#frigost', '')
+    type('#metalogros-qz', 'queso')
+    await vi.waitFor(() => expect(guides()).toEqual(['Queso de inverluza']))
+    expect($('#frigost .wm-none').textContent).toBe('')
   })
 
   it('Escape borra lo escrito antes de cerrar la zona', async () => {

@@ -61,6 +61,10 @@ export function find(root: HTMLElement, map: ZoneMap): Find {
   const goalsOf = (zone: string) => [
     ...root.querySelectorAll<HTMLElement>(`#${CSS.escape(zone)} .wm-goal`),
   ]
+  /** Las que no son de ningún logro: se buscan y se filtran como ellos. */
+  const guidesOf = (zone: string) => [
+    ...root.querySelectorAll<HTMLElement>(`#${CSS.escape(zone)} .wm-more li`),
+  ]
   /** Los publicados: los que se cuentan y se filtran por nivel. */
   const live = (goals: HTMLElement[]) => goals.filter((goal) => goal.dataset.off === undefined)
 
@@ -162,13 +166,13 @@ export function find(root: HTMLElement, map: ZoneMap): Find {
   function filterGoals() {
     if (!current || tools.hidden) return
     clearOf(inner).hidden = !inner.value
-    const goals = goalsOf(current)
+    const goals = [...goalsOf(current), ...guidesOf(current)]
     const query = inner.value.trim()
     if (query && !search) return void load().then(() => search && filterGoals())
     const matches = query
       ? search!.filterZone(
           goals.map((goal) => ({
-            name: goal.querySelector('b')!.textContent,
+            name: goal.querySelector('b, a')!.textContent,
             quests: questsBy.get(goal.querySelector('a')?.getAttribute('href') ?? '') ?? [],
           })),
           query,
@@ -189,6 +193,8 @@ export function find(root: HTMLElement, map: ZoneMap): Find {
       }
       if (by) by.textContent = quest ? s.byQuest(quest) : ''
     })
+    const more = root.querySelector<HTMLElement>(`#${CSS.escape(current)} .wm-more`)
+    if (more) more.hidden = !more.querySelector('li:not([hidden])')
     none.textContent = shown ? '' : s.noneHere(own && bandName(own))
   }
 
@@ -200,12 +206,14 @@ export function find(root: HTMLElement, map: ZoneMap): Find {
     // En Alineamiento son rangos en orden, del 10 al 100: no hay nada que buscar.
     const cities = list?.querySelector('.wm-goal--city')
     const many = live(goals).length > MANY && !!list && !cities
-    for (const goal of goals) goal.hidden = false
+    const guides = guidesOf(next)
+    const more = guides[0]?.closest<HTMLElement>('.wm-more')
+    for (const row of [...goals, ...guides, ...(more ? [more] : [])]) row.hidden = false
     tools.hidden = !many
     inner.value = ''
     none.textContent = ''
     if (!many) return
-    const open = openBands(live(goals).map(levelsOf))
+    const open = openBands([...live(goals), ...guides].map(levelsOf))
     for (const input of radios(innerBands)) {
       input.disabled = !!input.value && !open.some((one) => one === input.value)
     }

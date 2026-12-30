@@ -99,7 +99,7 @@ test.describe('catálogo /sistema', () => {
     await expect(group.getByRole('region', { name: 'Recompensas' })).toBeVisible()
   })
 
-  test('una zona de los metalogros: logros en filas y «Otras guías» plegada, que se abre', async ({
+  test('una zona de los metalogros: logros en filas y «Otras guías» abierta, que se pliega', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
@@ -111,14 +111,14 @@ test.describe('catálogo /sistema', () => {
     await expect(goals.locator('[aria-disabled="true"]')).toHaveCount(1)
     const more = group.locator('details.wm-more')
     await expect(more).toHaveCount(1)
-    await expect(more).not.toHaveAttribute('open')
+    await expect(more).toHaveAttribute('open')
     const guide = more.locator('ul a').first()
-    await expect(guide).toBeHidden()
+    await expect(guide).toBeVisible()
     const summary = more.locator('summary')
     expect((await summary.boundingBox())!.height).toBeGreaterThanOrEqual(44)
     await summary.click()
-    await expect(more).toHaveAttribute('open')
-    await expect(guide).toBeVisible()
+    await expect(more).not.toHaveAttribute('open')
+    await expect(guide).toBeHidden()
   })
 
   test('cada bloque del panel tiene su marco de 3:2, del que sale su miniatura', async ({

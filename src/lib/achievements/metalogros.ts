@@ -13,9 +13,9 @@ import { achievementRowsAttr, type AchievementRows } from './completion'
 import { distinctRows, questMarkAttr } from '@/lib/checklists/progress/quest-mark'
 import type { City } from '@/lib/guides/city-lists'
 
+import { cityQuestIds } from './cities'
 import { mapStops } from './map-stops'
 import type { IndexSearchData } from './metalogros-search'
-import { cityQuestIds } from './cities'
 import {
   asksAll,
   type GameQuestRow,
@@ -25,6 +25,7 @@ import {
   splitPaths,
 } from './page'
 import { achievementStrings, metalogrosStrings, type GroupSection, type PageState } from './strings'
+import { zoneOfQuest } from './zone-areas'
 
 type MediaRef = number | Media | (Partial<Media> & { id: number }) | null | undefined
 type Relation<T> = number | T | null | undefined
@@ -86,12 +87,36 @@ export interface IndexPageDoc {
   cities?: PageCities<IndexQuest> | null
 }
 
+/** Una guía publicada y su misión del juego. */
+export interface IndexGuideDoc {
+  title: string
+  slug: string
+  quest?: Relation<
+    Pick<IndexQuest, 'dofusId' | 'levelMin'> & {
+      repeats?: 'daily' | 'weekly' | null
+      categoryId?: number | null
+      startPositions?: { subAreaId?: number | null }[] | null
+    } & Corrected
+  > | null
+}
+
+/** Una de «Otras guías». */
+export interface IndexGuide {
+  name: string
+  href: string
+  /** «Nivel 100 · Diaria». */
+  meta?: string
+  level?: number
+}
+
 export interface IndexData {
   groups: IndexGroupDoc[]
   /** Las páginas de logro, en el orden de su metalogro. */
   pages: IndexPageDoc[]
   /** Las guías publicadas, por su ID: las de «Otras guías» y las que busca el índice. */
-  guides: Map<number, { title: string; slug: string }>
+  guides: Map<number, IndexGuideDoc>
+  /** El área del juego de cada subzona, para saber de qué zona es una guía. */
+  areas?: ReadonlyMap<number, number>
   /** Las subzonas (su ID del juego) que no están en el Mundo de los Doce (mapStops). */
   elsewhere?: ReadonlySet<number>
 }
@@ -149,18 +174,14 @@ export interface IndexZone {
   achievements: IndexAchievement[]
   /** Se elige ciudad: sus logros son de alineamiento. */
   cities?: true
-  guides: { name: string; href: string }[]
-  /** «Otras guías» empieza plegada: tiene más de GUIDES_FOLD_AFTER guías. */
-  guidesFolded: boolean
+  /** Por nivel, las que puso Torre y las que empiezan aquí y no están en ningún logro. */
+  guides: IndexGuide[]
 }
 
 export interface IndexView {
   sections: { key: GroupSection; title: string; zones: IndexZone[] }[]
   search: IndexSearchData
 }
-
-/** Con más guías que estas, «Otras guías» del panel empieza plegada (Alineamiento tiene 235). */
-export const GUIDES_FOLD_AFTER = 12
 
 const s = metalogrosStrings
 const NOWHERE: ReadonlySet<number> = new Set()
@@ -297,6 +318,49 @@ function art(group: IndexGroupDoc): ImageAsset | undefined {
   return asset(shown(chosen.value)?.image)
 }
 
+const guideRow = ({ title, slug, quest }: IndexGuideDoc): IndexGuide => {
+  const { levelMin: level, repeats } = shown(quest) ?? {}
+  const meta = [level && s.levels([level, level]), repeats && s.repeats[repeats]]
+    .filter(Boolean)
+    .join(' · ')
+  return {
+    name: title,
+    href: `/${slug}`,
+    ...(meta && { meta }),
+    ...(level && { level }),
+  }
+}
+
+/**
+ * Las guías que no están en ningún logro ni puso Torre en una zona, por la zona donde empieza su misión
+ * (zoneOfQuest). La que el juego no sitúa solo sale en el buscador.
+ */
+function looseGuides({ groups, pages, guides, areas }: IndexData): Map<string, IndexGuideDoc[]> {
+  const placed = new Set(groups.flatMap((group) => (group.guides ?? []).map(relationId)))
+  const inCity = new Set(pages.flatMap((page) => cityRows(page).map(({ guide }) => guide)))
+  const asked = new Set(
+    pages.flatMap((page) =>
+      (page.quests ?? []).flatMap((row) =>
+        (row.quests ?? []).map((quest) => shown(quest)?.dofusId),
+      ),
+    ),
+  )
+  const found = new Map<string, IndexGuideDoc[]>()
+  for (const [id, guide] of guides) {
+    const quest = shown(guide.quest)
+    if (!quest || placed.has(id) || inCity.has(guide.slug) || asked.has(quest.dofusId)) continue
+    const subArea = quest.startPositions?.[0]?.subAreaId
+    const zone = zoneOfQuest({
+      category: quest.categoryId,
+      subArea,
+      area: areas?.get(subArea ?? -1),
+    })
+    if (zone) found.set(zone, [...(found.get(zone) ?? []), guide])
+  }
+  for (const list of found.values()) list.sort((a, b) => collator.compare(a.title, b.title))
+  return found
+}
+
 /** Lo que pinta el índice de metalogros y lo que busca su buscador. */
 export function metalogrosIndexView(data: IndexData): IndexView {
   const byGroup = new Map<number, IndexPageDoc[]>()
@@ -305,6 +369,7 @@ export function metalogrosIndexView(data: IndexData): IndexView {
     if (id !== null) byGroup.set(id, [...(byGroup.get(id) ?? []), page])
   }
 
+  const loose = looseGuides(data)
   const zones = new Map<number, IndexZone>()
   for (const group of data.groups) {
     const pages = byGroup.get(group.id) ?? []
@@ -339,10 +404,15 @@ export function metalogrosIndexView(data: IndexData): IndexView {
     const inCity = new Set(
       pages.flatMap((page) => cityRows(page).flatMap(({ guide }) => guide ?? [])),
     )
-    const guides = (group.guides ?? []).flatMap((guide) => {
-      const found = data.guides.get(relationId(guide) ?? -1)
-      return found && !inCity.has(found.slug) ? [{ name: found.title, href: `/${found.slug}` }] : []
-    })
+    const anchor = group.slug.replace(/^metalogro-/, '')
+    const guides = [
+      ...(group.guides ?? []).flatMap((guide) => data.guides.get(relationId(guide) ?? -1) ?? []),
+      ...(loose.get(anchor) ?? []),
+    ]
+      .filter(({ slug }) => !inCity.has(slug))
+      .map(guideRow)
+      // Sin nivel, primero: explican cómo llegar. Con el mismo, como las puso Torre.
+      .sort((a, b) => (a.level ?? 0) - (b.level ?? 0))
     const questCount =
       pages.reduce((total, page) => total + (page.quests ?? []).length, 0) +
       inCity.size +
@@ -359,7 +429,6 @@ export function metalogrosIndexView(data: IndexData): IndexView {
     const firstIcon = achievements.find((a) => a.icon)?.icon
     const zoneArt = art(group)
     const zoneLevels = span(achievements.map((a) => a.levels))
-    const anchor = group.slug.replace(/^metalogro-/, '')
     zones.set(group.id, {
       name: group.name,
       anchor,
@@ -383,7 +452,6 @@ export function metalogrosIndexView(data: IndexData): IndexView {
       achievements,
       ...(achievements.some(({ cities }) => cities) && { cities: true }),
       guides,
-      guidesFolded: guides.length > GUIDES_FOLD_AFTER,
     })
   }
 
@@ -440,16 +508,14 @@ export function metalogrosIndexView(data: IndexData): IndexView {
 
   // Las guías publicadas que no se encuentran ya por la fila de un logro publicado: las de
   // «Otras guías», con su zona, y luego las sueltas, por orden alfabético.
-  const inZone = new Set(data.groups.flatMap((group) => (group.guides ?? []).map(relationId)))
   const zoneGuides = ordered.flatMap((zone) =>
     zone.guides.map((guide) => [guide.name, guide.href, zone.name] as [string, string, string]),
   )
-  const looseGuides = [...data.guides]
-    .filter(([id]) => !inZone.has(id))
+  const others = [...data.guides]
     .map(([, guide]) => [guide.title, `/${guide.slug}`, ''] as [string, string, string])
     .sort((a, b) => collator.compare(a[0], b[0]))
   const seen = new Set<string>()
-  for (const row of [...zoneGuides, ...looseGuides]) {
+  for (const row of [...zoneGuides, ...others]) {
     if (selectable.has(fold(row[0])) || seen.has(row[1])) continue
     seen.add(row[1])
     search.g!.push(row)

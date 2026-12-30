@@ -204,20 +204,55 @@ describe('metalogrosIndexView', () => {
     ])
   })
 
-  it('«Otras guías» empieza plegada con más de 12 guías y abierta con 12 o menos', () => {
-    expect(zone('Alineamiento').guidesFolded).toBe(false)
-    expect(zone('Astrub').guidesFolded).toBe(false)
-    const many = (count: number) => {
-      const input = data()
-      const ids = Array.from({ length: count }, (_, index) => 100 + index)
-      input.groups.find((group) => group.name === 'Alineamiento')!.guides = ids
-      for (const id of ids) input.guides.set(id, { title: `Guía ${id}`, slug: `guia-${id}` })
-      return metalogrosIndexView(input)
-        .sections.flatMap((section) => section.zones)
-        .find((z) => z.name === 'Alineamiento')!
-    }
-    expect(many(12).guidesFolded).toBe(false)
-    expect(many(13).guidesFolded).toBe(true)
+  it('las guías que no son de ningún logro salen en la zona donde empiezan, por nivel', () => {
+    const input = data()
+    const place = (id: number, title: string, quest: object) =>
+      input.guides.set(id, {
+        title,
+        slug: `guia-${id}`,
+        quest: { dofusId: id, ...quest },
+      })
+    input.areas = new Map([
+      [300, 18],
+      [301, 5],
+    ])
+    const at = (subAreaId: number) => ({ startPositions: [{ subAreaId }] })
+    place(901, 'Alta', { levelMin: 100, repeats: 'daily', ...at(300) })
+    place(902, 'Baja', { levelMin: 20, repeats: 'weekly', ...at(300) })
+    // La temporada manda sobre el sitio; sin sitio, la categoría del juego; sin nada, solo el buscador.
+    place(903, 'De Nawidad', { categoryId: 26, ...at(300) })
+    place(904, 'De Sufokia', { categoryId: 30, levelMin: 60 })
+    place(905, 'De ningún sitio', { categoryId: 4 })
+    const view = metalogrosIndexView(input)
+    const guides = (name: string) =>
+      view.sections.flatMap(({ zones }) => zones).find((z) => z.name === name)!.guides
+    expect(guides('Astrub')).toEqual([
+      { name: 'Baja', href: '/guia-902', meta: 'Nivel 20 · Semanal', level: 20 },
+      { name: 'Alta', href: '/guia-901', meta: 'Nivel 100 · Diaria', level: 100 },
+    ])
+    expect(guides('Sufokia')).toEqual([
+      { name: 'De Sufokia', href: '/guia-904', meta: 'Nivel 60', level: 60 },
+    ])
+    expect(view.search.g).toContainEqual(['Alta', '/guia-901', 'Astrub'])
+    expect(view.search.g).toContainEqual(['De ningún sitio', '/guia-905', ''])
+    expect(view.search.g).toContainEqual(['De Nawidad', '/guia-903', ''])
+  })
+
+  it('la que ya pide un logro o puso Torre en una lista no se repite', () => {
+    const input = data()
+    const asked = input.pages
+      .flatMap((page) => page.quests ?? [])
+      .flatMap((row) => row.quests ?? [])
+    const first = asked[0] as { dofusId?: number }
+    first.dofusId = 77
+    input.areas = new Map([[300, 18]])
+    input.guides.set(901, {
+      title: 'Repetida',
+      slug: 'repetida',
+      quest: { dofusId: 77, startPositions: [{ subAreaId: 300 }] },
+    })
+    const all = metalogrosIndexView(input).sections.flatMap(({ zones }) => zones)
+    expect(all.flatMap(({ guides }) => guides).map(({ name }) => name)).not.toContain('Repetida')
   })
 
   it('los datos de la búsqueda: zonas, logros y misiones, con lo apagado marcado', () => {

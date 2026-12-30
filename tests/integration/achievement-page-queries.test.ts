@@ -404,8 +404,13 @@ describe('readMetalogrosIndex', () => {
     await payload.update({ collection: 'achievement-groups', id: group.id, data: { guides: [] } })
     try {
       const index = await readMetalogrosIndex(payload)
-      expect([...index.guides.values()]).toEqual([
-        { title: 'Seis pies bajo tierra', slug: 'seis-pies-bajo-tierra' },
+      expect([...index.guides.values()]).toMatchObject([
+        {
+          title: 'Seis pies bajo tierra',
+          slug: 'seis-pies-bajo-tierra',
+          // Lo que hace falta para ponerla en su zona, si no es de ningún logro.
+          quest: { levelMin: 20, repeats: null, startPositions: [{ subAreaId: 990095 }] },
+        },
       ])
     } finally {
       await payload.update({
