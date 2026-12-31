@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:211e3384c51b9b401783cd4be144ed1f393680174e190d1e988ec519f646b739",
+  "pageVersion": "sha256:f7d6467a3a4926e51d63c502b96668ec88c928789b370d2a5a13c463f9558727",
   "claims": [
     {
       "id": "claim_51ea30f1c59a4b8293b62f471e89f88a",
@@ -43,8 +43,8 @@
       "statement": "A checklist's cached page data is expired by its own save (its docTag for own-field changes, the checklists dataTag otherwise), by shared changes of quest guides, achievement pages and Dofus guides through the checklists dataTag, and by media changes, while quest and subarea changes from pnpm data:refresh show within the one-day DATA_CACHE_REVALIDATE window.",
       "evidence": [
         {
-          "resource": "repo://src/collections/revalidate-guides.ts#L202-L219",
-          "version": "repo-lines-v1:sha256:7da805c7c48bc18f871bf5d3fa4c42158bd54907c3349b64f7820a4afd9c87a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5NjI4OGZhZjc3Y2VjZmQwZjZjMGE4YzhiYTEyNjVlYmVmMTU3OTA2ZjE2MzAxZjdmNGExNjEyMTRhYmVhNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2MTI2NGIyMWZiMzk5ZTUxMjM2YjU1MDMyMTAwOWU5YTVkNDBjMDRkYzM3NGFkZDM3MGE3MTNiZjRhODBhZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyMzE1OWEzNDJmNWJjODYyZDM2Y2QyZmMzNWU3ZjQ2ZGIxYTUxMmNlY2EzODExODhiODgzNGRiZDA4NWU4YmYifQ"
+          "resource": "repo://src/collections/revalidate-guides.ts#L207-L222",
+          "version": "repo-lines-v1:sha256:4defdb3291d381e58692d468b19fdad6a4bc1b116ba3c9545c16b5d366a13f73:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5NjI4OGZhZjc3Y2VjZmQwZjZjMGE4YzhiYTEyNjVlYmVmMTU3OTA2ZjE2MzAxZjdmNGExNjEyMTRhYmVhNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiMWM3Y2U5NTFhODIwNmM0OWVmZGZiZGVlMzJiYTVjNjJhOWE2MTg0NzQyYmI3OTFiYjFkMmI1ZTJiNDEzODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2MTI2NGIyMWZiMzk5ZTUxMjM2YjU1MDMyMTAwOWU5YTVkNDBjMDRkYzM3NGFkZDM3MGE3MTNiZjRhODBhZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyZDQ0OTE5NzAwODQ5ZWEzMTBkZjBiMDNiMGVkNDVjMjI5NTg0Y2FhMDFlNGJkN2ViZjMwNzdlNDNjZWI2YjIifQ"
         },
         {
           "resource": "repo://src/collections/revalidate-guides.ts#L382-L403",
@@ -966,19 +966,19 @@
     },
     {
       "id": "claim_e21480ac8bb2403d82374dbd43e58f77",
-      "statement": "Without Premium each checklist sees only its own view of the progress: apartView drops other checklists' quest entries made after the sharing date and apart writes the checklist's changes under keys of the form <checklist ID>:<quest>, while sharedUntil is Infinity while <html> carries data-premium and otherwise the later of SHARED_FOR_ALL_UNTIL (29 December 2026) and the stored sharing date.",
+      "statement": "Without Premium each checklist sees only its own view of the progress: apartView drops other checklists' quest entries made after the sharing date and apart writes the checklist's changes under keys of the form <checklist ID>:<quest>, while sharedUntil is Infinity while <html> carries data-premium and otherwise the later of SHARED_FOR_ALL_UNTIL (30 December 2026, 22:00 UTC) and the stored sharing date.",
       "evidence": [
         {
           "resource": "repo://src/components/checklist/progress-ui.ts#L98-L112",
           "version": "repo-lines-v1:sha256:624c8421b3730a9ba6ac707f6502bb8ec48eb8d002fde52822f88c5c04d06896:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkYjdhNDBjN2E1MWIwMTBlNjliY2Q0YTA1YTNmOTczMDM0NjI0NmVlMDZiNzQ1Mzc0N2M5ZWVhOGRmNTI1NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxNGIzN2RmY2E2MTM5YTI3ZGZmYjU0ZWFlNjJkMThhNWYzMWE1OGEyMGYzOTJjMGQ5MzhjMWFlYzQwYzJlMzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY0OGVjZjc5MzAxOGRjZWNkNDkyZTIzZTNiZjRhYmY4MjlmZmIyNTY0NDRiNGRmM2FjZTVhNDE3MzA5MWQyM2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU0ODg1ODdhNWZkN2VlZDFiZjcxZTBhNDU5Yzg2MzQyM2Q0ZjJiMDI4OGE1OTNkMThkMzQzMWI3MTliMDk3ODQifQ"
         },
         {
-          "resource": "repo://src/lib/checklists/progress/apart.ts#L1-L40",
-          "version": "repo-lines-v1:sha256:07b2cd27c94c0ccb54a8b28282770e76a7039e89ce71f7c9b94c3ace9afd31e2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmZGRkZWNiMjMxZmY1MWM3ZjY5NzA0OWJhNmRhYjNiNDVmNGRiMmY0ZDQ4ZGU2OWEwNzg1MWViZGQ2Zjg1NGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhODM3NGI3M2Q3MDIwNGNlZjVhNjY4ZjYzNzM4ZjRjYTlhMzgzYmIwYzI0ZTYwYTA2Y2NlNmM0YWMzZWUxNWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4MDU2Y2M4NTdlNTBhYzBmODA4NjczYTE1NzkyNWVlOTE5YWIzMzEwNGM4NWFlNWJlMDBiMWUzMGI1MWQwYzIifQ"
+          "resource": "repo://src/lib/checklists/progress/apart.ts#L1-L32",
+          "version": "repo-lines-v1:sha256:bd3d72265b7eae7256384aff5c655074cc095e87013802be42485df36e2df9b8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmZGRkZWNiMjMxZmY1MWM3ZjY5NzA0OWJhNmRhYjNiNDVmNGRiMmY0ZDQ4ZGU2OWEwNzg1MWViZGQ2Zjg1NGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzODAxOWQ2NzkxZmM5MTMyZThiMmI0ODY5M2RiMjg5ZjFjZWRhY2Q0ZTY1NGY0MWMwMmFiOWRmNGVlNmNlYjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxYTU3MjhlMWQ1OTIyZmYyMzE3MTNmOWE0ODU5MjJhYzIyNmU4OTcxODM1NDE4OWJlNzgxM2NkMWUxYmRhMDQifQ"
         },
         {
-          "resource": "repo://src/lib/checklists/progress/shared-until.ts#L1-L20",
-          "version": "repo-lines-v1:sha256:0800b49a903634f15fde1679e7183f724be922e268f47279dcdeb0becb795184:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjOTZkMWQ2NWRiNTczNmY5MjhhZTlmNDlmNjIyYzI4NDM3Y2EwZjVhNWUxYjJhOTNmODhjNzYzZGRhNTBmNDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhMjc4YWM3ZWE4MzliN2VkMzE5NmFjNTFkMDY1ZDFmMDE3NmYyMzkxNjI1MjMwOTBlNzE3Mjc4YmI0ZmEwOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/checklists/progress/shared-until.ts#L1-L36",
+          "version": "repo-lines-v1:sha256:ca38fa7a2154371f57ad9ffb04b67bda511a125fa966db9b02cc43b733976899:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjOTZkMWQ2NWRiNTczNmY5MjhhZTlmNDlmNjIyYzI4NDM3Y2EwZjVhNWUxYjJhOTNmODhjNzYzZGRhNTBmNDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhMjc4YWM3ZWE4MzliN2VkMzE5NmFjNTFkMDY1ZDFmMDE3NmYyMzkxNjI1MjMwOTBlNzE3Mjc4YmI0ZmEwOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -1017,10 +1017,24 @@
           "version": "repo-lines-v1:sha256:9acf4023bf86de773fddf0cbc42552b739301f2b20c7cfd935e51adea3f2b9c9:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkZmEwOTFmOWQzMTUzNTUwYTdmMTk2ZmQ2MmY3Y2ZmMGIxMjFhMGIzMTQ1ZjJjMzU2YTM0MDBkYWI3YmQzODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_9dea4fb09d1d464393f3fb7a38d89360",
+      "statement": "Unticking a shared quest in one checklist without Premium writes a removal mark under that checklist's key; staysOff ignores a mark older than the last Premium unless the sharing ended no later than SHARED_FOR_ALL_UNTIL, and offAt dates the mark after the shared entry and the end of Premium so it holds with any device clock.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/checklists/progress/apart.ts#L56-L66",
+          "version": "repo-lines-v1:sha256:684084486d5ef73f19737570b4d6d63706629f98948fa41a041bd4df39307065:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxMWYyMTY0YWJkYWFiY2MyZWEzZmQxYmU1YjFkYjQwZjMxNzRhZDJhZjhkMjliYzJiYjU0NDY4Y2VlMzhlYjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlNmFjMGJiMDk3YzNkMmQxYWYxMjA2ZTkwNzYxZGY3YTgwYTE5ZTY3YTgwN2ZmM2I0NzRiYzQ5YmJhMmM2M2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlYzdiZDZjNmNlODM3ZmYwNjYxZWY2ODg0ZWYxZDRmZDQ2NmY3MGUxZTBhM2Q4YzU5NjhiOWI5MTdiZDFmMDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY4MDliYWRhMGEzYThkYzViYmE3MjAyZDQ1N2I0NGU1MTY2OGJjN2E4ZTc1YzU3MTA0ZWMyY2E4MGZmYmI4YTAifQ"
+        },
+        {
+          "resource": "repo://src/lib/checklists/progress/shared-until.ts#L17-L32",
+          "version": "repo-lines-v1:sha256:2454afd2761f4eb1287885c3358497cebbc732af2a024ab2206d37bade953319:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkMzM1NzkwYmU0MWQ0NWU0MDY5YTcyM2M3MTdkZTMzMTQ3OGE2YjdlNGJmN2VkZWIyYzE4ZmI2ZTg5NGU1OWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkZTBhNTEzMjYwZDExMmU2ZDVlODBkODEwMDY3OTJkYjgzY2NhN2VkYmU4ZDhmZjUzOTNkYTRhZjJlZGJjZTYifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-30T09:00:23.929Z"
+    "at": "2026-12-31T09:00:22.370Z"
   }
 }

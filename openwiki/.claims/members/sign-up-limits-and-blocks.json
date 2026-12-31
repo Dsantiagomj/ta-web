@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7680a5b3d736e2729b902ce25d68e83c81de202c6b830f4cac9d67f81e1186ac",
+  "pageVersion": "sha256:664998524056781fe49e2679bd0c1e508e2910a68a404ab893dc72e498d93672",
   "claims": [
     {
       "id": "claim_d5861b1f4fb6442d9d5c64bfa55f72d7",
@@ -209,8 +209,8 @@
       "statement": "After every new session the session.create.after hook records the device and trims a free account's older sessions to the configured device limit, reporting a database failure to Sentry without blocking the sign-in.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/auth.ts#L559-L581",
-          "version": "repo-lines-v1:sha256:24f8e925c35167de1d1a8e040d7a7daaa9e62691a2cb1a90447577273c47d596:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwZTExNWI3OGI3NGFhNzI5ODczYjQwYzRkY2Q1YmExODVhYjdkYTZhODUyNDQyYjc1MmI4Zjg4ODdkZTlkNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNjczYWJkNDU3YTk3ZWVhMTdhNjAwNjJlYjBmYWVhNmJkZjA5NDg2OGNjNmI4ZjhjMGViZGEyZjYxZWQ0MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmNjdmM2FhZmI0NjJjNTU2NDM0ZmRjNDQ0YWEzYTU5YWNmMDRjZjcwNzdiMDU2ZDRhNzQ4M2YzNjkxNGU1NzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZjYWNlOGFmOTc5ODE2OWQ1Y2Y1NWVhZTFmMTdlODZiZTkyNjNlZTAxN2UyYTA2MzYxOWM2YzViMzBiZDFhYmUifQ"
+          "resource": "repo://src/lib/members/auth.ts#L561-L593",
+          "version": "repo-lines-v1:sha256:d31338487ac15202ffe4d819dd1bcf1ca836e42cbe254ab020f97774b0afd5e0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwZTExNWI3OGI3NGFhNzI5ODczYjQwYzRkY2Q1YmExODVhYjdkYTZhODUyNDQyYjc1MmI4Zjg4ODdkZTlkNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNjczYWJkNDU3YTk3ZWVhMTdhNjAwNjJlYjBmYWVhNmJkZjA5NDg2OGNjNmI4ZjhjMGViZGEyZjYxZWQ0MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmNjdmM2FhZmI0NjJjNTU2NDM0ZmRjNDQ0YWEzYTU5YWNmMDRjZjcwNzdiMDU2ZDRhNzQ4M2YzNjkxNGU1NzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZjYWNlOGFmOTc5ODE2OWQ1Y2Y1NWVhZTFmMTdlODZiZTkyNjNlZTAxN2UyYTA2MzYxOWM2YzViMzBiZDFhYmUifQ"
         }
       ]
     },
@@ -289,6 +289,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-29T09:00:17.992Z"
+    "at": "2026-12-31T09:00:22.370Z"
   }
 }

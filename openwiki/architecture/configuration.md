@@ -102,6 +102,8 @@ sources:
     resource: repo://src/lib/site/origin.ts
   - id: openwiki-source-3adf5daf916797fac221f9d0
     resource: repo://src/lib/site/panel-host.ts
+  - id: openwiki-source-87c8ca3b9bb3d573f13ceddf
+    resource: repo://src/lib/support/config.ts
   - id: openwiki-source-f3d4bd8f46e919f2de13fd2a
     resource: repo://src/lib/trades/flag.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
@@ -120,10 +122,10 @@ sources:
     resource: repo://tests/unit/dofusdb-write-concurrency.test.ts
   - id: openwiki-source-6d7290acd85912e8a5ebb6cc
     resource: repo://tests/unit/railway-config.test.ts
-generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
+generated: { by: "claude-code", at: "2026-12-31T09:00:22.370Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-30T09:00:23.929Z
+    at: 2026-12-31T09:00:22.370Z
 ---
 
 # Environment configuration
@@ -156,6 +158,7 @@ Each group of variables has one small resolver function that takes an `env` reco
 | `RESEND_WEBHOOK_SECRET` | `handleCorreoWebhook` (`src/lib/members/email-webhook.ts`): the `whsec_` signing key of the Resend webhook for bounces and complaints; without it `POST /api/correo/webhook` answers 404 | Railway `web` |
 | `MEMBER_EMAIL_OUTBOX`, `E2E_OUTBOX_ALLOWED` | `src/lib/members/email.ts`: with a folder, each member email is written there as JSON instead of being sent; under `NODE_ENV=production` it throws unless `E2E_OUTBOX_ALLOWED=1` | Only the Playwright account servers; never a deployment |
 | `BILLING_PROVIDER`, `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`, `POLAR_SERVER`, `PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET`, `PADDLE_ENVIRONMENT` | `getBilling` (`src/lib/billing/index.ts`): `polar` or `paddle` picks the adapter and names the missing secrets; empty turns billing off. See [Premium entitlements and billing](../members/premium-and-billing.md) | Not set yet: the closed beta grants Premium by hand |
+| `KOFI_WEBHOOK_TOKEN` | `kofiToken` (`src/lib/support/config.ts`): the verification token of Ko-fi's webhook, set in Ko-fi with the URL `<origin>/api/apoyos/kofi`. With it and member accounts on, a Ko-fi donation gives Premium; empty or with accounts off, the route answers 404. See [Ko-fi donations for Premium](../members/kofi-support.md) | Railway web service, `preserve()` |
 | `APP_ENV` | `isDevEnvironment` (the `noindex` header, `robots.txt`, the `/sistema` catalog), `sentryServerOptions` | Railway `dev` sets `dev`; empty locally and in production |
 | `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_REGION`, `MEDIA_BASE_URL` | `readS3Settings` (`src/lib/media/storage.ts`); `MEDIA_BASE_URL` is read in one place for everything that only draws (`mediaBaseUrl` in `src/lib/media/base-url.ts`, which does not import the S3 SDK): `mediaFileRedirect` in the proxy (`src/lib/media/file-redirect.ts`) and the world map tiles of the guide, achievement and metalogros pages; its origin joins the CSP `img-src` (`contentSecurityPolicy` in `src/lib/site/csp.ts`) | Railway |
 | `MALLOC_ARENA_MAX` | glibc's malloc, not the app: at most two allocator arenas, so the Next process returns freed memory instead of holding it in up to eight arenas per core | Railway sets `2` on `web`; `pnpm start` sets `2` too |

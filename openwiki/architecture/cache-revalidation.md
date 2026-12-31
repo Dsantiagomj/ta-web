@@ -62,10 +62,10 @@ sources:
     resource: repo://tests/unit/shared-read.test.ts
   - id: openwiki-source-5db8a19b61baf85b34ca8da2
     resource: repo://tests/unit/stale-pages-notice.test.ts
-generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
+generated: { by: "claude-code", at: "2026-12-31T09:00:22.370Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-30T09:00:23.929Z
+    at: 2026-12-31T09:00:22.370Z
 ---
 
 # Cache revalidation on publish
@@ -100,7 +100,7 @@ Public pages are stored once and served from cache (ISR plus `unstable_cache`, s
 
 For a shared change the collection's `shared` callback looks up which pages show the document (`src/collections/revalidate-dependents.ts`) and expires their `docTag`s:
 
-- `pagesShowingGuide` (quest guide): the guide itself, the guide of the quest just before it in its DofusDB achievement (its «Siguiente misión» card), the guides of quests that require it, the guides of the other quests in the same achievement row (`questsInSameRow`: when one guide explains a whole row the game asks for together, those guides read it through `readSharedQuests`), the achievement pages whose quest rows contain its quest or a quest that requires it, and the achievement pages that link the guide in their prerequisites.
+- `pagesShowingGuide` (quest guide): the guide itself, the guide of the quest just before it in its DofusDB achievement (its «Siguiente misión» card), the guides of quests that require it, the guides of the other quests in the same achievement row (`questsInSameRow`: when one guide explains a whole row the game asks for together, those guides read it through `readSharedQuests`), the achievement pages whose quest rows contain its quest or a quest that requires it, the achievement pages that link the guide in their prerequisites, and the alignment pages whose intro or outro names the guide's slug before or after the save in a city list (`cityPages`, through `cityQuests` and `cityGuideSlugs`), since those pages link it only from Torre's text.
 - `pagesShowingAchievementPage`: the guides of its quests (breadcrumb and «Misión 2 de 3»), the guides that close each achievement of its metalogro (`closingQuests`, the last quest row of each page, whose ending shows the next achievement with its landscape) and every achievement page of its metalogro (the chain and the next achievement at the end of each page).
 - `pagesShowingGroup` (metalogro): its achievement pages and the guides of their quests, looked up only when `_status`, `name` or `slug` changed.
 

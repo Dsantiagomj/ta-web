@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:966549082a743818924609752c4470fcb2750abdc7e77b3d178651038fb13227",
+  "pageVersion": "sha256:763a6f5cb11f7394735439c99c32e3a1f0d7f1e51fdcaf488e3dadb56ec8fb33",
   "claims": [
     {
       "id": "claim_b87b4ebd2889476a94142d23c55927f8",
@@ -43,8 +43,8 @@
       "statement": "In compact mode QuestGuideView drops the zone background, folds each step's screenshots into a closed details element and keeps the next quest card in compact mode through compactNextHref, which rewrites only /<slug> guide links.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L243-L360",
-          "version": "repo-lines-v1:sha256:54e3c1062981a84187213a286991493165941212c6dc49d82c724ffb1c021ff2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2ZWViYjI3YjY3MTU2ZGM3Njg3OWM3ODQ3MWEzMzZmMTBjYmEwZDRlZDBlODljMWY3ZDFlNjA5MDBlMDA2ZjMwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1NjI2NzkzNWZjNjMzNDY1ZDg0OGI0MGE0ZWQ2OTY3ZTdiN2EzMjNmODFjZDUzYzExMGFlMjEwMjk2ODdhYTEzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwMTAyYzE3MjgzYjRlNzFkNDE3ODM2ZTM4OTBkM2NkMGU1OWE5Nzk1YzRjM2MyNDYwNDQ4MGRiNGI2NTQ3ZTM4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIn0"
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L243-L362",
+          "version": "repo-lines-v1:sha256:a0fcdfd51c067cbbadb19eef66966fd39428d535294d455ecb108b1ea8357ec1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2ZWViYjI3YjY3MTU2ZGM3Njg3OWM3ODQ3MWEzMzZmMTBjYmEwZDRlZDBlODljMWY3ZDFlNjA5MDBlMDA2ZjMwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwMTAyYzE3MjgzYjRlNzFkNDE3ODM2ZTM4OTBkM2NkMGU1OWE5Nzk1YzRjM2MyNDYwNDQ4MGRiNGI2NTQ3ZTM4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
           "resource": "repo://src/components/game/GuideBody.tsx#L113-L158",
@@ -179,8 +179,8 @@
           "version": "repo-lines-v1:sha256:98586ddabfb62d86133011620cbc8ac44b9bf559b89393ad15d85cdf6f392303:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmRmMjFhZDkxMTU0NDhjZjdjMGRlZjI2NWRlNTdjNjQ1OGMxNTg0MGM0OWJjNmQ1YzFkZDVlNzM0ZGI3NDIwYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDg4M2U4M2E2MzY3MWUyOGM5NWZmZWZmMDY1MDc4MTczNTUzOTc5MGU1NTgxNTVhOTVkZmJjMmViMDRlNDY1OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2I4MmRkZGYzZTcwNzczMzI5YzVkYjI1Mzg5OWE1MjI0MmU4ZTE2MmFjMWZhODU5YTczNzQwOTRjYjhjMGVmOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2E2MzhkZWNkNmVhN2Q3NjZlZTMxZTcwMWEyNjVkNTBlMThiNjIyNzc1YWUyZjE4NmQ5MWJhMTU4NTZhMWRkZiJ9"
         },
         {
-          "resource": "repo://src/components/game/QuestHeader.tsx#L145-L155",
-          "version": "repo-lines-v1:sha256:82fa4efda9c476b0a602832d63b353196f65ef77e5463173a204a72281ef7462:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzAwNDg0N2UwNGQ4ODQxMmY5NGVhYjZiMDU2NDlkNjJiMDQyM2QwNDliYjRiMzI3YTgxNjMxNmQ2NDQzY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzAwNDg0N2UwNGQ4ODQxMmY5NGVhYjZiMDU2NDlkNjJiMDQyM2QwNDliYjRiMzI3YTgxNjMxNmQ2NDQzY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ1MzYwZGFjYmM5YWU0NGRmMzhkZTFhNGIyNzY2MmFmMDBlYjc0YWVjZDA5YmQ2M2I2Mzk4NmEzNDcwNWNkNjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgzMjExZDE2NzMxNGIxMGUwNDI2MTgyYWI4OGVhZTNmZTA5YzU3OTFlZmU1NTMwODA3MDg5MmViY2ZmM2M1ZTMifQ"
+          "resource": "repo://src/components/game/QuestHeader.tsx#L152-L158",
+          "version": "repo-lines-v1:sha256:138bb5d83692ae79dc55175a3de717ba7255cd6b302688e5ad1a6fdc1474c26a:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjBjN2EyYjg0ZjAwN2ExYjkxOGFmM2FlYzZiNmM0ZTFiMjlmYjZjOThkM2IxZTQ1MjM2OGMxMTVmMWU5NzViMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWYyMTVmZDAzY2ZjMmJlZWJmODA0YTE3YWM1ZTk0Nzk1MWY3Y2QyZGMwNTYwNTIyNDk5YzYwNmZkYmNkNzE4NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGU1YTJmMmY0NGVlOTlkMDQ5MjQ0MTZlNjk3ZDI2NDllZTFiNGU4ZjY1MmU0MzE1NDNhMjk0ZTk0ODk5NDZiNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGQ0OWRkODBkZWMwNGYxZmEzMDc4YTc1NTY4MzhkMGRiZmNhYmNjZmJhNjBlZWNkYTllNjVhZTViZDczMWJkMCJ9"
         },
         {
           "resource": "repo://src/components/game/overlay/OverlayPortal.tsx#L1-L55",
@@ -759,6 +759,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-30T09:00:23.929Z"
+    "at": "2026-12-31T09:00:22.370Z"
   }
 }

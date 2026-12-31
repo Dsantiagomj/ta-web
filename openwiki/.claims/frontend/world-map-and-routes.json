@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ae33e11e7eb16c0d6b85fa5def66e00debe7ef40fa473b5b1576fb5413945230",
+  "pageVersion": "sha256:5828f3effdc3e1d02af114afb6cb5b1b9df96b16a1f47007a1465c99fb9796a2",
   "claims": [
     {
       "id": "claim_922e6b397af546929b1ce8624862c431",
@@ -185,16 +185,16 @@
       "statement": "achievementMap picks the world with most of the achievement's quests, builds pins and legs with overlaps resolved on the server, and returns null without pins; AchievementMap renders it without JavaScript and aria-hidden, with an inlined sheet and :has() rules that highlight a quest's pin.",
       "evidence": [
         {
-          "resource": "repo://src/components/achievement/page/AchievementMap.tsx#L199-L256",
-          "version": "repo-lines-v1:sha256:c6c78b13ba5b3c8c11c8f7dae21ef9c9f345368452823e2b5a4b9d5e5a509cf2:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3N2Q5MmEwN2I2NTJjM2I1YjQ0ZGE2MDdiMmMxZmU3YmQ3MjY3YjVmYTA2M2JhMDNhMTYzZTEyNWYxMmQzOWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzAwNDg0N2UwNGQ4ODQxMmY5NGVhYjZiMDU2NDlkNjJiMDQyM2QwNDliYjRiMzI3YTgxNjMxNmQ2NDQzY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI1NzBiOGY2ZjdiYmUwMTcxODJhNmVmNGQzY2M1NjYzZjdmNmQwZjMzNjMzZmQ1Nzk0ZjA1MjYzODdjNGNkMTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdhMmViMDJkMjlkYzgxYjFiNmRhZTc3YjFiYWQ1OWEyZDFhMmM5MTIyYmU1OTk4MzEwYzIwNDM5ZDQ0NGYzNmUifQ"
+          "resource": "repo://src/components/achievement/page/AchievementMap.tsx#L196-L292",
+          "version": "repo-lines-v1:sha256:9c80af7237dd702c388af6ae7e559490c63eddd37715cb524568b576e7b5ddd1:eyJzZWxlY3RlZExpbmVDb3VudCI6OTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjY2M0N2U0ZjkwMTVjNWJhN2U0N2RlMGY1ZTIwODFiNDQ5NzRmZWNjNDRhZmIwMDQzMzU4OWU1YTFjNTk1NWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVhMGZiYWFhYjkwNDRiYzI4NTgxZGM3NGU4NDEyODIzN2RjYzVlYjgxYWIxMThiMzQ2OTMyM2QwMDZhYWRjNDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiNGQzMzBkZTQ5NzhlNTllZDcxYzQ1YjhkNGQzNGU2MGQ1MDM1ZWQxMWJiNmU3ZmYzOWJmY2M0MDY3ZTgwODIifQ"
         },
         {
-          "resource": "repo://src/lib/achievements/achievement-map.ts#L396-L502",
-          "version": "repo-lines-v1:sha256:7e11d4c96f4ac9ae417ea5091bafdc331f11e6c9ef1a3070404f1b3ee7b17b16:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxYTIzNGJjNDVmZDRhZmI5YjFjZTkwNzdiNzNiMmNmNDI2ZDZmM2U4ZTIxNjk4N2ZhODNjNDMxYjA3ZDk0MGZmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0NzZlZWNiYmU2MjAzMDY3Yjg5NWFiM2FjNjEwNTNkODE3NmJiMjZkNGRlNGM5MzRmYWZmNjQzNDliOTBhYzViIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJhMDA2YWNiMGFhNmMzOWQxYjc2MDk0OGU2MjM5ZWEwNDE4NzhhYTNlYmFkMjQ4ZWJjNWZmYTk2ZmU3OGEwMGQ1In0"
+          "resource": "repo://src/lib/achievements/achievement-map.ts#L447-L531",
+          "version": "repo-lines-v1:sha256:059c936114a999e14b9fd0cc3b05ff30ed098efb9950cbb07a6a4b7025bb6c40:eyJzZWxlY3RlZExpbmVDb3VudCI6ODUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyOTI2MjRjYzc2MjBjMzk2M2IwMjgwYmI1YjM4MjI3N2IzZmU5Y2UwNjQ0MjFjYTQ1ZGQyZTExMjlhYzgyMGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyZmE3ZGQwZjk0NmNlOWViYzVhNDc5YzIwYTIxOGU0NzQ2OTljYTAxY2MwNTdkMTM5MmJjZTBhZGFlM2FmNGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmNTc4MjIxMGEzMWI2Mzk2MDE1NjUxYzI5ODJlOWJmZWM3MDQ0M2IxMGQwZWE1YWNkNjBjYWMwYzY0NzU1MzMifQ"
         },
         {
-          "resource": "repo://tests/unit/achievement-map.test.ts#L45-L256",
-          "version": "repo-lines-v1:sha256:aa4875e243c4db706eb3af6f71b80a20dbe2d499e20ba3cb948497114ccd1fb4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwY2YwMzFlOWZmNzE2MDU4NmZhNjkyNmJiMzQyZmYxMjM4MjdkOTQ4MDVkMTE4MjY5NmIyODU1NjJhYjUzMzhhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJjYmY1ZTIyZTFhNmU1ODdhMWYyMjIxNjE0YjBkZWJhY2FmYjExMGU3ODY4NjUwMWQxMTQ0ZGViYmUzODBjZWU0IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3Y2VlMDZmZDMwOGQ2NTI4MGZjZDhkM2UzZmEwYjZmNzU1MzAzZTQ3YTFkMzdmZWY0OTRjYzFmM2M0ZGNlMjVlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwZGE2MTkxZjM0ZDk4MDk1Njk3NzgzYzM3OTUxODNkZGEzNzFlZmMzNWVkYTNhM2VkZjljY2ZhMDA2YzJlZjAzIn0"
+          "resource": "repo://tests/unit/achievement-map.test.ts#L45-L300",
+          "version": "repo-lines-v1:sha256:c38d0dc6593e557670efc487346bd78494bfa9915f1108f6fc20462fffa79393:eyJzZWxlY3RlZExpbmVDb3VudCI6MjU2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwY2YwMzFlOWZmNzE2MDU4NmZhNjkyNmJiMzQyZmYxMjM4MjdkOTQ4MDVkMTE4MjY5NmIyODU1NjJhYjUzMzhhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMjM1MjU4OWMzNGQzYzYwNjg1OTMxYjZlY2M0ZDUwOTkxYTdjNTZjOGZiYTI4OTQxMTQ2NTc2OTAyNzJjYWMzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3Y2VlMDZmZDMwOGQ2NTI4MGZjZDhkM2UzZmEwYjZmNzU1MzAzZTQ3YTFkMzdmZWY0OTRjYzFmM2M0ZGNlMjVlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5MDE4M2RhNzQ0MTA0MjhhOTc3ZmExNTkzOWVhY2E4NzI3M2VmMjUxYjVkMDFhYTkzYmYwM2JkYmQ2ZDJlN2U1In0"
         }
       ]
     },
@@ -207,8 +207,8 @@
           "version": "repo-lines-v1:sha256:97c3ffd37b4951e70e8b3c90f7b54f30c0419f14d02fe5fb36906baf4f213890:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwZmYzZGVjZjI1YmI4Y2IxMzdjNmFiNWM1NmZjMmZmYzVmYjY5YTE1ZGZiOTBlZDljMTcwZjFhMzVjYjM5OTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwNGIyMzk1YjNjOTVmOTE5MWFkMDBiMDAxYzAxNWQ2MTQ4N2FkYmExNTc1MTBmZGIzNDYyNjI3YzcwMzU4ODMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmYmMwNWY2ZmI3ODQ4MmNiNzQ1NWIwM2YxMjFkMmRlZjMxNDY5YzdkOTEzNWY2NmMyMzZlYzAxMTIzYTRmNmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         },
         {
-          "resource": "repo://src/components/achievement/metalogros-live.ts#L10-L25",
-          "version": "repo-lines-v1:sha256:89721623bdeb77a28dc28fd55677fd7e4b182d08b4e2b9babb5a20a20c4e3c2d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhNGJlYjcwNDk2YzEzMmUxMGI3M2U3YmQ0ZDU4OTdiMzA4N2Y5YzNkYTM3ZmI4MjQ0MzUyMjc3NjAyMDlhZjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlOGI1NzE4ZmJmYzk5YjMyZjAyMGQwM2UyYjFhOWRlOTEzOTYyMDY1ZmI0NWQyMGIxMmFlOGFlMjY5YmZhNmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/components/achievement/metalogros-live.ts#L11-L29",
+          "version": "repo-lines-v1:sha256:047eb63fbb22f31c4e4ff88fb6e7b84dc0760a5d93db3575f45a1f854075e76d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhNGJlYjcwNDk2YzEzMmUxMGI3M2U3YmQ0ZDU4OTdiMzA4N2Y5YzNkYTM3ZmI4MjQ0MzUyMjc3NjAyMDlhZjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlOGI1NzE4ZmJmYzk5YjMyZjAyMGQwM2UyYjFhOWRlOTEzOTYyMDY1ZmI0NWQyMGIxMmFlOGFlMjY5YmZhNmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://tests/unit/metalogros-load.test.tsx#L40-L84",
@@ -218,19 +218,19 @@
     },
     {
       "id": "claim_c7d162a0e8544f0bbe90f5bf51028d52",
-      "statement": "metalogros-map fetches the zone outlines at low priority after load, treating a failure as no outlines, uses them for the hover glow, the veil outside the open zone and the subzone names, and flies the camera to a zone's ZONE_VIEWS view, its portal or the box around its stops.",
+      "statement": "metalogros-map fetches the zone outlines at low priority after load, treating a failure as no outlines, uses them for the hover glow, the veil outside the open zone and the subzone names, and flies the camera to the chosen city's CITY_VIEWS view for the zone with the city picker, or else a zone's ZONE_VIEWS view, its portal or the box around its stops.",
       "evidence": [
         {
-          "resource": "repo://src/components/achievement/metalogros-map.ts#L135-L237",
-          "version": "repo-lines-v1:sha256:154047fdeb950beef8ce7ee0d04a663ce2e6edeb7027ecec79816db63f5973fb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyMDJjMGRiZDU3NWU0NTMyZDFhNjBmMDljMmMyMDBmMWQyYTlmY2U3NGMxNDVlMTU1NTJkOTNhODAyMzhkZTYzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkNjkwOThiMWRkYzI0MzFlOTRiMTJlYTg3MmQ0NDIzNjcyMjM1ODMwZDJiYWVjZWQzMGZjZDQ3OWY4NTY0ZjlmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlNDRmM2RkYTJkMWU4MTEwMDE3OGFlMzFlNDQ2OGU5YTVkY2RlMGQwNDdlMThiNzZhNWE2MjhhNTgyOWRhNDc0In0"
+          "resource": "repo://src/components/achievement/metalogros-map.ts#L135-L245",
+          "version": "repo-lines-v1:sha256:6e7bc6a96ae7b9ca1e3857b06e2b32c2e5e5ecc80a10666734f33d3e4919f6ed:eyJzZWxlY3RlZExpbmVDb3VudCI6MTExLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2YjAxZDAyYWIzNzU5ZjI1MTE0ZmRmNzU4ZGExZmEyYjgyNWU3ZDcyY2YxNTgyMjM2ZjdkM2Q5MzJmYjkxNjBjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2ZTVjZTc5Y2NjMDRiZTAyNzQ1N2Y0YTQ5NTkxMTZhYzMwZTA4NGZmMjk4MDkzYzQ1ODliZDc1M2FjMDFhMzVmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwZjI4YWRjNjFmZjUyZGFhZmUzZDRhMjUzNGQ0NzE4ZDA0NjcyZWJjOGRjOGZjN2E0N2U0OTg1NTQ1N2Y1YzIwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkMWViMDAyMmE2YzA1NDc1MzY2YzMxZTI0OTljMTc4ZDgyMDNmN2YxMDQzZjU5NGUzMGUzZmNjMTk0OGFlNzgxIn0"
         },
         {
-          "resource": "repo://src/components/achievement/metalogros-map.ts#L327-L394",
-          "version": "repo-lines-v1:sha256:72bfce4320989929004a5d547bcc3ac67cc9e94596a62fa620872eb40adc9698:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4OTE3Mzc4ZWM4ZmUzMTVlMTAyNjdjNGMyZTVjM2Y4MWE1ZTdiZTdmZWE1NGYzYmNlOTc0ZjdlZTExOTkzYmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0NzVlOTRhOTA0YWM0OWIzMTU0ZDQ2NzJhNjZlODYyOWI4NmRhYzc0ZTNlMjkzN2JlNjkyN2FlM2RhMTFjNTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU3MWUzMDZiOWUyMDdlNDA5NmUwMWYyMTg5YzU5ZjMxMmQ4NmRhM2I3ZDMwMmNjOGZmYTRiMDQwNTdiZWMxNWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZkYzhlYzdkMzAyY2Y3MDkwN2E5ZjVkNDYyMGFhZWU1OTVhZjJjMjVmZDRhZGMyNmE2OTI5OTk0NTkxMjJkOGMifQ"
+          "resource": "repo://src/components/achievement/metalogros-map.ts#L345-L425",
+          "version": "repo-lines-v1:sha256:d50fb39827ab8510706f27d06572ed7505d01daa20c99e78a7d719b04c1b4ee2:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4OTE3Mzc4ZWM4ZmUzMTVlMTAyNjdjNGMyZTVjM2Y4MWE1ZTdiZTdmZWE1NGYzYmNlOTc0ZjdlZTExOTkzYmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjNDcxMjg5MmVhNDdhNGMyZDdmZmJiYWM4ZGU2Yjk0OTBiYzk4ZDlhNzY5Nzc4NDMyODllNmMzYzYzNTU3NzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU3MWUzMDZiOWUyMDdlNDA5NmUwMWYyMTg5YzU5ZjMxMmQ4NmRhM2I3ZDMwMmNjOGZmYTRiMDQwNTdiZWMxNWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3YTQ3MWFiNjY3YzI2ZjEwMzM4ODJlNDg0MzQ1MGQ3NmMzYWViMzY4ZTBlY2RjY2RlNTRkNmZhYzUxNzg1OGMifQ"
         },
         {
-          "resource": "repo://src/lib/achievements/zone-places.ts#L6-L88",
-          "version": "repo-lines-v1:sha256:c308579106c18ee32676933783e2a114821cf8d00592970cba53fcb7856ef884:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1YjhiNGE3OTNjMmIxY2FkNjZmMzZmMDgyZDhhODMwMWU2YTlkYzNlOTBhYTMxYjJlMzRlNjM0MjdmYjIzYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxNjMxNWMwODFkYzBmMGU0NmE4NTVlOWI2Njc0NmJjYjE3ZGM4N2U0YzI1ZjcyNjRhMjNmOGE4NTU2MmQxODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/achievements/zone-places.ts#L6-L94",
+          "version": "repo-lines-v1:sha256:1a190b87f4d93bc81ef72ec53d1bd51a89344ccdec182bbc8e2e3e17fb4514e6:eyJzZWxlY3RlZExpbmVDb3VudCI6ODksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1YjhiNGE3OTNjMmIxY2FkNjZmMzZmMDgyZDhhODMwMWU2YTlkYzNlOTBhYTMxYjJlMzRlNjM0MjdmYjIzYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxNjMxNWMwODFkYzBmMGU0NmE4NTVlOWI2Njc0NmJjYjE3ZGM4N2U0YzI1ZjcyNjRhMjNmOGE4NTU2MmQxODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -239,8 +239,8 @@
       "statement": "build-territories.ts reads DofusDB's subareas, merges each zone's subarea cells into one rounded SVG outline with its subzone names into public/img/metalogros/contornos.json, and throws on a DofusDB error or a zone without subareas or view; a unit test checks the file's zones match ZONE_VIEWS.",
       "evidence": [
         {
-          "resource": "repo://scripts/build-territories.ts#L24-L204",
-          "version": "repo-lines-v1:sha256:be6c6bf44bb03dcd2c608f0c2f1eeb7b9ee543567a26398f093101382997f26c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmNTRkYjY1YTc1NGUzYmNjMjI0NzJjZmNhMWQ1NmQxYjllM2RlYzhlZmRkN2VlOGE0ZmNlNzU0MjE0ZTlhOWJmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmYWZiYTA1MjdjMzk1M2M0YjZlMGU1YjU3MzliYTgzNjEyZjgwNTNiY2RjOTQ2NjczMDE5M2NkMWQ1OTBiNDA4IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmNDMwNjJlN2E4ZTY1OGVmOTc3YjRlYzFlNTI4NzNiMWVjYTljMDg1NmNhZjBkOWYwMTUzZTE1MWEwNjQwZWE0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiMTdkZTczYmUwYWMwYmI1ZGRiYzkyM2VhYzFhYWZlYzQwMDIzODJjOTgwZjhhNWRjM2YwZDdkYmJkZDQyNzczIn0"
+          "resource": "repo://scripts/build-territories.ts#L24-L197",
+          "version": "repo-lines-v1:sha256:fb4764772c5e4118bb0a71a2a4be6a904111dbd0c5b9cc981ddd224a0df82fd9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTc0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMTdkZTczYmUwYWMwYmI1ZGRiYzkyM2VhYzFhYWZlYzQwMDIzODJjOTgwZjhhNWRjM2YwZDdkYmJkZDQyNzczIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiYTAyMWVmZTBmYjA0NTdhZTVmMmU3YmJlNTUzNTRjZjMwYzU2MzhlNmU3OTA0Nzk5NGZmOGEzZWQwMGIwYWJmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
           "resource": "repo://tests/unit/achievement-map-stops.test.ts#L50-L60",
@@ -303,10 +303,90 @@
           "version": "repo-lines-v1:sha256:e888fa217ac93201ed41ea02a424ca6ae0174b463595f18bf1226c9706652119:eyJzZWxlY3RlZExpbmVDb3VudCI6MjczLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlMTc5ZDIyMDQ2NWUxYjQxZjYyZjU1NTc0MzRjNDU5YWY5YjA0ODQ5ODcyZWE0ZWQxZjFhOTAwNjM2OWFmZmY2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5OTc4MWE1NDE4ZGE1NGM0ZjY4OWYxODcwYjcxMjYxM2E5MzQ2OGIwMjQ4NTk2YzE2ODI0NDhhOGFmMTUzODVkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmZGFlYjM4MDNjYzIzODVhYmM3ZWE0MTZiNWI3NDRhNWQ3YmQ3NDBiNTM3MmJiZmRmYjU4NmNjNjBlZDM5OTcwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjZTNjNjg2NGRjZDBmNDY1M2MyNTU0N2Y2OTFlMzIxZmZlYzcwZjU1YmMzMTc1N2I0ZjU1NjFlMDAwMWRjOTkxIn0"
         }
       ]
+    },
+    {
+      "id": "claim_7916985937bc4609bc36070bc0ce27f1",
+      "statement": "When an achievement's quests split into paths that share no quest and are not all handed out by one giver, achievementMap gives each path its own frame (views) and a giver on two paths a pin on each, and AchievementMap's viewSheet switches the CSS frame to the chosen path's view through :has() on the path picker.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/achievement/page/AchievementMap.tsx#L218-L237",
+          "version": "repo-lines-v1:sha256:ae102d8bae23e7422ec5846149148001c28266f6ea3bb3e241540a806cfc62d6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2NjNhOWRjZjhjNmZjYTZhNDNjYmYwMTI4YzM3NGVmYWUwZGQ0NDJhODJmNDU5ZDVlNmNmMzliYTE2N2VhZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcwMjZjZDZhYzk4NTdhNDNhNjU2ODdkZDFlNWM5Njc4YmFhM2RhNzk2ZTNkOWYzYzcyZjgwYzJlN2ExMjVjZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1NDJkMzVhZmYyYmUxZWNkMTBhOTVmZjBkMzZlYTQ4MjVlYjU1MmI2MDRhODNkMDJjYTUxZWIyYjhkMTMyMzYifQ"
+        },
+        {
+          "resource": "repo://src/components/achievement/page/AchievementMap.tsx#L278-L292",
+          "version": "repo-lines-v1:sha256:f0de5e884e23d05e47fb7389fdc85d47bfa7e7000c5839bc45ea0619d3272eab:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5ODU1OWM5NTFjZTkxZTk4MzZmYWUwYWQ5YmI3YmU0ZDIyYjcxM2VmNDQ0YjE0ZDJiNDY5ZGY1YTUyZGIyMWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjY2M0N2U0ZjkwMTVjNWJhN2U0N2RlMGY1ZTIwODFiNDQ5NzRmZWNjNDRhZmIwMDQzMzU4OWU1YTFjNTk1NWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVhMDgwMjA4ZThjNzFhMTVjMWY1ZWE2Njc4MjI0MzFjNGFiYmVlNGFmZjRjODFhNjUyMWE3OTkzNjVjNTdhMjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiNGQzMzBkZTQ5NzhlNTllZDcxYzQ1YjhkNGQzNGU2MGQ1MDM1ZWQxMWJiNmU3ZmYzOWJmY2M0MDY3ZTgwODIifQ"
+        },
+        {
+          "resource": "repo://src/lib/achievements/achievement-map.ts#L447-L531",
+          "version": "repo-lines-v1:sha256:059c936114a999e14b9fd0cc3b05ff30ed098efb9950cbb07a6a4b7025bb6c40:eyJzZWxlY3RlZExpbmVDb3VudCI6ODUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyOTI2MjRjYzc2MjBjMzk2M2IwMjgwYmI1YjM4MjI3N2IzZmU5Y2UwNjQ0MjFjYTQ1ZGQyZTExMjlhYzgyMGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyZmE3ZGQwZjk0NmNlOWViYzVhNDc5YzIwYTIxOGU0NzQ2OTljYTAxY2MwNTdkMTM5MmJjZTBhZGFlM2FmNGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmNTc4MjIxMGEzMWI2Mzk2MDE1NjUxYzI5ODJlOWJmZWM3MDQ0M2IxMGQwZWE1YWNkNjBjYWMwYzY0NzU1MzMifQ"
+        },
+        {
+          "resource": "repo://tests/unit/achievement-map.test.ts#L96-L149",
+          "version": "repo-lines-v1:sha256:2f652a42a976db8512741ff8f7edc3ca9ee79a167e01c9ffbf48397f10d3aaa7:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3OTUyNzYyNmQyMzY1ZjIzM2I1OGQ2YTViZTIyNjA5NTA5NmE4MDU5NjJhOGE3ZTU4NDNmODRmYThlOTU5ODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1ZDY3MmJmNjQ2YmE3NmE1MGEyNWI1OTJmZjdmNmNmZThkNWFiMzJkZTcxOGMwNGJmYjNkZGRjZDZlODczMDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4MzdkYzdhZWIyMDcwNzk1NTRlYTdiMDY1MzQ2OGY0Nzk5MjY2ZjE5Njc0ZGM2NzU0YTgwOGJiODc1YzIyYWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYzYzhmODMyYTlmMGRjY2IzODgzOGU2ODBjYzcxMDNhNDU4MzM2MzA2NzJlMDg0Y2IyMGQxZmU0NGJhODljNWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_efb503de61314680bc99443fd806ae51",
+      "statement": "On /metalogros the alignment zone's city picker makes the map fly to the chosen city's CITY_VIEWS view and show that city's representative instead of the zone portrait; the reader's pick is kept for the visit in session storage under ta-web:metalogros-ciudad and restored on load.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/achievement/metalogros-cities.ts#L1-L40",
+          "version": "repo-lines-v1:sha256:31ac264d817dca4d0115464d6013380c06ceccd30b27decc5bcfb1f7971a3543:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4MTgyYzEyNGNlYjA1NzQyZDljNGY5ZTViMDAwNGExOTM3MTE1ZWMzNjVlYzQzZjE1MjAzYzQ3MGI5ZjgzYTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/components/achievement/metalogros-live.ts#L11-L16",
+          "version": "repo-lines-v1:sha256:7f5a911ff131e2dcc4a7946f847542c07d87a75a6bdca6d4d35462f7dba7a05f:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmE0YmViNzA0OTZjMTMyZTEwYjczZTdiZDRkNTg5N2IzMDg3ZjljM2RhMzdmYjgyNDQzNTIyNzc2MDIwOWFmOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWM3OThiMTFhZWU3OTM2MTJmYzQyYmQ4M2FlNTc4MWFjYWRhYWU0YzJmMjMzZmZkMGEwMDg0ZDFhYzkxYzdkNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGU4YjU3MThmYmZjOTliMzJmMDIwZDAzZTJiMWE5ZGU5MTM5NjIwNjVmYjQ1ZDIwYjEyYWU4YWUyNjliZmE2YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDlmNTFjZTYxODBmNzA1OTA2NDA2YjdhZTIxZWM4OWI3OTA2YjA3ZjdjN2U2OGRhMGMyMDBhOGE4OGI4NTAxMyJ9"
+        },
+        {
+          "resource": "repo://src/components/achievement/metalogros-map.ts#L252-L265",
+          "version": "repo-lines-v1:sha256:c44262917e65bc68070b5ae2afdec995926aa0db82d47edc5b99d06a21b42e2e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2ZjlkYWEyZjU1ODc0MmM5YmZmMjlkMjVjNTk5ZGJjMTJhNjU5MTY1ODNmMmZmM2ZhMDc0MzZjYzhhNWZkNmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwYzJjMjRjZGIxYjdkMzlmMTQ3Y2QxMzM0OTZjNmZiZjYxYzAzNThlM2I0NmJjNTExNTM0MWI2N2EwMjMyZmEifQ"
+        },
+        {
+          "resource": "repo://src/components/achievement/metalogros-map.ts#L369-L375",
+          "version": "repo-lines-v1:sha256:7902c46f11e08ba6184d62e8a30616c6c47065be6e12e870bd60106f31edc644:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTQ3NDRjYmY3NzA0M2VkZjc2MGUxNzY1MjQyY2I1Yjk2ZmEyMjQ1N2ZiMDJlYzQ3YjcwM2YwNTViYTVhZDcyNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzFhZmM3ZWVjZGQxNDkwOWM5ZDg3ZDUzNDdmYThlMDA4YmM5Y2MxZDBiNmM4YjE2YWZjNGYzMjhjYTVkNzJjYSJ9"
+        },
+        {
+          "resource": "repo://src/lib/achievements/zone-places.ts#L61-L65",
+          "version": "repo-lines-v1:sha256:09b4e1067db1e38b8b0f939e4390bf711a8453811e83db1d7c05b5f626e226a0:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzA5MzdjMTdhMTIwMDA3MjIxNWM3MDcyNTM4NWNhMTdkNWVhNjQ4ODE5Yjg3NTc2NzhjN2VmZjEzMDhjMWQ0NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDMxOWIxNzZlN2U0NDBlOWM0MmJhOWY5ZTc1ZmRjNDQ3NmYwMDQ2NzAyZmI4MTM4ZTU5N2U2YmY3Mzk0ZmM0MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjI1ZDA3OTQ3MTkyZmE3ZjFlOWUwZjMyODcyYWQ2ZDg5NDMwYWRlOTkwZmVlMWEwOTQxYmZhMjFjZjFhNWY1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_caf83a4bb91c41c6aaac92263dcc27fe",
+      "statement": "MetalogrosIndex renders a render-blocking expect link to the #metalogros-st status line, so on phones, where the title sits above the map but after it in the HTML, the first paint waits for the list column instead of showing the map alone and then moving it down.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/achievement/MetalogrosIndex.tsx#L22-L25",
+          "version": "repo-lines-v1:sha256:d50503d71708a80bb480c77a14a7d1208b4edd5127326aded8e87d7b26c63c77:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDg1MjMzOWE2OWRlY2VkZTc4ZjU2ZjhmM2NiYjhkYmMzNWMwMDBlZWJmMGRkY2ZlOWVlZTkwZGIwNGJmZjI4NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWU0MjZjMjhjOTczYzNiMjAxMWUyNTlhNTEwZDIwMjcxOTU0YmIyMTcxMTQwYzMwN2NhYzhhNzYzYTNkOGI0OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjc3NTFhMWEzYTNjZjQzNGE1Yjg0Mjg4NzZlNTExZDVjZWEyZmNjMzhiNmUyNWFjMTAxYzYxY2RiNmZkMjYyMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmViNmE0YmIxM2YzOTdlYmRiNjRjMzFiYzQ3NDJhYjI2NjhmNTA3ZDg5YTk1Mzg4MzBjNDQ4N2VmMzQ0Yzk0NSJ9"
+        },
+        {
+          "resource": "repo://src/components/achievement/MetalogrosIndex.tsx#L339-L343",
+          "version": "repo-lines-v1:sha256:985e02dbe4666b91284d80c5ab9622b7528b4f03e16cba173531db2d8c658004:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTcyMTZlOGU5YzBhMWE2OGQwNmMyZmJhYTVmZDIxMzk0ODJiOGVmZDBhMTkzMTViOTE1ZTZjY2U4NDlkODlkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTgxNThhY2YyYjgwNmE1M2Y3YWRmYWEzNDMwZGI5OGMwODIxM2FkMjdiN2IzMjUxNjJiOGRiNzY1NjZiMTViMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTQ0ODQ5Njg3MGVkMmEzNTQxZjIxZDY4NjdlM2Q5NTEwZDE3MzUyZWMwMmY1MmJhMmE2OTE1NTJjZjBmYWNhMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzM4ZTFhMTg2ODczNWJjMGYzNWJhZWQxNjUzZWI3NjlmNTE3MWQwOWM5NTNkYjMwYmJiYmU2YzJmZTQyMzVmMCJ9"
+        },
+        {
+          "resource": "repo://tests/e2e/metalogros.spec.ts#L123-L151",
+          "version": "repo-lines-v1:sha256:e457f8ec5c5432c0d81ae9a925fbbafa1fe2960043e48030f6550eeeec921b44:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzMjIyYjAxYjBiYjc2OTk5YTEzZDg3ZmU5N2Y4NTBmZGM3OTAwZTUzY2NhZjU4ODBiMTBjNTYzODk0YzJhN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyZjU1ZGMzMGZkODk1N2Y0Y2Y0Yzc5ZGM1YzVhZWIyZjZhNGUxZDk2Y2ZlZjYwYjE4YTRhNmIwNDg1YzQ2NWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1M2ZlOTE5ZTdmNzZiZjc3MDA1ZjJiNWZiZjZjZjM4YmM1NjY2ODY3YmQ5Zjk3N2FkM2EyNDQyMjM5YmY1YTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_095b52e92186474d832687ba25dd3454",
+      "statement": "build-territories.ts takes each zone's subareas from ZONE_AREAS and ZONE_SUBAREAS in zone-areas.ts, the same tables the metalogros index uses for guides outside any achievement, and leaves out the zones with a map of their own (Dimensiones Divinas, Incarnam, La Fuente).",
+      "evidence": [
+        {
+          "resource": "repo://scripts/build-territories.ts#L1-L70",
+          "version": "repo-lines-v1:sha256:15db9f8e2997ac5d31fb5c0573c4f01e152da12c08515b035c7fcc6493939684:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2MTU3ODNkOTEzNDNjOTU4NWJiYjkxYjJlYWFiMzJkZTQ4YzY2Mzg1YTMxYWY1YzBjZDE2MDg4ZGFiMzc4YmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE2ODRkODM2N2U3MzFiNTg1MGU0OTRmOGIyNjU3NWI3YjEzOWIwYzZlOGE5OTE4MDU4Njg3OWRhYzRmZTcxMDUifQ"
+        },
+        {
+          "resource": "repo://src/lib/achievements/zone-areas.ts#L1-L36",
+          "version": "repo-lines-v1:sha256:cd00734ab4c930d98ec5543e5fe8cf5867c5c61802bf6ded4fba1562813fbf47:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzYTA1YTc0M2Y3Yjg3NTVmNmY4OWI3YjQ1ZjIxMDhiMjI3ZDZhMGYwYzljNTYwODFjZDUxMTY2MTkyZjUxNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0YWMxNzg4MWNhMzdhZjE2MTNkNzgzODY5ZjM4NWE0OGMyN2MzYjE4YTBiY2Q5MTU1ODdkNGU5ZDlmY2MzOTIifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-30T09:00:23.929Z"
+    "at": "2026-12-31T09:00:22.370Z"
   }
 }

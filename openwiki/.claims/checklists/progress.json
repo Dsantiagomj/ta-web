@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:017a11c6a16d8c610c18e5ae422f143e44084882165d92f1de19b1a25913774b",
+  "pageVersion": "sha256:048378ddadcd87ff4a3ffb183a91d740077b6ac9286027d6755d17717f2ea0bc",
   "claims": [
     {
       "id": "claim_37b13ecf9b5544928a36841765b9fae7",
@@ -498,11 +498,11 @@
       "evidence": [
         {
           "resource": "repo://src/lib/checklists/progress/store.ts#L230-L262",
-          "version": "repo-lines-v1:sha256:6648da6d3c8cfc69a227f86686f87bf1bb6d760c1a868b991ae8b0d9d6f7c665:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxMjAwMzUzNGZmODM2MmIzNDc1NTM1YmIxYWIxMjk4Y2FjZmZhNjE5MjE5YjA3ZDRkYjFhZWViZDMzZDY5NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExMDA1YzkzMmQ3MmQ4YWEyM2Y5NGZlYTQxYTIxMGZjNGZjMDdhZTcyNWJmNjBmMTNkOGE4OTljOGQxMzhlMWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxYmRlMWJhZWZmMTViMDliMTZkMGU3YzY0ZTI5NTVhM2Y3YTk3NjIwNTk5ODcxNDg5YjAwZWFjN2JkN2M5ZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxZjFmMTNmMDYxYzMzMWVhZDM2MDlkOTM0OTNjODlmMjg4YjlkNzkwZTdiNDZkZTZmMjVlMTFkZTk5NDI1NGQifQ"
+          "version": "repo-lines-v1:sha256:a6684b303f5ff1839e33694906c4784407bc3232cacc8fbb1ab2099c338c92fe:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmYzJjMGZjNzNhYjQ1ZmJlNDRmMGU0NTU1NTFiZmVkZGEwMTU0N2MzNTFmNTdmMDY4OWM3NDZlMjdmM2U3MjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5MTg1Mjg2MWI0YmQ0MjU5ZDc0M2YxMzAwN2UwZmY0M2VjOTRlNzY0Nzk0ZjA3ZjViZjU1Y2ZmM2RlZTZhNmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxZjFmMTNmMDYxYzMzMWVhZDM2MDlkOTM0OTNjODlmMjg4YjlkNzkwZTdiNDZkZTZmMjVlMTFkZTk5NDI1NGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJkNGNlMjY4ZDZhNDdmNTRmMjk1MmU5NmI2N2RlMDZmYjc0ZmUzZDU2MjZlNDE4YTg3YjkwOGIzMWEwZTEwNWEifQ"
         },
         {
-          "resource": "repo://src/lib/checklists/progress/store.ts#L356-L372",
-          "version": "repo-lines-v1:sha256:7ac536c8c3a8ce0f1ebb8bea9ab2ac471903092e760765f5fff7e5278bf77105:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwMzBjOGI5NTFhMGYwNmZmNjdjZDBjOWRjOWI2ZTkxY2U5ZmE1ZDM4NzU2OTg4YTAzMGI2YmQ3NWMxM2MzYWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjM2Q3YTk1YzhlM2RkZjdlNzU5M2I4NmZlNmE5NmZmMDNlMmRkMTJmYzNlNTUwNWE3MWI4MTY2Zjc3YzZiZTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/checklists/progress/store.ts#L320-L338",
+          "version": "repo-lines-v1:sha256:e33336b2524247626849a88b32a6b591a3bd4bb3268d23549f451df95e3f06ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjYjNlMzgxZDlhZTBkZTg4ODRmMWM1NWQyZmE1MzA2YjQxMDUwNjQ2ZWQyYmQ1N2FjYTQ0NDE3OWJjODg5NDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://tests/unit/checklist-progress-write-listener.test.ts",
@@ -553,16 +553,16 @@
       "statement": "quest-done-island paints the quest guide button, title tag, phone bar and guide prerequisites from ta-web:progress, starts the metalogros and achievement page progress as chunks only their page downloads, repaints through a MutationObserver and its followProgress view, and offers an undo toast; startPremium imports it only on a page with one of its marks.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/quest-done-island.ts#L1-L59",
-          "version": "repo-lines-v1:sha256:31785e6e9f77f526a0641a3c0ba884cae776e6a32999d6bddd418197150ad549:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjNWEwZmEzNmVjN2Y4OGU1OWJiMjAyOTU2M2VlZmJmMmMzNzRmNjEwNzMxMDczNDVlZjk2NTdiMWI0NTYyMDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlODkyZWFlN2FjYjViMzE4ZTE3YzVmZTFhMTQzNDZkNDU3ZjhkNDViN2EyYmY0MWEyMGVhNDU2NDFjMTM2YzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMyOTJhMTk5ZTJmYjYxYjgxNDMxOWE2MDZhNTViOTg5ZjAzNzQ5MGFkODkwYmMzOTlhNmQzZjRkYzkwMzhhMzMifQ"
+          "resource": "repo://src/components/game/quest-done-island.ts#L1-L60",
+          "version": "repo-lines-v1:sha256:9f25c7959474859ebe3eb4c2264c2dfea427d478a745452166e547bccb17d2fe:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjNWEwZmEzNmVjN2Y4OGU1OWJiMjAyOTU2M2VlZmJmMmMzNzRmNjEwNzMxMDczNDVlZjk2NTdiMWI0NTYyMDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlODkyZWFlN2FjYjViMzE4ZTE3YzVmZTFhMTQzNDZkNDU3ZjhkNDViN2EyYmY0MWEyMGVhNDU2NDFjMTM2YzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMyOTJhMTk5ZTJmYjYxYjgxNDMxOWE2MDZhNTViOTg5ZjAzNzQ5MGFkODkwYmMzOTlhNmQzZjRkYzkwMzhhMzMifQ"
         },
         {
-          "resource": "repo://src/components/game/quest-done-island.ts#L60-L155",
-          "version": "repo-lines-v1:sha256:44ae4e5550be2ca4529ba43349713ab94e252f77284e56f5c0afbfd1c81f32c1:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzNGQ4MTAwNTgxMzAxNjZkN2IxZDRmZTIxOTgwMjRhZDdlMWIzNGMwYjNmMjAxODMwY2QyOThjMDQ4NTkwN2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0NzVlOTRhOTA0YWM0OWIzMTU0ZDQ2NzJhNjZlODYyOWI4NmRhYzc0ZTNlMjkzN2JlNjkyN2FlM2RhMTFjNTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMyNDI1NDhiZTQ3NTg4NjAzNmY3NjA3Zjc4NmI2MGQyOWNhYmYzNWY4NDliOTNhNjcxMTE3MTRjMGNmZjdjMGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZkYjdkOWM5MzdhMmRhOGQ0YjAyZWZiNDg4MjBlN2ViZTg5ODdlYmM3NDA1ODFmNDMzZDJjM2Q0YzE3M2RmZjQifQ"
+          "resource": "repo://src/components/game/quest-done-island.ts#L61-L162",
+          "version": "repo-lines-v1:sha256:1813c35a0ea136e0e2754046ff352997268f45126ec711643a9ec9687ecfdb42:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmMzRkODEwMDU4MTMwMTY2ZDdiMWQ0ZmUyMTk4MDI0YWQ3ZTFiMzRjMGIzZjIwMTgzMGNkMjk4YzA0ODU5MDdhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzMjQyNTQ4YmU0NzU4ODYwMzZmNzYwN2Y3ODZiNjBkMjljYWJmMzVmODQ5YjkzYTY3MTExNzE0YzBjZmY3YzBmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1YTg1MWZjZjFkMTVjODhmOWZkMmU0NDBiMTI4MGEwMmI0OTQ0YjUxODQ1MjhjZGYyMWMxNzhjNGIyOTYwODkyIn0"
         },
         {
-          "resource": "repo://src/components/site/premium-start.ts#L1-L26",
-          "version": "repo-lines-v1:sha256:513f4238e34bfb4acba8d2803a925f89b1678616cae871a0e83899bdbf80c675:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmZDQ5MWE5NDk3ODAyODgxZjJmMDlmNjcwNTEyYmJjMjJjM2IzOGE3ZjkwZDAzMDNiYTliOWMyMWEwNTRmYWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlM2ZjYTZlZGRlN2NjNjcwYzAxNTBhNGNkMjI3NzFiMWY1NjZmMDc1NTJkNGY5MGU1MzRhZmQ3MDk4ZWFiOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+          "resource": "repo://src/components/site/premium-start.ts#L1-L35",
+          "version": "repo-lines-v1:sha256:ca54f0481b22d03968a3f97649a16dba8e7b379ec75c710b639ac1c7dcb71a40:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmZDQ5MWE5NDk3ODAyODgxZjJmMDlmNjcwNTEyYmJjMjJjM2IzOGE3ZjkwZDAzMDNiYTliOWMyMWEwNTRmYWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -593,22 +593,22 @@
       "statement": "The quest guide's Deshacer undo does nothing when the active character changed or when a quest no longer holds what the click wrote, and otherwise rewrites the quests and the step they recorded as before the click with a new time.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/quest-done-island.ts#L110-L155",
-          "version": "repo-lines-v1:sha256:ba54ac4d903c7b2c9bbaa392ccfc5eca96a7ee64526f6e90aaf4286f7c8e8e5a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1Y2E5MWQ4NmQ3MjM1Y2ZkZmZjZDJmYzc3OWQzMDA1N2Y0Y2M3NDg1YTY5Mzk2ZjVkNTZhOGY2NTllMzg4ODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0NzVlOTRhOTA0YWM0OWIzMTU0ZDQ2NzJhNjZlODYyOWI4NmRhYzc0ZTNlMjkzN2JlNjkyN2FlM2RhMTFjNTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwMDI5NDdkOWFlYTg5NmUxN2M0NTlkOGNkYTdmMjllMjA4YzZhZjY0ZjYwMDg2NTJkYjE2ODI2MjI1MzEwYTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZkYjdkOWM5MzdhMmRhOGQ0YjAyZWZiNDg4MjBlN2ViZTg5ODdlYmM3NDA1ODFmNDMzZDJjM2Q0YzE3M2RmZjQifQ"
+          "resource": "repo://src/components/game/quest-done-island.ts#L113-L162",
+          "version": "repo-lines-v1:sha256:2479b3e39a52d85db827579a21ea6df40d406c30f3abee1799f971ce5510c669:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmMmEyZjk5NmYwOGU2ODBiZDI5MjEzNWE2ZmE0OTc4YmRhMjZlNjAyZDg0ZjMzY2IxZDU5NDc3NWQ0MzA0YjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjZDQ4OTE2ZjI4ZGY4YjVmZmIwYWNmN2Q4NDEyMTYyYzVjNTI3OTE1NDQyYjU2YmM3NGVlYjFmZjc2NWE4ZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhODUxZmNmMWQxNWM4OGY5ZmQyZTQ0MGIxMjgwYTAyYjQ5NDRiNTE4NDUyOGNkZjIxYzE3OGM0YjI5NjA4OTIifQ"
         }
       ]
     },
     {
       "id": "claim_3bf06d654b474849aa44925d4b633661",
-      "statement": "quest-done-island also paints the «✓ Hecha» tag next to the guide title (.qhead__done) with the active character's name and wires the phone bar's done button (.qdock), hiding the bar once the end of the guide is reached or the quest is done.",
+      "statement": "quest-done-island also paints the «✓ Hecha» tag next to the guide title (.qhead__done) with the active character's name, enables and paints the same «Marcar como hecha» button in the guide's header (.qhead__mark), and wires the phone bar's done button (.qdock), hiding the bar once the end of the guide is reached or the quest is done.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/quest-done-island.ts#L170-L270",
-          "version": "repo-lines-v1:sha256:37e70059916a2435a756736b6d2e6b914fb484b1b24f54b6e744c8e4c7bdcbf8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyYWY5Y2ViY2ViOGEzYWYwYTFiNzZjOGM0ZWU3N2RiZDJkNGUwM2QzYTI2ODVkOGFjZDg5YmM0YWFhZTkwYWNhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJjODdhY2Q3ZGE2ZGE0NGFlN2M1ZGE0MjM0M2ZlYTVkYWU1NGRkYzBhYWYwYjQwOWI5ZDIzZjljMDE1OWJlNjllIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiZGI0YTExODA4ZDU0ZGQxY2I2MjliOThiMDE2YjNiOWQ5N2FmNjU3YzgyYzQ5YjkzYjlmZGIzMjRhZTQ1OTFiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyNzUzY2JiOGRhYjQ0NjZlOTMzMGE2OWJhNzcxZjJlY2YyZDliZmJkMWFhMDYxNTQyZGM5MDlkODM1ZWZhZDlhIn0"
+          "resource": "repo://src/components/game/quest-done-island.ts#L172-L281",
+          "version": "repo-lines-v1:sha256:5e4e8714caedfb66cd2bb31524bcd8b1dc01f2577be1830c31ea856147281ea4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1MjdhNDVkNTU0NmQxYWI4YTkwMmM4MTA2YzA3YmRlZjVlZjk5Njc3ZmM4MmE4NTMxYWNmZjk5Yzk4OGJkZDhhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3ZDg0M2JiZWVhMDQzYTJiY2NhNWRlYjYxZGM3NjA5MjQyNjAxN2U3NTZjMjBhZjM2MTQ0Y2VlYTFmYzk2YTQ0IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4MzI4ZTJlOWFmMTk4Y2EyODgxNjE2YjFjM2I5NzNjYzA4NDg4NmZiYjM5ZGI2ZGFlOTc0MzdlYTEzMDE5NWEyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyMzUzYTBjNjFmOGI3YjA3NGNhYmI1OWUzMWQ3YjkyNzIwYTYwYTAxM2VmOWM0NzI1MzYyZWVlOTEyOGI2NmE1In0"
         },
         {
-          "resource": "repo://src/components/game/quest-done-island.ts#L6-L12",
-          "version": "repo-lines-v1:sha256:30d3343b912467ec38d59515f8249fa693f975fcc991cc2c06ee1e8809e9483b:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTAxZWFkOTM2YTIyODFkNTNkY2MwNjRiN2UyYTJhYjBkNTNiOTJlZjNlZjdiMzRiNjY4NjczMDA3ODk1Yzg2MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjZlMWVhZjMyYjk1OGMwYWU2OWRhOGM3ZTQ5NGRmOTVmZGRjMjdlYzA5OTA1NjY1NjQ1YjlmMmJmYTg0NTU3YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjczMzg0ZDNmM2Q3ZWJmNDZkM2UzOTk1MTZmNmQ4YzU0MmM4YmI1YmViOTIyNjQzMzc0Y2NkZWE4ZTY1N2QyZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTM1ZmU2NTc2OWQxOGJjNGMwYjBkOTU1M2E3YTBjNGE1NTdhNjQzYjJlOTNhOTc5OTYyOGI3ODlkMmVjYjFiYyJ9"
+          "resource": "repo://src/components/game/quest-done-island.ts#L6-L13",
+          "version": "repo-lines-v1:sha256:2df9b5a88dfaa255ee73b4820bf392a98cd262dc96c0adef5b421d4fa8f491b4:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTAxZWFkOTM2YTIyODFkNTNkY2MwNjRiN2UyYTJhYjBkNTNiOTJlZjNlZjdiMzRiNjY4NjczMDA3ODk1Yzg2MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjZlMWVhZjMyYjk1OGMwYWU2OWRhOGM3ZTQ5NGRmOTVmZGRjMjdlYzA5OTA1NjY1NjQ1YjlmMmJmYTg0NTU3YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjczMzg0ZDNmM2Q3ZWJmNDZkM2UzOTk1MTZmNmQ4YzU0MmM4YmI1YmViOTIyNjQzMzc0Y2NkZWE4ZTY1N2QyZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTM1ZmU2NTc2OWQxOGJjNGMwYjBkOTU1M2E3YTBjNGE1NTdhNjQzYjJlOTNhOTc5OTYyOGI3ODlkMmVjYjFiYyJ9"
         }
       ]
     },
@@ -664,15 +664,15 @@
     },
     {
       "id": "claim_ebc8b8be88a24a8cb8599584a408b49f",
-      "statement": "questMarkAttr writes a row's quests separated by spaces for alternatives and joins with + the groups that must all be done; parseQuestMark reads rows of alternatives, a mark is done when every row has a done quest, markChange marks the first quest of each missing row and unmarks every done quest, and joinQuestMarks joins several marks into one that needs them all.",
+      "statement": "questMarkAttr writes a row's quests separated by spaces for alternatives and joins with + the groups that must all be done; parseQuestMark reads rows of alternatives, a mark is done when every row has a done quest, markChange marks the first quest of each missing row and unmarks every done quest, and joinQuestMarks joins several marks into one that needs them all, keeping once (distinctRows) the rows that hold the same quests.",
       "evidence": [
         {
-          "resource": "repo://src/lib/checklists/progress/quest-mark.ts#L1-L46",
-          "version": "repo-lines-v1:sha256:fe8144a52a7e5402a00c99f3b2cdf13ce765f5f64f2284dd005207897b68c8c6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3NGRkMGVhMWQ5YWIxYjU0N2NmNzljNDhlYzQ5MmNiOTE4ZGQxN2EwZmMyZGUwNDY0NGVjMGMzMGMxMjI5NGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/checklists/progress/quest-mark.ts#L1-L56",
+          "version": "repo-lines-v1:sha256:3ce4888591f8ba386ada440fd6693f170fbcb5552c0a75973dca2a97da4d2eb9:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3NGRkMGVhMWQ5YWIxYjU0N2NmNzljNDhlYzQ5MmNiOTE4ZGQxN2EwZmMyZGUwNDY0NGVjMGMzMGMxMjI5NGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://tests/unit/quest-mark.test.ts",
-          "version": "repo-file-v1:sha256:bab1ac2b64ceb36f561880edc502c7e802febe13fda25b22c8aaad50a9fe1bd3"
+          "version": "repo-file-v1:sha256:3bf4e7620b2acdd15002f0ceb7576c9e3f717d7fa7f1c231a7dbb64b3fce5dd8"
         }
       ]
     },
@@ -749,8 +749,8 @@
       "statement": "Every save fires PROGRESS_EVENT on the window, once at the end for writes grouped in commitProgress, and updateProgress and saveProgress write nothing when the stored progress cannot be read.",
       "evidence": [
         {
-          "resource": "repo://src/lib/checklists/progress/store.ts#L308-L372",
-          "version": "repo-lines-v1:sha256:73850f6878d0560e14816eeade868d0cd380cf21de56cc4c853dbb00a797b66a:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5NTg3YmY0ODFlN2NlMDEzZTM5ZWZkY2JkMWU0NGMzNWE5YjU5NTViODE1NTQ3ZDExOTQyYzQ4ZWUyODE5M2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzOTY1ZDU3ZjVhODBlODA5NGE0ZjIxY2I1OTFhZThiYTZmNmE1Y2VlY2U5M2E3OTA2NDBhM2ZkZGRiNTRiMWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/checklists/progress/store.ts#L272-L338",
+          "version": "repo-lines-v1:sha256:fedd5d70e8f7da7af9147eda44eda1b8b5bfaf79a961d921ee9c240cbaa0bfa0:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5NTg3YmY0ODFlN2NlMDEzZTM5ZWZkY2JkMWU0NGMzNWE5YjU5NTViODE1NTQ3ZDExOTQyYzQ4ZWUyODE5M2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzOTY1ZDU3ZjVhODBlODA5NGE0ZjIxY2I1OTFhZThiYTZmNmE1Y2VlY2U5M2E3OTA2NDBhM2ZkZGRiNTRiMWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -851,22 +851,22 @@
       "statement": "Without Premium a checklist works on apartView, its own <checklist ID>:<quest> entries plus shared entries not recorded by another checklist after the sharing date, and apart stores an engine change made on that view back under the checklist's own keys, leaving other checklists' steps untouched.",
       "evidence": [
         {
-          "resource": "repo://src/lib/checklists/progress/apart.ts#L1-L72",
-          "version": "repo-lines-v1:sha256:83818d99d54a825521a81ae7ee124582d3c1f8a575e28bbf7ff4b878feefe0c9:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmZGRkZWNiMjMxZmY1MWM3ZjY5NzA0OWJhNmRhYjNiNDVmNGRiMmY0ZDQ4ZGU2OWEwNzg1MWViZGQ2Zjg1NGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/checklists/progress/apart.ts#L1-L74",
+          "version": "repo-lines-v1:sha256:fe2a85436e881d30d66f2eac2338051e23dbbd3d1373fb3941948984ef6753c3:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmZGRkZWNiMjMxZmY1MWM3ZjY5NzA0OWJhNmRhYjNiNDVmNGRiMmY0ZDQ4ZGU2OWEwNzg1MWViZGQ2Zjg1NGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
     {
       "id": "claim_398cc71b29f741d195e76d58cc885fca",
-      "statement": "SHARED_FOR_ALL_UNTIL is 29 December 2026 UTC and sharedUntil returns Infinity while <html> carries data-premium, otherwise the later of that date and the stored sharing date; a unit test checks the date against CHANGELOG.md.",
+      "statement": "SHARED_FOR_ALL_UNTIL is 30 December 2026 at 22:00 UTC, the day of v1.40.0, and sharedUntil returns Infinity while <html> carries data-premium, otherwise the later of that time and the stored sharing date; a unit test checks the cut-off does not fall on a day before that release in CHANGELOG.md.",
       "evidence": [
         {
-          "resource": "repo://src/lib/checklists/progress/shared-until.ts#L1-L20",
-          "version": "repo-lines-v1:sha256:0800b49a903634f15fde1679e7183f724be922e268f47279dcdeb0becb795184:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjOTZkMWQ2NWRiNTczNmY5MjhhZTlmNDlmNjIyYzI4NDM3Y2EwZjVhNWUxYjJhOTNmODhjNzYzZGRhNTBmNDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhMjc4YWM3ZWE4MzliN2VkMzE5NmFjNTFkMDY1ZDFmMDE3NmYyMzkxNjI1MjMwOTBlNzE3Mjc4YmI0ZmEwOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/checklists/progress/shared-until.ts#L1-L36",
+          "version": "repo-lines-v1:sha256:ca38fa7a2154371f57ad9ffb04b67bda511a125fa966db9b02cc43b733976899:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjOTZkMWQ2NWRiNTczNmY5MjhhZTlmNDlmNjIyYzI4NDM3Y2EwZjVhNWUxYjJhOTNmODhjNzYzZGRhNTBmNDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhMjc4YWM3ZWE4MzliN2VkMzE5NmFjNTFkMDY1ZDFmMDE3NmYyMzkxNjI1MjMwOTBlNzE3Mjc4YmI0ZmEwOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://tests/unit/shared-until.test.ts",
-          "version": "repo-file-v1:sha256:8fb68c5879f7b42896fff6561887fb4a9937cea1a8d1e40fd838ec2a86753494"
+          "resource": "repo://tests/unit/shared-until.test.ts#L74-L88",
+          "version": "repo-lines-v1:sha256:46b11bef656aa19f8fff12bdc291ff47a5976ca8ee1df9fc071d0621f7937283:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkZDVhNDBjYjI2Njc0ODQyM2U2MDlkNTg5OTRlMmZkMGVmMjcwZWFmZmE3OTJhMzA5NzYzN2MwMjQxNmRhODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2YjMxZjMzOTQ3NGVkNmZiYTM5MTM1YjRjMWMyNThhZWY4OTk1YmQwOTE1NDBiNzYyYmNmMzk3ODIxNTI4ZmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwODVhZjgwNjMwNGVlNjQ1MjdjNWYwODk1MjM0OGZlMjdmMzYwNDczNjBhODBmN2QyNzFhY2YxOTM5Y2YzMTcifQ"
         }
       ]
     },
@@ -875,22 +875,22 @@
       "statement": "joinAll turns each checklist's apart entries into shared ones, keeping the furthest per quest, retiring shared marks the recording checklist later unmarked, and never using the current time, so two devices joining the same progress agree.",
       "evidence": [
         {
-          "resource": "repo://src/lib/checklists/progress/join.ts#L1-L45",
-          "version": "repo-lines-v1:sha256:49f475ce0f834c30910131c22bcd1cb6edd0133f593ba4e9a2fd6bb8dcedc93f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhM2YxZTIxNGI5MjE4Mjg1ZDE0NTY5YjhjOTI2NDZlNjc3ZTc2ZTJmMzZhYmM1ODQ5ZDBhZjRhMjI4OTU2OTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkM2FjYzZhMDMwMTA5ZGVkNTQ5OGJkYWVkMDAxZmVhZjBjZjBkZjQ3YmQ1ZTQyMmUyNDliMTk4YTBkYmZiMzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI2MTNhMGUwYjJkNmIwMjYyOTJlMzIyYjkzM2EzMDJiMjk1NGNiMWUxZDkyN2MwNmRmN2I5NjY2N2FkYzE0MGEifQ"
+          "resource": "repo://src/lib/checklists/progress/join.ts#L1-L49",
+          "version": "repo-lines-v1:sha256:c216289a472491bb655896c805f957e0186289c406930d2ea582cd62fb573e02:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhM2YxZTIxNGI5MjE4Mjg1ZDE0NTY5YjhjOTI2NDZlNjc3ZTc2ZTJmMzZhYmM1ODQ5ZDBhZjRhMjI4OTU2OTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1ODI0NjMyZTcxMzg1OGVhZjI4M2NmN2M4MzkxYmFkNGVmNTFmNGZkMjk5YTVkZDdkNDE3ZWRiOTRkNTJlZTAifQ"
         }
       ]
     },
     {
       "id": "claim_19bcd8c3d9724c46b591b5ddcd103f34",
-      "statement": "For a Premium session joinWhenApart looks for an apart key in ta-web:progress on start and on every progress, storage and pageshow event, and only then imports joinApart, which joins through a view and queues the changed entries for the sync, doing nothing without a bound profile.",
+      "statement": "For a Premium session joinWhenApart looks for an apart key in ta-web:progress on start, on every progress and pageshow event and on a storage event for the progress key, skips while the sharing date is stored, and when hasApart finds something to join first flushes the queue and pulls the account before calling joinApart, which does nothing without a bound profile and otherwise joins through a view and queues the changed entries for the sync.",
       "evidence": [
         {
-          "resource": "repo://src/lib/progress-sync/join.ts#L1-L19",
-          "version": "repo-lines-v1:sha256:0cb6e0f0c3dd987dc7255e955ee822bdcf3b0c51241451a6348d1c81f7d86753:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2YWZkNjkwZDRiOWYxNGQyZmYwMzVlYjI4Y2QzZjk0NWM0YWZjMGY5YTgzYzc5NDY5ZjgzN2ZlY2Y5OTI1ZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/progress-sync/join.ts#L1-L40",
+          "version": "repo-lines-v1:sha256:f0adfe2fbefb5efbb1992ba11e8e377add40983bb264f86f742068ad8563fd2f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2YWZkNjkwZDRiOWYxNGQyZmYwMzVlYjI4Y2QzZjk0NWM0YWZjMGY5YTgzYzc5NDY5ZjgzN2ZlY2Y5OTI1ZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/lib/progress-sync/when-apart.ts#L1-L23",
-          "version": "repo-lines-v1:sha256:fc43e89e15e1015257e5525debb7c0b4c7c5872bd9fb91bf18f372ff90da96b3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0NjBkYzBhZDkyMTk1OGM2ZDdjZGNhMDZjMTQ0MTg1NWViZGE5NWQwZTdjZDM4ZTRhYjYyNzFjNDBhOTcyNTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/progress-sync/when-apart.ts#L1-L53",
+          "version": "repo-lines-v1:sha256:3d4d31f7eb220164955b89f3f8502c28a84cb7be3142efa076f91fdc103de52c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0NjBkYzBhZDkyMTk1OGM2ZDdjZGNhMDZjMTQ0MTg1NWViZGE5NWQwZTdjZDM4ZTRhYjYyNzFjNDBhOTcyNTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -899,18 +899,70 @@
       "statement": "Restoring a backup without Premium keeps entries shared before the sharing date shared (keepShared) and puts back what the backup had unmarked in only one checklist (keepApart), and migrateLegacy writes what it brings from the old site without a checklist when the reader does not share.",
       "evidence": [
         {
-          "resource": "repo://src/lib/checklists/progress/join.ts#L47-L74",
-          "version": "repo-lines-v1:sha256:10947d3a54e10bd5346094608033661d867376f2dc51b7df3570a7633b424b6b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiYzk3MjgxYTk3MGU1YjQzNzgxN2ZkMDJlOGE3ZWY3NzFmZTMxMjYxNmJhYzM3NTFmNzA1YzcxNmFjNDUxMzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzN2JkNzkzYjZiOTM1MmQ3NzY1NWNhYjljNzljYTgwMWQxNDQ1ZmVjMGI2NmJkZTU4MTUwN2NkMmRkZDEwYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/checklists/progress/join.ts#L51-L75",
+          "version": "repo-lines-v1:sha256:21c0050b3d30b1c1d106700f2cf7cb6b436f5d6dea4e1a23301172e8b45d8b79:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzYTBiZmE0YmMyZTg5YWVhZGFlMjhhYzZlZGVmMmYwNjFmMjM2MGZjMGQyNTk2OTg2NjUzOTc5NGIzMmU0MzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyOWE0NmVjZjdlNTgwZmZhYzdjZDNmOWFlMDZkYTZjZWY2MzYwYTYyYjY3ZjRmYmYyOTE0NGFlODIxMmQ3ZTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/lib/checklists/progress/legacy.ts#L355-L365",
           "version": "repo-lines-v1:sha256:a68c2aab90d538141757ed548a97b8288b7741cef122643ee7f4f21f22049886:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjZjk3MWY2OTFkYzc4Mjg4YTk5M2ViN2E2MGFlNWJiZjRmMDUwYzk5NWM4ZGFkMTM4OGI2OGRmZDhkYmVhNDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQzNWIyY2ZhMjJlOTNlYzIzYjEwMDc3MDRmNTFkNzZjZGNkN2UxNzBmMGU2YmMzZjNkMmNmOWYwMzE4MWMwZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_11ae0d84a1d24976abf7137036277c8b",
+      "statement": "A save made with updateProgress(..., { quiet: true }) skips the write listeners, so the account sync never learns of it, while it still fires PROGRESS_EVENT.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/checklists/progress/store.ts#L296-L338",
+          "version": "repo-lines-v1:sha256:24aca17baf163ba743643b82e70f7b871256da6b0f135b5f6bc423f5b4ba6635:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlMGY3MjkzZDE1NmE2ZDEyNTI4ZGIxMjkzMzc5ZTUyYTVmODM2NzA0NDI5N2IyMjgyYjk3ZmYyYzg2MDQzOGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c4f78883007348138abe2dfc81573e73",
+      "statement": "staysOff keeps a checklist's removal mark hiding a shared quest only when it is more than one millisecond newer than the shared entry and either newer than the sharing date or from a reader whose sharing ended no later than the cut-off, and offAt dates a new removal mark after the shared entry and after an end of Premium later than the cut-off, so it holds with a device clock running behind.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/checklists/progress/apart.ts#L57-L66",
+          "version": "repo-lines-v1:sha256:e099fcad4ee07e88da27ae355503a8a8d59daed3acf47de9761c8c163d06e6b5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlNmFjMGJiMDk3YzNkMmQxYWYxMjA2ZTkwNzYxZGY3YTgwYTE5ZTY3YTgwN2ZmM2I0NzRiYzQ5YmJhMmM2M2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjczMzhhMGFmOGU5NGZiOGJiZWU5MTg2NjM4MDVhMTFhN2Y0YjY2NjVmYTYxN2VmZmYxODk0MjRlY2NhMjYxMjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY4MDliYWRhMGEzYThkYzViYmE3MjAyZDQ1N2I0NGU1MTY2OGJjN2E4ZTc1YzU3MTA0ZWMyY2E4MGZmYmI4YTAifQ"
+        },
+        {
+          "resource": "repo://src/lib/checklists/progress/join.ts#L60-L75",
+          "version": "repo-lines-v1:sha256:b929bc0d84b98b9294b64415aebca81d64689dc9689e478dd26a3c522d5cfbf4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3ZGQyZTI5MTU4ZDM5YWEyMjZiZTQ3ZWZlNjAxYmFiNjMyMDA3Mjc2ZjM4MWIwODAyZmY1N2VhZWI5MmRhNWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/checklists/progress/shared-until.ts#L17-L31",
+          "version": "repo-lines-v1:sha256:01a9ac6db6395374538241985779fba7f5f76b3e04713e6354e089a1582970e3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5MWMwM2EzODI2N2ZmMDAwYzFmMzAwMmJiOTVhMGVmMjFiOGMyMTk5NjhmODUzZTBlZmM3N2NjNjgzNmFhNjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkMzM1NzkwYmU0MWQ0NWU0MDY5YTcyM2M3MTdkZTMzMTQ3OGE2YjdlNGJmN2VkZWIyYzE4ZmI2ZTg5NGU1OWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUwMjk2OTkyYTg2YjY1ZTRiMGMxZTE5M2EwYTU0ZTA5Y2JkY2I5Yjc4ZGI3NmVlMzA4ZDE2ODg3NzA2YjkwZWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f836e74ed22b49e1a71a342850aa7f25",
+      "statement": "startPremium removes the stored sharing date (ta-web:compartidas-hasta) as soon as a Premium session starts, and starts joinWhenApart.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/site/premium-start.ts#L18-L35",
+          "version": "repo-lines-v1:sha256:9457211098cf00d95244930ad0bea1f49cd529cb170b1c1a08f02a5f11460fc9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiZjg1Nzc2YTc5MzBmNWIwZDQ5YTNkYjUyM2E2ODZjNzQ2ZGU1MWU1NDA1YjU4NDYwNmU5MjFlMjMwY2E1ZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5N2MyNDY5NDg4NzhlZWMxZGYyMmJmNDExMWY3YzczOWJiM2QwYTQwZWQ4Yjg4MmMyMzRlNjBmZDFhNGJjMWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1fdd0b7ab26a4b58883670b237f469e5",
+      "statement": "When the sync state has leftOut, joinApart joins only in this browser: it waits until nothing is left unsent, advances capturedAt by one millisecond so the joined entries count as sent, and saves the join quietly, so the account receives the same as without joining.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/progress-sync/join.ts#L18-L34",
+          "version": "repo-lines-v1:sha256:de33e7753734a70e1e554a14673bceac96c16c73887f30263b66f74ca0133a39:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0NTE2OWYxNzZlYWFlZjI1OThkMWQ2YjRlNTBiYmZlN2E3Mjk5YmE1NTRkNjQxNGViYTk4ZWZjN2QzNjEyNjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM5ZGViMGI3MDg0NjhmNTdjNTM2NjQ0ZDE0N2MyNmRlNGI3Nzc5ZmQ4YzM0MzZlNTUzNjdmMTk5ODRjZTFiYmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI2ODNlNTQ3MWM4NGFiMWJmMDdmYjMwMDdjYzY4YzE1ZmYwOTE2YjI0MGRmY2ZiNjE4ZTI0OWJiMWY0NDcxN2IifQ"
+        },
+        {
+          "resource": "repo://tests/unit/shared-until.test.ts#L114-L147",
+          "version": "repo-lines-v1:sha256:c8343b892e1ecb64ddb1fd3b90a1dc3a5e53a4ae0d6631146ea38b8af2224385:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2MGRiY2ZiZmFjOWE0NzI1NjhjYTRjM2UxNzU1NWEyOGVjOTE0NDViMWM5NzAwZjcwOWIwNzJlMGM1MDhlYWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3YWRjZDMzZTM2ZDBhNWM2ZTg3ZmM3YzYxNGU2OGY0Mzg3NjkzODFmZjZhYTJiYjRiNDNmMjMzMTMwNzE3OTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE1YTk1YjdjZWM3OGI3MDY2YzZlYzQ5MWM4NWEzZTFmYTUzZWM0YzYyMmU2MWNkYjkyNzdlYjY0ZWNhZTU1OTAifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-30T09:00:23.929Z"
+    "at": "2026-12-31T09:00:22.370Z"
   }
 }

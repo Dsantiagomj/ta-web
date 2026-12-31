@@ -32,6 +32,8 @@ sources:
     resource: repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx
   - id: openwiki-source-76377707736a6b735d206292
     resource: repo://src/app/(frontend)/almanax/%5B%5B...ruta%5D%5D/page.tsx
+  - id: openwiki-source-5beb9ff60355f75dd53289c8
+    resource: repo://src/app/(frontend)/api/apoyos/kofi/route.ts
   - id: openwiki-source-bd21dc513958bc16410bb85c
     resource: repo://src/app/(frontend)/api/auth/%5B...all%5D/route.ts
   - id: openwiki-source-ccacbacc2e4c63ceb475a736
@@ -134,15 +136,15 @@ sources:
     resource: repo://src/payload.config.ts
   - id: openwiki-source-f34ac1e549d94dc3ac475ae4
     resource: repo://src/proxy.ts
-generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
+generated: { by: "claude-code", at: "2026-12-31T09:00:22.370Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-30T09:00:23.929Z
+    at: 2026-12-31T09:00:22.370Z
 ---
 
 # Quickstart
 
-ta-web is the new torrentearcano.com: a Next.js 16 app with Payload CMS 3 inside it, Postgres, Cloudflare R2 and Railway. The skeleton, the site header and footer with search, the home page, quest guide pages, achievement pages, the metalogros index, the Dofus guides with their index, the checklists with their index, standalone pages, the editable site copy and menu navigation, the class and dungeon pages in the panel, Torre's corrections to DofusDB data, the legacy and changed-slug redirects, the sitemap, two free themes and three Premium ones with the header theme picker, the zone backgrounds of guides and achievement pages, the table block, the `/buscar` results page, share cards with JSON-LD, the «Actualizado el» date, Umami analytics, Torre's home notice, the readers' news page at `/novedades`, the free games at `/juegos` and the Almanax at `/almanax` are built. Torre's Squarespace content was imported into the database and the importer retired on 2026-12-25; he edits everything in the panel now. Member accounts with their sign-in screens at `/entrar` and account pages at `/cuenta`, synced checklist progress, quest guide comments and manual Premium grants exist behind `MEMBERS_ENABLED`, and `MEMBERS_BETA` can limit them to a closed beta. The members notice board at `/tablero` (`BOARD_ENABLED`) and the soul trades at `/intercambios` (`TRADES_ENABLED`) sit on top of the accounts, with private conversations and live updates in open tabs. Premium adds more characters, compact mode and the in-game overlay, saved guides read offline, step notes, «Mi equipo», the Dofus planner with its shopping list, checklist groups that any account joins by invitation and the Premium themes, and the `/premium` page explains the plan; payments are planned. Every document carries a blocking Content-Security-Policy. Start with the [Project overview](overview.md).
+ta-web is the new torrentearcano.com: a Next.js 16 app with Payload CMS 3 inside it, Postgres, Cloudflare R2 and Railway. The skeleton, the site header and footer with search, the home page, quest guide pages, achievement pages, the metalogros index, the Dofus guides with their index, the checklists with their index, standalone pages, the editable site copy and menu navigation, the class and dungeon pages in the panel, Torre's corrections to DofusDB data, the legacy and changed-slug redirects, the sitemap, two free themes and three Premium ones with the header theme picker, the zone backgrounds of guides and achievement pages, the table block, the `/buscar` results page, share cards with JSON-LD, the «Actualizado el» date, Umami analytics, Torre's home notice, the readers' news page at `/novedades`, the free games at `/juegos` and the Almanax at `/almanax` are built. Torre's Squarespace content was imported into the database and the importer retired on 2026-12-25; he edits everything in the panel now. Member accounts with their sign-in screens at `/entrar` and account pages at `/cuenta`, synced checklist progress, quest guide comments and manual Premium grants exist behind `MEMBERS_ENABLED`, and `MEMBERS_BETA` can limit them to a closed beta. The members notice board at `/tablero` (`BOARD_ENABLED`) and the soul trades at `/intercambios` (`TRADES_ENABLED`) sit on top of the accounts, with private conversations and live updates in open tabs. Premium adds more characters, compact mode and the in-game overlay, saved guides read offline, step notes, «Mi equipo», the Dofus planner with its shopping list, checklist groups that any account joins by invitation and the Premium themes, and the `/premium` page explains the plan; a Ko-fi donation from 4 euros gives 30 days of Premium through the webhook at `/api/apoyos/kofi` (`KOFI_WEBHOOK_TOKEN`), and card payments are planned. Every document carries a blocking Content-Security-Policy. Start with the [Project overview](overview.md).
 
 ## Run it
 
@@ -200,6 +202,7 @@ Node 24 (≥ 24.22.3) and pnpm 11. No Docker. Details in [Local development](wor
 | Change the home page, its hero quest search or Torre's notice bubble («Aviso» in «Ajustes del sitio») | [Home page](frontend/home-page.md) |
 | Work on member accounts: Better Auth at `/api/auth`, `MEMBERS_ENABLED` and the closed beta, email and password, Google and Discord, Turnstile, member mail, `/api/me` and the header's account entry | [Member accounts and sign-in](members/accounts-and-auth.md) |
 | Grant Premium by hand at `/admin/miembros`, change how entitlements are checked, the `/premium` page, the Premium lock and plan tags, the «Suscripción» card, the device limit on free accounts (`MEMBERS_FREE_SESSIONS`), or work on the Polar and Paddle billing adapters | [Premium entitlements and billing](members/premium-and-billing.md) |
+| Change Premium through Ko-fi donations: the `/api/apoyos/kofi` webhook (`KOFI_WEBHOOK_TOKEN`), the 4-euro minimum, `TA-` codes and verified-email matching, donations waiting for an account and the panel's «Apoyos sin cuenta» box | [Ko-fi support](members/kofi-support.md) |
 | Change how a member's checklist progress syncs through `/api/progress`, the import of browser progress on sign-in, switching the active character's progress, or what signing out asks | [Account progress sync](members/progress-sync.md) |
 | Change the Premium import from Dofus screenshots at `/cuenta/importar`: reading the Quests and Achievements windows in the browser with Tesseract, matching the text to quests and achievements, and the undoable import | [Import from Dofus screenshots](members/dofus-import.md) |
 | Work on the `/entrar` sign-in, sign-up and recovery screens, the `/cuenta` welcome step and tabs, the character, avatar uploads, the data export or account deletion | [Member screens](members/member-screens.md) |

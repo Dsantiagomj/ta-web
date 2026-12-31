@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6ecc181a2dae5e46ea41eb45f45f9e4640d53bf80dc7fcdcc7b9692032cfbe47",
+  "pageVersion": "sha256:56dc77d27ce8de947d6495d6ac9c9b133a068122f8c65fec801b64618b73d8df",
   "claims": [
     {
       "id": "claim_a1f066f59b4545ba84536e9305fee505",
@@ -487,8 +487,12 @@
       "statement": "splitPaths starts the split at the first quest row with as many quests as there are named paths, gives each path one quest of every such row, keeps earlier rows common and repeats later non-splitting rows in every path; fewer than two named paths or a blank path name means no paths.",
       "evidence": [
         {
-          "resource": "repo://src/lib/achievements/page.ts#L905-L928",
-          "version": "repo-lines-v1:sha256:68831fec2fb16ab1ca7a2e7798dcd486948828be397a2bad7cc217c4d304aca4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwZDNhYTY5NTM1OTg0NjJjZDJhMzhjOGE4NGE2Y2I3ZjViN2RiMjhlNDhlOGJhNTkwYmM0YjcwM2Q2NjU2ZDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzNDlmOTJiZDVjMzU2ZDc1MTg3NTI5OWUzN2Y5NTE2YWM4ZmE1NDRlZGMwODkwNzI1NTJhNzQ4OTEzNzQ2ZGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNkMGRlZGQ3ZDc3YWM2MzQ4Zjc2OTRlOTg3YTlhYTU3OWQ4YmUzNDEzNGI2OGZiZTJhMmFmMTYxNjdiOTdlYWIifQ"
+          "resource": "repo://src/lib/achievements/page.ts#L941-L962",
+          "version": "repo-lines-v1:sha256:63cac02b7ce9088e7378908e1f6816bb6b0796b6befda76e58ccbeef5c893d7f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjODkyYWEzMzc2MWI5ZGRhNWM5MWM4YjBmMTA1MjhhMTViYmMwOTUwZTQ3N2QyNGQ2NDc4MDM2NDM4OTljMTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3MTY0MWU1OWE4YmY2NzE1NzJhNzJjNmMxNzgxZGEwMzMwNmI4ZmZlMjQzYmNjNWEzOTdhNjg5MjkyMjRiODAifQ"
+        },
+        {
+          "resource": "repo://src/lib/achievements/page.ts#L997-L1001",
+          "version": "repo-lines-v1:sha256:655a17050fb67ff88d921417c6fa8c9df9c6a65953091e128f9140ed0e2134d4:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTc4ZDNjOWI1NDBkZmYyYjE3Y2ZhMmVlMzA5ZTMzNzkzOTBhMTAzMGNiMDliODVhOTY3M2I5ZmI0OTZlNzZlNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWRhNjA2N2FmNTgyMjNjMjUzNTZjMzZmODQzY2IxMWQxMTFiY2FhYTM4ZjA0NDQyYzQzNDkyYTcyNTk4ZjY1ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzc5MjllOTFlMGY5OWMzZTgyNWRlNjliNDM1ZmI2NDg0ZDFiMGExZGYyZjQ2NTYxYWJmMWEyOWYwNDE4OGI4OCJ9"
         }
       ]
     },
@@ -601,10 +605,32 @@
           "version": "repo-lines-v1:sha256:e3e7daf2195d340049916c7b602064f18cfa37f76aaa42e5fdadb21026607ccb:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiNmZlYThmNGMzYWNmMWM3MDlmNDVkNTBhY2Y5YjhkYWI1MmY2OTBlNGVkMTNkNDk0Y2I3NTVhZjNiYmFmMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjYWE0NjBjZWRmOGNhYWFmZWFhNzg4NTVmNTkwYmMzN2VhOGJhY2I4ZmFjY2Y2NzVlMjFjYjU4MzRhZDFkNzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgzMzMyMjM2Njg5NGNhOTlkZWY2MmM2NTcxNTZjYjVhYjY1NzVmNTk3NDA1NjdjN2Y5NzY0YTQwZTJmZDg0ZjUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_07cf8ae6401a4a55bf24055edf626e50",
+      "statement": "Alignment achievements keep their Bonta and Brakmar quests as lists in Torre's intro or outro; cityQuests extracts them into one path per city without changing the original text, marks a list grouped by orders as a choice where one quest per city is enough, and returns null unless both cities have a linked guide, in which case pageSplit uses the city paths instead of splitPaths.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/achievements/cities.ts#L1-L30",
+          "version": "repo-lines-v1:sha256:bb739496307ab0705d1c22bd4d778ae9a872a9645912ae4b29de9dbf80f5f404:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhNTAzMjU3MWM4MmM0MjMxMmQwOGJiM2QzODIyNDJmOGZmNzIzMGY3YTRhN2E4NDY1Y2YxODBlOTQ0OGU5N2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU4NjNiNTMwZGYwZGI5YWQ0Y2I3MGVmNTIzNTNkNTc4Mzk4Yjc2ZDRiZjY0MzEzZjA4MDJjOWU4ODgxMDM5NmQifQ"
+        },
+        {
+          "resource": "repo://src/lib/achievements/cities.ts#L91-L119",
+          "version": "repo-lines-v1:sha256:10936be67ca21b0860c026b6df1ebe309ccea749e95ed091baeceb784d402dfd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjZWYwZWJiMmZkZDhhMWY5OGZhNjc0M2FlZGRmZjBkYzc4NGNhNWEwMDJmZWFjZjY3ZWJhODM0MTFmN2Q2NGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjZjk1ZjJhMmZmNDU0NDJlMTM1ZDA0ZjY2ZmIyNTRiYTcwMTBlZTMyYmU4YjNhY2EwMDI3M2UxNzdkMDlmMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/achievements/page.ts#L964-L985",
+          "version": "repo-lines-v1:sha256:9e8dcceb7e6209fd8d070b0ac3426406ae5dbaf869b2da37fce35a8dfc576e48:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3YThkODg5ZGMzNGQ2NDY3YjQxODM4NWM0M2IyMWUzMjM0ZmNlOTdkMTY1MDZiM2YwYmZkMWYyOWIwMjI5ZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5ZGIzNzdhODI3MmVjNjkzMTc2MDQwMzYyNTRmZWE0NzAzOTNjODg4ZmUzMDVjMzEzMjM1N2NhMGEzNmVlOTEifQ"
+        },
+        {
+          "resource": "repo://src/lib/achievements/queries.ts#L60-L70",
+          "version": "repo-lines-v1:sha256:0e7853300ae7df0e6ebc20e6fca5b0862edbe62162b7e0f2c283a143a8742a1b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiMTBjMWU4Nzk4Zjg4ZGYyMjA0ODJkYTY5MWFjMWMyZDFlYzFmMmM4ZDljZThkNTI3NDAyZjEwYjA2OGI2YTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwN2RkMGU2NDdlODUxYWZiN2M5ZWZjNjY3MzA4MzIzZWFlZDcxM2ZkZDY3NmM4ZDRkMzBiNDRkYjNjZDNjNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiYjFmYjdiMzJlYTE4MjNiYzc5ZDYxZDRhNTZmOTkxMTJjMDFjODE1NzBkMTlmNzdmNmIwZDE2NjY0NDE5ZGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1Yzg5MTdiZTY0ZWZlMmQyMDY2Y2RiMDVmMmY0Yjk2MmE4NDY1OTY5ZDgxMTgzMDRiMzJmZmMwMzQ2Mjk0MDEifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-30T09:00:23.929Z"
+    "at": "2026-12-31T09:00:22.370Z"
   }
 }

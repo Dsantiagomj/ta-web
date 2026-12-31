@@ -45,7 +45,7 @@ sources:
 generated: { by: "claude-code", at: "2026-12-29T09:00:17.992Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-29T09:00:17.992Z
+    at: 2026-12-31T09:00:22.370Z
 ---
 
 # Sign-up limits and account blocks

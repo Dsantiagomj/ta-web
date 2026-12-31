@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:352be7fb06d869355373f93222a60fcef08418b49388428ae8ef343e0e79aa31",
+  "pageVersion": "sha256:38eac9d6450c34625066b57e277a7bc510cea7d99dbc3feb1e0f32910e2b1de4",
   "claims": [
     {
       "id": "claim_ef4f404736644b89ae37b4f3e616fbb9",
@@ -464,11 +464,11 @@
     },
     {
       "id": "claim_d509200209b346088bae75065d0aa643",
-      "statement": "Both Railway environments declare the member account variables (Better Auth secret and URL, Google and Discord credentials, Resend key and sender, Turnstile keys, EDGE_SECRET, MEMBERS_ENABLED, MEMBERS_BETA, MEMBERS_BETA_EMAILS and MEMBERS_EMAIL_SIGNUPS_PER_DAY) and RESEND_WEBHOOK_SECRET with preserve(), so railway config apply does not delete them.",
+      "statement": "Both Railway environments declare the member account variables (Better Auth secret and URL, Google and Discord credentials, Resend key and sender, Turnstile keys, EDGE_SECRET, MEMBERS_ENABLED, MEMBERS_BETA, MEMBERS_BETA_EMAILS and MEMBERS_EMAIL_SIGNUPS_PER_DAY), KOFI_WEBHOOK_TOKEN and RESEND_WEBHOOK_SECRET with preserve(), so railway config apply does not delete them.",
       "evidence": [
         {
           "resource": "repo://.railway/railway.ts#L113-L147",
-          "version": "repo-lines-v1:sha256:a7f99326d62ef3cd26cbe37c9f93f415a0428dec69201485101e96e22f6b530c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5ZDhiOWI1YTY1MjA0YmIwNWY0ZWFiYWNhNGY2YTdmYjc1MDgyZjg1NDdhYjJkMjQ0NzM4NjhjNjEwYzQ1ODgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3YWQzNWExMzUxMDE5OTEzZTA2NDlmOWYxMzJmYTAwNjk4MDAzYWM2ZDRkNWZhZWMwNTgxZjlkYTYxNWI0ZDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyMWMyMjE5ZTliMGMyNGVlMTg5MDk2ZDJkNTZlYzA5NGQ0ZmJkNWQ1MTViYmEzYTFlMzY1MjQ3YmZmYjE2YWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkZDU2MTU0ZWY4MTZiMzc5ZWNmZTNlNWNhNzNiYWQwNzIwM2MzNTIzYzY3ZDI3NDYxMzY5YjIwNWY5MTM5YjMifQ"
+          "version": "repo-lines-v1:sha256:984a6979a40e2a7fac78cf840ec8c3f4e194b90d1bc460fc013c124cc71da6ab:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5ZDhiOWI1YTY1MjA0YmIwNWY0ZWFiYWNhNGY2YTdmYjc1MDgyZjg1NDdhYjJkMjQ0NzM4NjhjNjEwYzQ1ODgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3YWQzNWExMzUxMDE5OTEzZTA2NDlmOWYxMzJmYTAwNjk4MDAzYWM2ZDRkNWZhZWMwNTgxZjlkYTYxNWI0ZDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyMWMyMjE5ZTliMGMyNGVlMTg5MDk2ZDJkNTZlYzA5NGQ0ZmJkNWQ1MTViYmEzYTFlMzY1MjQ3YmZmYjE2YWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkZDU2MTU0ZWY4MTZiMzc5ZWNmZTNlNWNhNzNiYWQwNzIwM2MzNTIzYzY3ZDI3NDYxMzY5YjIwNWY5MTM5YjMifQ"
         }
       ]
     },
@@ -667,6 +667,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-30T09:00:23.929Z"
+    "at": "2026-12-31T09:00:22.370Z"
   }
 }

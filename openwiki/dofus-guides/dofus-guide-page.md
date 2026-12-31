@@ -70,10 +70,10 @@ sources:
     resource: repo://tests/e2e/guias-dofus.spec.ts
   - id: openwiki-source-dfcb2081da061b860bb5cf7e
     resource: repo://tests/unit/dofus-guide-page.test.ts
-generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
+generated: { by: "claude-code", at: "2026-12-31T09:00:22.370Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-30T09:00:23.929Z
+    at: 2026-12-31T09:00:22.370Z
 ---
 
 # Dofus guide page
@@ -153,7 +153,7 @@ The page stays the same ISR HTML for everyone; the markup keeps the places of th
 - **What it adds**: a round check at the end of each quest that marks it for whoever is picked (with the whole team, only for who is missing); the heads of the characters on the first quest each one is missing; «3 de 7 hechas» or «Terminado» per stop; the walked part of the trail as a solid line; the finished dots in the bar with the reader's head over the current one; «Empezar» becoming «Seguir: <quest>» or «Repasar desde el principio».
 - **The egg** fills with color from the bottom with the share of rows done by the party, over a grey copy (`egg-fill.ts`).
 
-Some achievement rows ask for several quests together. `readDofusGuide` also returns `sharedQuests`, read by `readSharedQuests` (`src/lib/achievements/queries.ts`) over the quests of the guide's achievement pages and linked quest guides. An achievement part's rows that ask for the whole set carry `allQuests` and count as done only when every quest is; a row that links the only guide explaining such a set carries every quest of it. `partQuestRows`, which `readDofusQuestRows` uses for the gallery's share, counts each quest of a shared set as its own row once. The rules live in [Checklist progress](../checklists/progress.md#quest-done-outside-a-checklist).
+Some achievement rows ask for several quests together. `readDofusGuide` also returns `sharedQuests`, read by `readSharedQuests` (`src/lib/achievements/queries.ts`) over the quests of the guide's achievement pages and linked quest guides. An achievement part's rows that ask for the whole set carry `allQuests` and count as done only when every quest is; a row that links the only guide explaining such a set carries every quest of it. `partQuestRows`, which `readDofusQuestRows` uses for the gallery's share, counts each quest of a shared set as its own row once. A row of Torre's whose guide carries no quest of its own (for example «Misión de clase», which links the page listing every class quest) takes the quests of the achievement page's row with the same name (`rowNamed`, comparing names with `needKey`), both on the guide page (its `questIds` and `allQuests`) and in `partQuestRows`, so it can be marked and counted like the page's row. The rules live in [Checklist progress](../checklists/progress.md#quest-done-outside-a-checklist).
 
 ## Travel between the gallery, the guide and its quests
 

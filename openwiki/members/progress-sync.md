@@ -12,6 +12,8 @@ sources:
     resource: repo://src/components/progress-sync/openImport.tsx
   - id: openwiki-source-7b84bed9921ce13073986ad4
     resource: repo://src/components/progress-sync/prepareSignOut.tsx
+  - id: openwiki-source-43bb5e01f8f2a3f137c7ceaa
+    resource: repo://src/components/site/premium-start.ts
   - id: openwiki-source-43a7e5a3bc1475d9018ffb02
     resource: repo://src/components/site/use-account-start.ts
   - id: openwiki-source-4546b5f9c31ca4295866e12f
@@ -70,10 +72,10 @@ sources:
     resource: repo://tests/integration/member-progress-imports.test.ts
   - id: openwiki-source-5af8c64c4d5681273193dfa3
     resource: repo://tests/unit/progress-sync-full.test.ts
-generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
+generated: { by: "claude-code", at: "2026-12-31T09:00:22.370Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-30T09:00:23.929Z
+    at: 2026-12-31T09:00:22.370Z
 ---
 
 # Account progress sync
@@ -158,7 +160,9 @@ Nothing here loads for visitors. `AccountButton` exists only with a session (see
 
 ## Checklists kept apart
 
-Without Premium each checklist keeps its own quest marks after the sharing date, under keys `<checklist ID>:<quest>` (see [Checklist progress](../checklists/progress.md#each-checklist-apart-joined-with-premium)). They travel like any quest entry: the server's key check strips a leading `<digits>:` before `isQuestId` (`src/lib/members/progress.ts`). For a Premium session `useAccountStart` also runs `joinWhenApart` (`src/lib/progress-sync/when-apart.ts`), which looks for such a key in `ta-web:progress` at once and on every progress, `storage` and `pageshow` event, and only then imports `joinApart` (`src/lib/progress-sync/join.ts`). `joinApart` does nothing until a profile is bound (the import dialog decides first); otherwise it applies `joinAll` through a progress view and queues the changed entries itself, because they keep their old times and `captureUnsent` would take them as already sent. Repeating it with nothing new writes nothing. The import dialog counts each checklist's percentage with `sharedUntil()` and also counts that checklist's own prefixed keys.
+Without Premium each checklist keeps its own quest marks after the sharing date, under keys `<checklist ID>:<quest>` (see [Checklist progress](../checklists/progress.md#each-checklist-apart-joined-with-premium)). They travel like any quest entry: the server's key check strips a leading `<digits>:` before `isQuestId` (`src/lib/members/progress.ts`). For a Premium session `useAccountStart` loads `startPremium` (`src/components/site/premium-start.ts`), which runs `joinWhenApart` (`src/lib/progress-sync/when-apart.ts`). It looks for such a key in `ta-web:progress` at once and on progress and `pageshow` events, and on `storage` events only when the progress key itself changed, so two tabs do not keep waking each other. It does nothing while `ta-web:compartidas-hasta` is set, which means another tab already saw Premium end. Only when there is a key does it import `joinApart` (`src/lib/progress-sync/join.ts`). It then checks with `hasApart` that `joinAll` would change something, and first sends pending marks and pulls through the running syncer (`activeSync`), so the other devices' marks are already in. A look already in flight is not started twice, and a chunk that fails to load is retried on the next change.
+
+`joinApart` does nothing until a profile is bound (the import dialog decides first). Otherwise it applies `joinAll` through a progress view and queues the changed entries itself, because they keep their old times and `captureUnsent` would take them as already sent. When the member left rows out of the import (`leftOut`), joining would upload them. In that case it joins only in this browser: it first requires that nothing unsent is left in the queue, then moves `capturedAt` one millisecond forward so the joined entries count as sent, and writes the join quietly. Each device joins what the account holds on its own, with the same result. Repeating it with nothing new writes nothing. The import dialog counts each checklist's percentage with `sharedUntil()` and also counts that checklist's own prefixed keys.
 
 ## First sign-in import
 

@@ -1,0 +1,284 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:6cdf6c65244e10087f9e7e7c8d54300f1656b42653985cb2972d613fcee01a94",
+  "claims": [
+    {
+      "id": "claim_99087f1bded3427380b3e5447c430a05",
+      "statement": "Ko-fi donations are enabled only when member accounts are enabled and KOFI_WEBHOOK_TOKEN is set; without the token the webhook answers 404, and the Suscripción screen and /premium do not offer donations.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/cuenta/(pestanas)/suscripcion/page.tsx#L26-L42",
+          "version": "repo-lines-v1:sha256:5eb4ee3d512839b3c8fb516e7f5feb812a5d61756e5112712a3e08ec44b99fb1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4ZDBiNTM4OTZlZmYwYTQ0ZDQzMjJhYjE4ODk1OTY5MjBkNWY1OWFlOGVjYjFkNDc0YzQ5ZmQyYTRkYTE0YWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjZGUzMDYxMjBiZTBjMmQxYjUyZGRmOWU3MDg2MzRmODljNzFlNDdjMTBlNDEwMThhODVjYTlmZGQ3OWNmMTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIyYzI2MGZmNjY1NWZjNTNjYjI4NzNlMzYyODQwNzVhYjA5NTc3NmQ5OGEzMTBjMjAyZTRkMzExNzI4NjkxOTAifQ"
+        },
+        {
+          "resource": "repo://src/lib/support/config.ts#L1-L9",
+          "version": "repo-lines-v1:sha256:2744c6fafd55a4a73e28b308eb57d812016e017c005dde33e346be2edf4e6067:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWJjYWU5OTg5MjJmODYxOWRmMGFiNzI1ZTRlMDZkM2UxMGUxN2ZmZDYxZGYzOWQ2MWY0MjdlNjU4NTg4M2ZjMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://src/lib/support/kofi-http.ts#L60-L66",
+          "version": "repo-lines-v1:sha256:a100f9a772338fa0e69a3f0bdcb1fadd0eefd19f795e6971cb7fe3818ab00ca1:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjRmZTUzOGU5ZjE0NWFlNDIxNDFhZGMyYjIxYTk5MDBkZjQ2NWFmNzg4YTc0Y2EzMWJkN2ExYjFjZTYwNzQ1MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWViMTkzY2ZiZjdlZmZmZGUxNjMxZTc5OTZlZTUzYTZjZDdjYzgwOGVlYWQ5ODMxZTc0MDJhNTlmZDIxYzdlOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmI1ODBlOTY0ZjgzYTQ3M2Y0M2Q0NDM4NDYyOTQ5ZDY4YjU2MDBmZGE3ODdmMTYzNzQ1ZDAwZGU4OWNiZjM2YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGYyNzQ0NWEyNzA1ZTc3MTllNzhiMGU2ZDBmM2IxYzFiY2FjMzVlYzkzMTUzOWI2MTMwZTA4NTM3OWU1NDhjNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_652fc70cbb834751a3308e2c5d7f4ca7",
+      "statement": "POST /api/apoyos/kofi limits the body to 64 KB (413), parses the form field data as JSON (400 if unreadable), and compares verification_token with the configured token through SHA-256 digests and timingSafeEqual (403 on mismatch).",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/api/apoyos/kofi/route.ts",
+          "version": "repo-file-v1:sha256:593720fd5535da0c95f4e67c834c5b107715934ecd21a22213262ee53e0eaa79"
+        },
+        {
+          "resource": "repo://src/lib/support/kofi-http.ts#L20-L24",
+          "version": "repo-lines-v1:sha256:fd5fa601943243f816b23040e0e4e6b93e441acb73106e1a4c96ed7be1e226a9:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmE2NDcyYWEzZTBiNmQyMDkyNjAyNjAxNGEwMzE4M2JhYjE1NDVjMmVhZTRiNjdjNDMyMWYwYmQyY2M2ODYzOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjJlZTZhYjhhNTEyYWY5YmU4ODQ2N2JhYzIxMzZhZjZlNzBkZDk4OTJmOThhMzYzNjUyNjY0ZThjN2IzYWNjZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmEzZjU2MWZlMjAyODgxOGYxMGQxNmE0N2FkOGNiZTJhMDY3ZGY0N2VlMTdhZDBkOGMzNmM2ZjFjM2ZjZjk4NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGUyMGNkNzZhMzdlNTJhMTllMTE5Yjg1OTUxYWM5ZDA1NzE0ZWM0MDNkYTY1MTk5MWZmM2YxMjA1NDA2ZjVkNSJ9"
+        },
+        {
+          "resource": "repo://src/lib/support/kofi-http.ts#L51-L72",
+          "version": "repo-lines-v1:sha256:301fcf15cd67c600ae815ab172e6aafddc8030ff72e4eb53803dc4079b2906d4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmYTE5NTVkNDNjNThkMzVmN2Q4YTM3MGY4ZmZkNmU5MGFjOTlmNTk0NTIxODY0YjMxNzdiNTYyMTBlODFjMzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1N2ZmZTM4Yzk1OWZmYjViMGQ0OGNiM2I4ZGY4MTk2ZTU0NTg0MDdiOTJhM2ZkMjBhMjcwNzk5YTNhMDJkNjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlZGI4Y2I2ZWM0ZTcwNTIwNjVmNGI3OGY2NmUwNDU2NWY1YWNlZGU4MGZhYTk1MDY3OTJiN2QxMzI5YzVjNjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3OTUyNDJlNGYzMGQ1N2JkMzZiNGM5MTFkNjc2MDA0Mzk3NDlkMGU2YTdkNGU5YzIwMzVjZWZhN2U4YTA0NzcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6e1f85bc162649b5b06022f974ef5743",
+      "statement": "Refused Ko-fi notices (400 and 403) send a Sentry warning at most once per hour per process for each status, so garbage requests do not hide a wrong token.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/support/kofi-http.ts#L26-L49",
+          "version": "repo-lines-v1:sha256:3bc31653d94f03401270489f21f5a837743f4cfe2131f74b3c8c55a9aedb07c5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1ZTFhYWQ1MDUyMDc5MDg2OGFlZmQzMzA5ZjllODllNTYzNWFhZTM5MTVkNzJkMTQ4MTIwYmZmNThmNDdiOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdhZTMzNDExZWJkZWNiODMzMmNlMjc5MGJjMTA4ZWIzMGNhMzFmY2VlYWFjYjkxOTc3NDAzYjQ0MDdiODVlN2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjViNDJlYmYwZTE5NTc1MzJhMDMyZDRiMzI3ZTZlNTU4Y2ViNjY0YTViZjQwOGZkYTEzNjkwN2EyNTAzM2U5ZWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_53fc5782eae945ceaa69b13766a23dfe",
+      "statement": "readKofi accepts only Donation and Subscription notices, ignores other types with a 200, and treats a missing transaction id, unreadable amount or invalid currency as malformed, which raises a Sentry error and answers 400; it strips NUL characters, lowercases the email and caps the payer name at 80 characters.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/support/kofi-http.ts#L74-L85",
+          "version": "repo-lines-v1:sha256:42c58277a031a8f01e69dab551a0057fe7bd21bce4802a1dd52583f66e631464:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzNDEwYWIzZTk2M2UyMmUxZDQ0NmZjYWE3YTQ1MzczYjE1NzZlMTU3Y2YyN2ZkYjQ3NTcyYjdlZWVjMDAyZmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViYTQwZTE1NDc4ZTQwYTQwNjc5YmY4YzVkMjYxYzc4MjgzYTQwNmYyMGViNGQ0YWJhZTA0YjMzMDZlYmQ2N2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2Y2Q3MzU1ZWFlYjU3MTQyYjdkOWFjZDBhMTAzYmRkMTY5ODI1OTlmYTE1ZWMzNTFkYzkzZmM4YjMzOGI2OGMifQ"
+        },
+        {
+          "resource": "repo://src/lib/support/kofi.ts#L17-L49",
+          "version": "repo-lines-v1:sha256:ec1aa0f487fe053044472a6b2ab1ccf10b8db9969b4c423ab199e5b3d205c738:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiMmI5NDE3NTUyODI0ZWZmYmMyNzNlNzAxMDBkY2E3NTU3Yzc1MzdhMjYzZmQ0OWM4YTNhNDQ4ZmViMTAzNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlNGE5YjhjZjk5NTVhNDFmMjAwMGQ3YTk5ZmM1ZmMwYjZjOTE5M2Q3M2M1OTgxMzNlODc5YzczN2QzMjUwMmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjNmJjM2VkNjUzMzBjZDJlZTEyMGRlNzIwZDdlZDA0ZGJiZmY4ZjRlNGZlMWUyNjY1ZDIwNzY1YmI3ZWJhMmEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_62eec4a435c948538e2346fe7135c1d4",
+      "statement": "A donation gives Premium only from 4 euros; below that the webhook answers 200 and stores nothing, and in any other currency reachesMinimum returns null so the payment is stored without owner or payer key for the panel to decide.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/support/kofi-http.ts#L86-L109",
+          "version": "repo-lines-v1:sha256:c4a6f44a5dd9d54ef791ab63af81dbfe59e10257600e5c34b8e1d12cc9e9641d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmNDg5YTU3NjlkNjM1NzMzOWY1MDc3ODQ3MjhjMTk1NmNiNTRhOGE2YWZiNjExNDQ1ZWNjNTE0NjkwYTU5OWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlOTg1ODE4MzY5ZjkyY2VhZTMxZWRhY2NlYmQ2MjdmNDU0NzQ2M2RhOWZmMWYzMzM0NWE1ZWNjMWU0YjEzMWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwOGIxMTBkY2YxZmQ5ZDRlYjY5NDM0MjM5MjMyNTg3N2FmMTIzYjU3OTM0OTg1OWE4ZDRmNTJjMWY5YWM1OTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0YTcyNTdmMDBhODdmMzM0YWFhYWE0ODNiM2VmNTIxZDZlNjI1YTk5Njc0MmIyNGFiMmJiNTI2NTAyNWZiMDgifQ"
+        },
+        {
+          "resource": "repo://src/lib/support/rules.ts#L10-L20",
+          "version": "repo-lines-v1:sha256:b56c43e1d3997b1153c9103fede11d5250186d7ae4d54c4061798984683c1d5a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjNTM1MjVmZWUwMzZmMThhYTQ1MjFlYTUzMTk1YTRkNTNmNzVhMTAzMTgzODMzODAxM2UyZjljMzYyNjcyMWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNmMTNjMzU3MmNjMWZmZjQ3MWNhODk0NTM3NDE1MDUxYTgwYjIwYzBjMTlkNjc0ZGJhOWE0ODhlYzc2MjhiNDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwZWNmODgxOWVjMGM4YmRmMTQwNjg1NWRkYzgzOTFmNmI0NDdhNjdhZTM0NWIwZWM3ZDExYzZiOTYyYWM4MDUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_15445f05ce1b4646ad168386fd9744e3",
+      "statement": "The webhook assigns a payment by the member code in the message first, then by an account whose email is verified.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/support/kofi-http.ts#L89-L96",
+          "version": "repo-lines-v1:sha256:2d6cde6e69eb96f8609a2f624f492379db055abf55015106c36254b2be36c38e:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDY1OTVmNGVlNWZmNjNkNTA5NTA0MTlkYzM0NDE0NTEzODUxZGM5NzM2ZmQxN2E0ZjdiZmE5MzBiMjYxYjZmMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDAxOTIyNjlkNjg2ZTQwMGVlZjZhMDdlOGUwZTA0YzIwYTkyNWU5ZGIxZDlhMmQyYWFkZDg4N2IyNjFjYzgwMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjZjZDczNTVlYWViNTcxNDJiN2Q5YWNkMGExMDNiZGQxNjk4MjU5OWZhMTVlYzM1MWRjOTNmYzhiMzM4YjY4YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTA1MDI5MDc2ZWRiM2Y5MTQwZDJkMjdmNmU2ZDljMDBhMzEzOTMzYTI5ODc0YzU5ZDhmMTFkZWUwNDY0MzM2YiJ9"
+        },
+        {
+          "resource": "repo://src/lib/support/payments.ts#L163-L179",
+          "version": "repo-lines-v1:sha256:39dd4b7c52d887510e800f9b138af4a1ce94e2dadd6ca56040c97b94e426d507:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0YzBmNWVjOGNiNDhjMTQ1YjhmOGFjOGM1MTJlY2QyZDQzNmZhNmQ1MWQ3ZmM0N2ZiMDNkOGMxMzZhOTY2OGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjZjk1ZjJhMmZmNDU0NDJlMTM1ZDA0ZjY2ZmIyNTRiYTcwMTBlZTMyYmU4YjNhY2EwMDI3M2UxNzdkMDlmMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmZDQyNzY4ZjE4NGI1NzdjOGM0MmY4OGRjNDgxYWVlNzA2OTg0NzViNDc0OTYwNGZiMDg4YzA1MjE0MzBiYWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_79beb71d737746d49f6677b37511b0b1",
+      "statement": "Each donation adds 30 days of plan apoyo starting from the later of the member's current Premium end and now, so donations stack on top of existing Premium, including panel grants.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/support/payments.ts#L58-L89",
+          "version": "repo-lines-v1:sha256:20c32919547f849706d1224db86cca6c1e18cef54f4180b0a51d972388cf1104:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkODRlNTI5Y2ZjODQ0ZDIyYWZlOGNiYTY5NjVmNzI1MjU3MTU1YTk1ZDczZWRkYjMzYzM3YzM3MTE0NTYyMzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyOTdlYTU5N2VmZjdlN2FhNGMzZDMzNTdjNmNkODNmZTNjNmVlNTA5YzYyMTZjODUxOTMyNTE2OGNiYzBjZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjYmY3YTA5NTA3YmUwNzdhZDdjZGVjNTAwMjNlNTYxOTk4YjA4ZDcyMTFiMGQ0NTkzMDU4YmVhN2ViNDJhNGQifQ"
+        },
+        {
+          "resource": "repo://src/lib/support/rules.ts#L22-L27",
+          "version": "repo-lines-v1:sha256:d6ebe5b2d56c919432591342dfdc43b3f9e6ca587c67bac433a69229cda10ffd:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzY5ODgzZWVhM2ViMDZlN2Q1NjA0MzhlN2M2NTVkM2MzZTQ4ZmQ3MmMyOTQzMmI2OTFlOTJiNDYyZjJjNzhlZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjZkMTRlYmM0Mjg4MDVlNzk2MGUyMmJkMTViY2Y4Yzk4YzMyNjhiYjRlOWM5MDQ3YWE0MTQ2MmNkMDVlMzJjMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://src/lib/support/rules.ts#L4-L8",
+          "version": "repo-lines-v1:sha256:03ce52c7beab962e2848b9ed60f517803976ff4e2c91c9d04761df735c99e62a:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTE4Y2E4ODA0NGI0OWU3NjNjODM4YmRmZmE1Y2Q4ZmMxY2YyNDY3NDVjZjQ5Y2E0YTEzNzdiNWQwNGMwZjM0YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTJkYzI3NDQ1MWM1NDQ5ZGUyMWQ0ZmQ1OGUzMjM4MWZiMDk3NDM0ZjEwNGUzYTM1ZTBiY2YwZDE1YWM1OTUzNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjBhYTYwNDRmNzk3NjMyYjQ0OGJmZmQ3ZWZhM2NmYTk0YmI2ZjA5NTI2NTRiNjVmNjAyOWQzYjQ4YTE3NjBlMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWJmZTU2ZDExZTJlY2U1MjQyYTU1ZjI3NzAwMTEzZTA2MmU4MWNkNDkzZjI4YzdiMmQwZTE0ZWJkODc1ZGVjOSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_0597a8d6d1a0457bbc50077540806f36",
+      "statement": "Giving a payment runs in a transaction that locks the member row first and claims the payment only while it has no owner and keep_until has not passed, so concurrent donations take turns and each stacks on the previous one.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/support/payments.ts#L48-L89",
+          "version": "repo-lines-v1:sha256:c08ca189dd97a1cd02fc8f079037c1b9f91a714a51a68cafa3ce057860b4c4c0:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YWYyOGU3NWUyOTUxZjM5ODNkZTEzMTU3OTdhZWUzZDMyNDI4MGM1ODVlZDVmNTMxMWY1NWExNjY5MjM4MWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc1NWYzYzYwYzBkMjI3YzZlY2JlOWZlOTIwNjMzZWRhOThkZTdiYWU1YzcyMjlhNDg5YjYyYmFhYjFhZDg3NTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjYmY3YTA5NTA3YmUwNzdhZDdjZGVjNTAwMjNlNTYxOTk4YjA4ZDcyMTFiMGQ0NTkzMDU4YmVhN2ViNDJhNGQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5248eed9ca8d46d4a7bd724b0824cb8c",
+      "statement": "receivePayment is idempotent: a repeated Ko-fi notice hits the unique (source, ref) index and changes nothing, while a database failure answers 500 with a value-stripped Sentry event so Ko-fi can retry.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/support/kofi-http.ts#L111-L117",
+          "version": "repo-lines-v1:sha256:db6e163b07d56f74f52b096b2ee268a8159458a0d679d151c9fb4e4fe82576bf:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjZlNTk3ODc4MjA3MzY2NzZjN2M0MTRiZWM4MDIxNGUwMTZlMDJkNTFmNWFjMGZmOWNjODMyOTY2ZjdlZjRkMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDRmZGZkZjgzOTUxYzZiYWE2ODVjYzM0YjRjMzVmOWQ0ZTRiMzdjOGU0Njg0Mjg5MjM5ZGY2Zjc5MWFhZjc3OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSJ9"
+        },
+        {
+          "resource": "repo://src/lib/support/payments.ts#L91-L112",
+          "version": "repo-lines-v1:sha256:6d0c019c8ef14b0c70c5777820805bd77a73ec248c1aeb7bc56c495a75d82b9d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZmYjdkNzhkZGM0M2U5YTAwYmMzNzUwZTIxYjAzOTVmYTA4NzRiZDUwYzVjZTJjM2M3Nzc4NjIzZDRjZmY3ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNiYWZhOWFmMGQ0YTM1ZGQ2ZTk5MWZhOGQ4YjUwMWE0NDk3MTAzMWFhMjVlMzEzY2ZhNjczMTY5ZjM2MzI3YmIifQ"
+        },
+        {
+          "resource": "repo://src/migrations/20261230_144422_member_support.ts#L27-L29",
+          "version": "repo-lines-v1:sha256:f9d219417b5d0b74f0fa3c84d3123a054fc3a57ad20733cd28cb055537db6712:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ3OWYwMDg2ZTFiN2ZkOTllOWEyNTdkZTZjZjZhMTBjNTQxM2IwZDhlZTUyODk0OGY4MDc1MGIzODExZDNmYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjIzM2YyMTM3NmQwNjQ2ODJkNGM3OTI2ODQ1NTZhZjU4NDM4OWVlZTkxYzZmNTNhMzlkOGQ1ZDkzMzQxYzcwMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjMyM2M4OWZkOGJmYjYxYTdjZjFjYzQyMjY2N2U0M2Y2Yjc5YzUzMDg5ODEwNDliN2Q5YWE4ZDk1MjVlOTdlMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODU2MGY5OWQ2MGM5ZTc1YThjNjNkMTM2ZWI2ODFiZWY2MDlkNWNlNzU2ZjI3OTI0OGE4ZTY0M2RjOThhNWQ0YyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a99c1d3fd838461d862ef86f96512908",
+      "statement": "Each member has a permanent support code TA- plus 8 characters from an alphabet without 0, 1, I, L, O and U, created on first use in member_support_link and found case-insensitively in donation messages.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/support/kofi.ts#L51-L57",
+          "version": "repo-lines-v1:sha256:71c39f515d9f0fa8e9725b18ea4e092885686d752b90eb8c111f0de6f6e79ea6:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWRlZDE4ZGI2NzM1NWFjNWEwNTMwYmJlMzUzMjBmMDk2MGRmNmViYmNhYTgxNjU0OTk3OTgwZDhiYWE5MmZkMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzU0MzFhM2UzYzNiOTJmNzU1M2IxNDI1MjNkZTE4MWVkYzkwOTYyYjljYjMwOWMwMDA4ZTQ0YTYxNWJmY2RmMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmI1ODBlOTY0ZjgzYTQ3M2Y0M2Q0NDM4NDYyOTQ5ZDY4YjU2MDBmZGE3ODdmMTYzNzQ1ZDAwZGU4OWNiZjM2YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://src/lib/support/payments.ts#L181-L200",
+          "version": "repo-lines-v1:sha256:0ccc858a19863a0456a41b31c516c741b393b093918554aa70a78c46c7e89911:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhYjA2YWE4ZmVkNGYyMWMxOTgwOTI0MDdjOTU5MTc1ZDYzZWJhOWUzN2MyNGI5YTU1Zjk5NTU4NGU5OWMyZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3MDFhYmExZTg5ZDBjNzVmYTFiMTc5NTg2YjgxMmVlZmU0OGRkNjc0Mzk5NjY3ODMzYTYyNzQ2OWE0Yjk3YjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5MDE3MTkzODBkMTlhOGYzNzY3MzlmM2M0NDI2NWY3NWZkMTVmNzcyNjNkODg5OGMzZjBhNTMwMjliMTA3NzcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3875e7bf8bf64ff8afd34b79982da09f",
+      "statement": "Ownerless payments store only an HMAC of the lowercased email keyed with BETTER_AUTH_SECRET as payer_key, are kept 90 days, and are given on sign-in by claimSupport to a member with that verified email, oldest first.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/support/payments.ts#L114-L146",
+          "version": "repo-lines-v1:sha256:b68ab0b471585ca12d9fc4b6240af3bcce2b06e074afcfcf68f970196e751f01:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjZjk1ZjJhMmZmNDU0NDJlMTM1ZDA0ZjY2ZmIyNTRiYTcwMTBlZTMyYmU4YjNhY2EwMDI3M2UxNzdkMDlmMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3ZTNlMjJkNzBkYjAxY2NlYTdmZTNmMTE4ZmVlNGUwZGU2MWJjY2NiNjUwMTRlOWE1YTIzY2QxODk2MzhiOTMifQ"
+        },
+        {
+          "resource": "repo://src/lib/support/payments.ts#L41-L46",
+          "version": "repo-lines-v1:sha256:4251aa7ad6ec0edabd5da14d5908d42cf03c8d7de1b12c6666fd582ca284d613:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDUzZWMzNWNhM2ZiMTJmYTgzYTIxYmMwNWM1MzhkODhkNTNiZTYyZWNjMDkwMjI5NDU1ZDllMmVkNmRhNGVjOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGYwY2IyY2M1MTQzYzEzZmNkNjhkNTQ2YmI0Y2VkYTM5MzgyYTk5ZDcxM2Q4Y2M5YmFiNmE3ODI0ODgwYTBlYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODJlODU2NmUyNzYzNjg3Njg2NTZmMGZlZjkwODlkYjE3YWQ0YzAxMjljNzI4MmJmNWNlZDJiMDAxZTliMjRhYSJ9"
+        },
+        {
+          "resource": "repo://src/lib/support/rules.ts#L14-L15",
+          "version": "repo-lines-v1:sha256:19e894374f53852a513574027e3715fdd0e20ff433f54fdfd6b35e30112a1e86:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWUxOGI0MmFhN2FiOTE5NWYyOGU2OTMyODMxZTZhYWY3OTM0ZTI1ZDBiOGIyOWUzY2NiYmFhZmM3NjJhYzQwMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjM0NjYxZmI4OWQwODUzMWE2NWJmZDU0MmEyZjQ3MzEzMDBiMTg4NGUxNmVhNGVmODY5MDlkYmNjM2M2MzY1ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzhlNDUxZDBjZTVhYzEzMWZlM2MxYjc5MWIzMzkzNDViMzBmYmRlMTFlODA2NjIwYjJlYThkM2RjNjgzYWMzZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzhmNzFmYzVkODYxOWZkM2VjMGJiN2E3ZjJmN2MwOGE4ODMxNmE4NDI0NjcwNWFhYmQxNzA0ODU1ZTRkYjRkMCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_628be418117b47799343c4afa5b66041",
+      "statement": "sweepSupport deletes ownerless payments past keep_until at most once an hour per process, and keeps payments already given.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/support/payments.ts#L202-L211",
+          "version": "repo-lines-v1:sha256:7ac83e06eabc5ad401069b94d59bea59f97a61593f475e4f12ded78c982c2f6c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhOGI3NWIzZGNkNjIwYTM2NWUyNWIxNmQ5NDY3NWFmMmFiNmVlNzZkZjlkYTVlMTNlZDk4ZWIzZjE4ZTg0NGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzMmZmNTgwOWUwYjEyOTgyN2MxNWQ1ZmI5NjkwZjVlNzZmMmM0Y2FjODVhZDc2YWJjOGQ3YjQxNjBhYWFlYWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjZGQ1Y2NlMTc2ZDRlMzBmMWIyN2UyMzI2NWQwOWNkNmUwYmM5ZmJmZTI5NTQ1Yjk0MmFkMjExZDQ0Yjg1NGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_66aad0d24db149e6af78a171a4661656",
+      "statement": "The panel's «Apoyos sin cuenta» box lists up to 100 unexpired waiting payments oldest first, and assignPayment gives one to the account with the typed email without requiring verification; both check the caller is an administrator.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/admin/members/MembersView.tsx#L106-L150",
+          "version": "repo-lines-v1:sha256:9c7045f9e5da8698238a9f3192227767ae4e0b5264f7f06b3ddcfaba0553675a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjZTBiMTA4YWU3NzgwOGY2MjY2NzFjNzgwY2I2MGQxODQ5ZTViOGNmNzUxMDk1ZGNiYzU1OWVjYWNlMmU1MzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2YzcyMWU1YTk5NGFlMWEzMTVkMzhkODQxNGRlODczZDlmM2ExZjYwNjllNzIwODM5ZDk0NWM4ZDQzMDE2YTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJkYjEyOTY4NjU2MzJkMzk3YTBlNmE3ODlmNTA0YzgxZmQ0YWIxMzBlMGI4YjM4Zjk2MDQwNGRlNjBiZDcwZWUifQ"
+        },
+        {
+          "resource": "repo://src/components/admin/members/actions.ts#L61-L65",
+          "version": "repo-lines-v1:sha256:79e8b5edb3d0ea9dcde25a96ef0af50f006305a4c42e258853f5abb610401997:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDNlZGYzZGU5NzY1Y2FjNDkzNDA4OGMwOGRmMWNlNjY2ZmMzZmVmNDc4NTNiZWVmZWZhY2JhN2M5YWIxNWMzNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGNmOTVmMmEyZmY0NTQ0MmUxMzVkMDRmNjZmYjI1NGJhNzAxMGVlMzJiZThiM2FjYTAwMjczZTE3N2QwOWYyMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGRjNjU1NDA5NTRhMTI3M2Q4Y2YzYjAwZWM3MTQ1YTQxYTA5YTc1Njk4NjJlODM1MzIzZWY0NGRjNGI4MjMyZiJ9"
+        },
+        {
+          "resource": "repo://src/lib/support/panel.ts#L12-L53",
+          "version": "repo-lines-v1:sha256:3b6ee4dae63c611b266cc5b00c7219a0d364ac19cce604a8d5ceac47d406d257:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkNDUxNmU2ZThiOWMyYjcwZTJjOTczZjJmZTJhM2I0MjE4YzE0NGU4YzU1OWI0ZWQwMDE2NTAyY2MxZDYzZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5MGFkMTA3N2IzYzg3ZDNjYjY1MDMwNjQzYzBhNzBiMDc2ODM2YjZhYTA1NTIyZjRlZjdkZDZjNTY4MTc4OTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_487a79f79f9a488fb691e79074be7187",
+      "statement": "Revoking a Ko-fi entitlement that is still running also pulls back by 30 days each later Ko-fi period that had stacked on it in sequence, leaving periods that stacked on other Premium untouched.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/grants.ts#L35-L35",
+          "version": "repo-lines-v1:sha256:50fe189167d383eb4a55980d9608699baac203f528fa803059d31b98af239622:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTBmZTE4OTE2N2QzODNlYjRhNTU5ODBkOTYwODY5OWJhYWMyMDNmNTI4ZmE4MDMwNTlkMzFiOThhZjIzOTYyMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTBmZTE4OTE2N2QzODNlYjRhNTU5ODBkOTYwODY5OWJhYWMyMDNmNTI4ZmE4MDMwNTlkMzFiOThhZjIzOTYyMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGUwNWEwNjU4MzkxOGQ4Yjg2ODk2ZGIyMTIxODRjNTZlYjQwYmJkY2JmNTMyNTVmN2U3ZDRkMzFhMWRkZGMyNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWVmNDIxNmNhZjcyNmI2YzJkZWNhYWExYzU5NDMxY2NiNmZkMjJlNzZkYTJlMzM0YjRjMmYwYTg3Yzg2NDJhNiJ9"
+        },
+        {
+          "resource": "repo://src/lib/members/grants.ts#L80-L132",
+          "version": "repo-lines-v1:sha256:2cfb015bc01fe8d69e512058d84b35579d96f0d86914005ad33eb03314ff854f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmZjQ2MTIyMzUxMTAzMGQ2ZjE1Y2Q2MDRlOGM4NDc0NDA0ODZjMzZiMjU0MjMxYjQ2N2Q4NjJkMTJkMmQxNzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkZmUzM2IxMTMzOWVkODQxNWQxM2ZiYzVjNjM5MThmMzQxMGQ1NjM1ODFkOGVmMGM1ZWRkYWViYTZhYTBjZjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlNzAyMTEyMjZkMGYzZGM4YzU5N2E2YTM0NzFlMDY2YTk3ODY1Nzk1ZjczYzg1M2E2NTZiMjE3YjIzMWVjMmEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_75cd8fa6648e407bb8e5164ae283d5e8",
+      "statement": "The Suscripción tab shows the KofiSupport section with the member's code, a copy button, the Premium end date and the Ko-fi link from site settings when donations are on.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/cuenta/(pestanas)/suscripcion/page.tsx#L26-L42",
+          "version": "repo-lines-v1:sha256:5eb4ee3d512839b3c8fb516e7f5feb812a5d61756e5112712a3e08ec44b99fb1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4ZDBiNTM4OTZlZmYwYTQ0ZDQzMjJhYjE4ODk1OTY5MjBkNWY1OWFlOGVjYjFkNDc0YzQ5ZmQyYTRkYTE0YWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjZGUzMDYxMjBiZTBjMmQxYjUyZGRmOWU3MDg2MzRmODljNzFlNDdjMTBlNDEwMThhODVjYTlmZGQ3OWNmMTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIyYzI2MGZmNjY1NWZjNTNjYjI4NzNlMzYyODQwNzVhYjA5NTc3NmQ5OGEzMTBjMjAyZTRkMzExNzI4NjkxOTAifQ"
+        },
+        {
+          "resource": "repo://src/components/members/suscripcion/KofiSupport.tsx#L8-L49",
+          "version": "repo-lines-v1:sha256:a04587c373bf1f8c839a99e51c9a871e9725ecf6e4ed3855e9ca2fe1830bcdb6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4MTc1MzFkOWNhYzdiZWY2YWIxNzA1MTJkNjRlN2RhYzRiYmFkMjQ0OWUzOTk2YzlhNjBiMTZjMjhhZWMyY2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_747fd9b3555a4faca3a6cdf47240f581",
+      "statement": "Migration 20261230_144422_member_support creates member_support_payment and member_support_link, both cascading with the member, with a partial index on (source, payer_key) for waiting rows.",
+      "evidence": [
+        {
+          "resource": "repo://src/migrations/20261230_144422_member_support.ts#L1-L30",
+          "version": "repo-lines-v1:sha256:36ce3cc189a5275a5c54145d6500d648594ac13f7e52f774bbf3317f173ce238:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1NWQxYTdmNDMwNmVmNTVlMDVjZjAyMzBlNjQwZjVjZTFlN2MzYTU3MDMwMzBmMjQ1YjE3M2U4ZmE3ODc3NTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5MGFmNjc4ZWI0MzRiNTEyNmIyMjQ0NDhiNjExMTAxMjBhY2VlNjMxNmNiNjdhMmE5MjRiNzYyMTEyOTE4MmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bd91725489e04d71b4481a23c3839762",
+      "statement": "The privacy policy and terms gain Ko-fi sections through frozen legal-text migrations, and a later migration corrects the minimum in the terms to 4 euros.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/legal-texts/support-minimum.ts#L1-L22",
+          "version": "repo-lines-v1:sha256:468e9d97948745487180000dbdcff1b3c7ab7de8ea0b29b9ba3839b632864be9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0OTE3MGMxM2YzZGFlYjVlZjZhNTAxYTJhYWFmNjE2ZWVkMTkyMWY1OTEwMGNhOTk0ZGI0OGVmOGI1ZWRhYmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/legal-texts/support.ts#L25-L40",
+          "version": "repo-lines-v1:sha256:e808743f4d9a7e5e5e01adc0cb1c169ce3207b673ff28b8be14dd9b3dd5f2e70:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4ZjU1OTIwZTI2Yzk5OTc2MjY3MzQ2NzdlNDQ2NmZhN2VjYTEwZDMyNDQ5Yjc2NDhhMDY0ZTgwMTE2OTY3MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwNzI1ZDNjYzBhNjM1YmMzNjk1YTk0NWM0MjNlYmRhNDQxOGUxZWYwOGVlMGQwNTg5NDA1MDBlZmQxMTkwZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3NWZjOTJjOTBlNGJiYmFkOTFkNTY5YTk3MWQ5YTQwZTJkZjE5NTUxZmNmNWNiNGRlNGVmNTU4ZjUwOTMxZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY4MjVmMjA5OWUyYmU2MjZmOTNhMTFiMDI5NjhlNTk5NGJiNzU5NDc0YTJmZjdjNWQ5YTE2MmFiMDI2MDhlYWQifQ"
+        },
+        {
+          "resource": "repo://src/lib/legal-texts/support.ts#L92-L126",
+          "version": "repo-lines-v1:sha256:f15b87ca320a16028857b924f869d1c596e0efbfcf3d20fb2e6f257a02ff71a6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwNDM5MmRmNzViZmQyOWFhMWNjOGY5NmVmNGRlYmJjMjRkMjliZWM3ZjY4NTA4NjdmMjBlN2JiYzFmMGQ3NzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEyMDRjNGUyNzA0YjI5MTExMjBiYTc3MTQwMzM0ZTg5YmE5MGVkYzI1MDI5YWIxZmEwZGM2ZjdkODM1OTViNzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fb7270b8b44a4c3aa32c675c6e084b46",
+      "statement": "The account data download includes the member's support code and the payments given to them.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/members/account-data.ts#L299-L313",
+          "version": "repo-lines-v1:sha256:e9822cfb94dc3a243f2ed16eaf0a773c79c24f879792a66de69ef4606d4d973c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjYjc5MjliMzljZDZiM2VhNDg1ZWUzYTIyMTM5YjNhNDUxMWYyZDQ1MzFkNjdlZGQyZDE3MTJlYzM3MzI3YjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmYzc1NDhhZjZhMmMxODc1NDg2NjJmNjBkOTQ1YTQyMzY2M2I1YjA3ZWIxZDU4ZWRkMjVlNGRmYWZjNTU5NmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJhY2ZiYWViNDhlZTEyYTUyMDMyODI5NmRkMDY3YmFkY2I1ZWU3ZWJlZGQ3OWI4OGJmZWQwZTQ2M2JlNTRkNmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcwMWM1N2JjMmU4ZjgxZDA3MWIxNWUxMzdhZWM0NDI2MjhlZDk2MjZmODk5ZjIyNjYyMjZiMTJlOTdmMmU5YmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4328a54c5a004585afe5d94cba3b840c",
+      "statement": "Integration tests cover the Ko-fi webhook end to end, including concurrent donations summing to 60 days, the 4-euro minimum, waiting payments, panel assignment, refunds and the 90-day sweep.",
+      "evidence": [
+        {
+          "resource": "repo://tests/integration/support-kofi.test.ts#L110-L360",
+          "version": "repo-lines-v1:sha256:2a5a532cc2fef412b75b9c2b2e51dcf8152e3792e71afdc24e586fb3fb9df3e5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiZmZjZWQxMzk0YzAxOWRlNGZmNzY3YzRlYjE5OTEyMGI1YWE1N2Y1NThjYTU3ZTQwNzk5YTBkNjg3NDg4MjczIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiODQxZmY4ZjZhYWU2NGQ4MTY4ODBhNTk1ZTFiOWQxZmE2ZmUxNDVjODljNGU2NDE5YjM2MmUzYTliZmFiOGZlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2NzExZDhkNjcwNGY3NWRlMGM4YTRkZTA0MTgzODhjZTU1OWVkMzcyODhmNGQ2MTM1NzViNDkzYTBiYmJkNmIwIn0"
+        },
+        {
+          "resource": "repo://tests/unit/support-kofi.test.ts#L22-L123",
+          "version": "repo-lines-v1:sha256:faa175492ce86523fccfc7a889dfa57bb2c5fed454660492254e79046f725497:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhZjNmYjE5OTJiNTVhYzA3NDkxOGI0YTEwMzhiMTBhNDAwNjEzOTA0OTc2MTgxZDliMjdiNzVkOGIxOGE5M2IyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmMjQ2ZmJmMWVlNjFmMDI3YWJjZjhkMDBjMzY4NjA3NTYzYzc5MWM1YTUzMjFkNTk3N2JmNzAyZmNhYTUxMGE0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.4.3",
+    "at": "2026-12-31T09:00:22.370Z"
+  }
+}

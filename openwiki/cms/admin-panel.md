@@ -52,6 +52,8 @@ sources:
     resource: repo://src/components/admin/DocContext.tsx
   - id: openwiki-source-3b7148382a5bade845ffc38f
     resource: repo://src/components/admin/list-cells/ListCells.tsx
+  - id: openwiki-source-003d0ad6953797a2a52dad58
+    resource: repo://src/components/admin/members/actions.ts
   - id: openwiki-source-14fe6c265924f898b78b553d
     resource: repo://src/components/admin/members/MembersView.tsx
   - id: openwiki-source-31e54893ff7bbbb49a9ad595
@@ -88,6 +90,8 @@ sources:
     resource: repo://src/lib/members/grants.ts
   - id: openwiki-source-3adf5daf916797fac221f9d0
     resource: repo://src/lib/site/panel-host.ts
+  - id: openwiki-source-eef382014dab05eebcc3a76a
+    resource: repo://src/lib/support/panel.ts
   - id: openwiki-source-283eae30e65b21a6738bd616
     resource: repo://src/migrations/20261114_011851_users_roles.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
@@ -96,10 +100,10 @@ sources:
     resource: repo://tests/integration/delete-references.test.ts
   - id: openwiki-source-af04d6dd2bdf9fdf9c68bf97
     resource: repo://tests/integration/panel-roles.test.ts
-generated: { by: "claude-code", at: "2026-12-28T09:00:29.921Z" }
+generated: { by: "claude-code", at: "2026-12-31T09:00:22.370Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-28T09:00:29.921Z
+    at: 2026-12-31T09:00:22.370Z
 ---
 
 # Admin panel for editors
@@ -128,7 +132,7 @@ The Payload panel at `/admin` is where Torre, who came from Squarespace and is n
 | «Otros» | anything in no list, with Payload's name and in config order, so nothing is lost |
 | (footer) | the fold «Ajustes» (the three site globals, «Publicidad», redirects, panel accounts and «Testers de la beta», plus «Cuentas de la web» at `/admin/miembros` and «Cuentas por dispositivo» at `/admin/dispositivos` for admins only) and the panel guide at `/admin/guia` |
 
-`PanelNav` passes `buildPanelNav` whether the signed-in account is an admin (`isAdminUser`); only then does «Ajustes» end with the «Cuentas de la web» (`NAV_MEMBERS_PATH`) and «Cuentas por dispositivo» (`NAV_DEVICES_PATH`) links. That page is a custom Payload view (`admin.components.views.members` in `src/payload.config.ts`, `MembersView`) that lists every member account with its Premium and until when it lasts. An admin searches by name or email, sorts (newest, oldest, last visit, Premium ending first), filters (all, with Premium, without, blocked) and pages through them, and from each row grants or revokes beta Premium and blocks or unblocks the account. It ships no JavaScript of its own: search and sort are a GET form, filters and pages are links, and every change is a server action. The view and its server actions check the admin role again on the server, and an editor who opens the address gets no database query. See [Premium entitlements and billing](../members/premium-and-billing.md). «Cuentas por dispositivo» (`admin.components.views.devices`, `DevicesView`) works the same way: it lists the browsers that created two or more member accounts and lets an admin block or unblock an account with server actions (see [Sign-up limits and blocks](../members/sign-up-limits-and-blocks.md)). The «Publicidad» global is described in [Advertising](../operations/advertising.md).
+`PanelNav` passes `buildPanelNav` whether the signed-in account is an admin (`isAdminUser`); only then does «Ajustes» end with the «Cuentas de la web» (`NAV_MEMBERS_PATH`) and «Cuentas por dispositivo» (`NAV_DEVICES_PATH`) links. That page is a custom Payload view (`admin.components.views.members` in `src/payload.config.ts`, `MembersView`) that lists every member account with its Premium and until when it lasts. An admin searches by name or email, sorts (newest, oldest, last visit, Premium ending first), filters (all, with Premium, without, blocked) and pages through them, and from each row grants beta Premium, revokes a Premium given by hand or by a Ko-fi donation (`REVOCABLE_SOURCES`), and blocks or unblocks the account. Above the list, a folded «Apoyos sin cuenta» box shows, oldest first and at most 100, the Ko-fi payments still kept that no account claimed (`waitingPayments` in `src/lib/support/panel.ts`), with the payer's name, amount, date and reference; typing the email of an account and sending the form (`assignPaymentAction`, `assignPayment`) gives that payment's Premium to the account without asking it to verify, because an admin decides (see [Ko-fi support](../members/kofi-support.md)). It ships no JavaScript of its own: search and sort are a GET form, filters and pages are links, and every change is a server action. The view and its server actions check the admin role again on the server, and an editor who opens the address gets no database query. See [Premium entitlements and billing](../members/premium-and-billing.md). «Cuentas por dispositivo» (`admin.components.views.devices`, `DevicesView`) works the same way: it lists the browsers that created two or more member accounts and lets an admin block or unblock an account with server actions (see [Sign-up limits and blocks](../members/sign-up-limits-and-blocks.md)). The «Publicidad» global is described in [Advertising](../operations/advertising.md).
 
 For an account that can moderate comments (`canModerateComments`: an admin, or an account with «Moderar comentarios»), `PanelNav` also counts what waits for review (`pendingFor`: the comments, plus the board's and soul trades' reports when those features are on; a database failure leaves the menu without a number) and `buildPanelNav` adds «Comentarios» (`NAV_COMMENTS_PATH`, `/admin/comentarios`) right after checklists, with that count as a badge. The page is the `comments` custom view (`CommentsView`), the moderation queue; its server actions check the permission again on every call. With the notice board (C1) or soul trades (C2) turned on, the same view adds their queue (`?ver=tablero`, `?ver=intercambios`) with only the reported and hidden tabs, because the rest are private conversations; turned off, they are not named. See [Quest guide comments and moderation](../members/quest-comments.md), [Notice board](../members/notice-board.md) and [Soul trades](../members/soul-trades.md).
 

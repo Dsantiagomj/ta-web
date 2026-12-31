@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:fa19a461c3536639bdec1bbf178c8cb2c9126aa76bbd0304e48140974beb51d5",
+  "pageVersion": "sha256:76cbfde9a2e59c39158ca3d437b9b644ce2465f8359568f0b49d7ba62bd4bf65",
   "claims": [
     {
       "id": "claim_92ab8b9517774c839722914f676295d4",
@@ -414,11 +414,15 @@
     },
     {
       "id": "claim_dc242278966642178141ce69468bbc30",
-      "statement": "/premium's offer card uses data-member from applyPremium: with a session but no Premium it shows the coming-soon card instead of the invitation to create an account.",
+      "statement": "/premium's offer card uses data-member from applyPremium: with a session but no Premium it shows the usual card, how to get Premium when Ko-fi donations are on and «Muy pronto» otherwise, instead of the invitation to create an account.",
       "evidence": [
         {
+          "resource": "repo://src/components/premium/PremiumPage.tsx#L135-L156",
+          "version": "repo-lines-v1:sha256:bd31a02cf68e86b2a94f1fa10c9b81f05dae6f7c4df7157aa6abc089fea63ceb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhNTAwYzMwOGJjMmYwMjRmMzE3NjRhMGJhMjYwMzFkZTM4ZjJlNDBjYmUwY2MzOWU5N2QzMDVmMTM4ZjY2YWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3YjhjMTA4NWY5NWExYWZhYmU1ZDE1MmFkNThkYjlkYzI2MzM2YzEyMThlMmI4NDBhZTdhZDgyNmEwZDU3NDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlNWEwZDcwMjVlNDY1NTQ5Y2Y4MzM5MmE3MGY1Y2E4OTJkM2VjZGU5OWNlNGI0MDdhZDM0NmY4YWUxZGE5YjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmYWMyMjY3YmYwYzdlNzQ1MDkwMzA1Y2I3YWY3NTA5YzI1ZWFhYTEyZDhkZDc2ZWRjYWRmODQ0ZTFiYmIzM2EifQ"
+        },
+        {
           "resource": "repo://src/components/premium/premium-page.css#L115-L128",
-          "version": "repo-lines-v1:sha256:d7e74ed58cd824eac0d43b2dcd593f5a7bbe1ad02076119e2052f765d77f1460:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5M2M2ODc4M2UyMDlkYTQ1ZGJhY2M1NmJlNzlhODk4ODU4ZDRjMGQzMDJmZWNmMGViYWVhOTMzNDg4MGM5NDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxYjFlZTEyOWY1ODU1NDJlMGIxNTg3OGMxZmFlMjA1ZjgyNWU3MzgyNmQ0NGY0M2E5MzRhNmI3MmJkM2E4ZWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhZGZjNTg1ZDJkNDFlZmI1ZTAyYjY2OTQ3MDAwNTI1YzFjMjQ1NmQxYmUwYTFiMDM0ODEyZDU4YWIzYjZhZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5MWEwOWQ4MmUyNjUyOWFjZDkyZWIzOTI4YmE1ZWI1ZDk1M2QxNDYwYzQ5OTEwNzQ5NzI0NjViYmIzNGUwMzAifQ"
+          "version": "repo-lines-v1:sha256:ab2c521e156b84c5e56d6d86afee12a63305ecbd0b8ed6b41055059773263331:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5M2M2ODc4M2UyMDlkYTQ1ZGJhY2M1NmJlNzlhODk4ODU4ZDRjMGQzMDJmZWNmMGViYWVhOTMzNDg4MGM5NDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxYjFlZTEyOWY1ODU1NDJlMGIxNTg3OGMxZmFlMjA1ZjgyNWU3MzgyNmQ0NGY0M2E5MzRhNmI3MmJkM2E4ZWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhZGZjNTg1ZDJkNDFlZmI1ZTAyYjY2OTQ3MDAwNTI1YzFjMjQ1NmQxYmUwYTFiMDM0ODEyZDU4YWIzYjZhZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5MWEwOWQ4MmUyNjUyOWFjZDkyZWIzOTI4YmE1ZWI1ZDk1M2QxNDYwYzQ5OTEwNzQ5NzI0NjViYmIzNGUwMzAifQ"
         },
         {
           "resource": "repo://src/components/theme-picker/picker-ui.ts#L197-L197",
@@ -485,6 +489,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-30T09:00:23.929Z"
+    "at": "2026-12-31T09:00:22.370Z"
   }
 }

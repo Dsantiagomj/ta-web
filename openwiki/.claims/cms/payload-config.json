@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:e96340118e998558222af32004c40ebb145dedc9f785b63721eccf02c13260db",
+  "pageVersion": "sha256:ed69d13932e39909fc652ff3bf0fd00c9f9ad0f2a8a0e2844a1e760d1d8c9dbf",
   "claims": [
     {
       "id": "claim_35fde34cdf674edca408fee7ff5d2483",
@@ -296,11 +296,11 @@
     },
     {
       "id": "claim_51547c96868c4cbe9843d909d8b9d3c7",
-      "statement": "Besides accounts and sessions, the member schema holds profiles, progress, entitlements, avatars, comments with their reports and blocks, the shared member_rate_limit counter table, member_device (each account's hashed browsers and IPs), member_block (blocked accounts), member_closed_session (hashed tokens of sessions the free-account limit closed), member_note (per-account step notes), member_saved_guide (saved guides), the checklist group tables member_group and member_group_member, member_import_offer (the account's answer to the import offer), the undoable import batches member_progress_import with their rows in member_progress_import_row, the notice board tables member_post, member_post_person, member_post_message, member_post_report and member_mute, the soul trade tables member_trade_list, member_trade_hold, member_trade, member_trade_item, member_trade_event, member_trade_report and member_trade_change, and member_game, each member's daily challenge rounds.",
+      "statement": "Besides accounts and sessions, the member schema holds profiles, progress, entitlements, avatars, comments with their reports and blocks, the shared member_rate_limit counter table, member_device (each account's hashed browsers and IPs), member_block (blocked accounts), member_closed_session (hashed tokens of sessions the free-account limit closed), member_note (per-account step notes), member_saved_guide (saved guides), the checklist group tables member_group and member_group_member, member_import_offer (the account's answer to the import offer), the undoable import batches member_progress_import with their rows in member_progress_import_row, the notice board tables member_post, member_post_person, member_post_message, member_post_report and member_mute, the soul trade tables member_trade_list, member_trade_hold, member_trade, member_trade_item, member_trade_event, member_trade_report and member_trade_change, member_game, each member's daily challenge rounds, and the Ko-fi tables member_support_payment and member_support_link.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/schema.ts#L96-L840",
-          "version": "repo-lines-v1:sha256:9e52ea18867b6d09834f9d87d2de19b21197752152cf2de036652544568d7f6d:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQ1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1NTYzZjRhNTNmNjcxN2Q5NWQxNjM2OWU4MDdlNWNkNzk4NGQwYjJmOGQ3NDlmMjBjM2U5Mjc3ZGQ0YjlkNjcxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2NjIxNGJkNDFjMjkxODdmMmI1NWZjOWZlYWI3ZjQxYjk3YWNiNTg2M2NhYTkyYzI4NzVkMTQ5MDZkYjI5NDkyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjNzYwZjJmZDkyOTUwMjFhYTQ3ZGI4YWY0ZWVhMmI1MWVlZjg5NWIwZGM0M2E3MGU5NmZmNWUxY2I0ZDE5Y2U1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3YWRiNWQ0MTczZTUzZDdiNzdhNDg1YWI5MWMyYmE5MzA3NTEzN2VjZGFlMzA0NTM5OTNhNWFmMjZkNGQ4MDM3In0"
+          "resource": "repo://src/lib/members/schema.ts#L96-L882",
+          "version": "repo-lines-v1:sha256:ee1c12cb8d3fbc0c9c33699bf44f93eaa7840b226b29ab8db0958087e3ba1d6f:eyJzZWxlY3RlZExpbmVDb3VudCI6Nzg3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1NTYzZjRhNTNmNjcxN2Q5NWQxNjM2OWU4MDdlNWNkNzk4NGQwYjJmOGQ3NDlmMjBjM2U5Mjc3ZGQ0YjlkNjcxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjNzYwZjJmZDkyOTUwMjFhYTQ3ZGI4YWY0ZWVhMmI1MWVlZjg5NWIwZGM0M2E3MGU5NmZmNWUxY2I0ZDE5Y2U1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJhNGRiZWJkNDc0MTEwM2NkYzg2MzBlNzEyNzI3MmU3NDdiZTA1OTkyOTIxYzE1M2E0YzkzMzY3ODFhM2VlMGEyIn0"
         }
       ]
     },
@@ -453,6 +453,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-30T09:00:23.929Z"
+    "at": "2026-12-31T09:00:22.370Z"
   }
 }

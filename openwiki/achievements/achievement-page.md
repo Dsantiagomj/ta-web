@@ -20,6 +20,8 @@ sources:
     resource: repo://src/collections/public-change.ts
   - id: openwiki-source-4f2e53306895c158accd92ec
     resource: repo://src/collections/revalidate-guides.ts
+  - id: openwiki-source-4603488c02dace556f303a45
+    resource: repo://src/components/achievement/hide-done.ts
   - id: openwiki-source-afd92ecc667479042cf6a13e
     resource: repo://src/components/achievement/page/achievement-progress.ts
   - id: openwiki-source-33609ec7ab0a180d5beb3400
@@ -32,10 +34,14 @@ sources:
     resource: repo://src/components/achievement/page/AchievementQuestList.tsx
   - id: openwiki-source-c04e7fda07ded258949e0abf
     resource: repo://src/components/achievement/page/AchievementTop.tsx
+  - id: openwiki-source-33ad69e2807a127e73d52945
+    resource: repo://src/components/achievement/page/city-memory.ts
   - id: openwiki-source-46fbbae5b45e2b0d3537352b
     resource: repo://src/components/achievement/page/quest-rows.ts
   - id: openwiki-source-5c8960a46584940b04a8484a
     resource: repo://src/components/achievement/page/Segments.tsx
+  - id: openwiki-source-2c139f34b50dd107e988159d
+    resource: repo://src/components/game/PageEnhancements.tsx
   - id: openwiki-source-10b141fabd87c71d7f0b8fd3
     resource: repo://src/components/game/quest-done-island.ts
   - id: openwiki-source-2d3e36cf8ee8b40828b8bacd
@@ -54,6 +60,8 @@ sources:
     resource: repo://src/lib/achievements/chain-window.ts
   - id: openwiki-source-15d48ed3d16be62163d53b00
     resource: repo://src/lib/achievements/chain.ts
+  - id: openwiki-source-ce2ee886d95f9c8c3cd2d7d4
+    resource: repo://src/lib/achievements/cities.ts
   - id: openwiki-source-6c5141b803eb1f150eb8e36d
     resource: repo://src/lib/achievements/page.ts
   - id: openwiki-source-03d26eaf344f070f583d38ec
@@ -92,10 +100,10 @@ sources:
     resource: repo://src/lib/zones/background.ts
   - id: openwiki-source-1f65cb688406ef2eb6ebe494
     resource: repo://tests/e2e/logro.spec.ts
-generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
+generated: { by: "claude-code", at: "2026-12-31T09:00:22.370Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-30T09:00:23.929Z
+    at: 2026-12-31T09:00:22.370Z
 ---
 
 # Achievement page
@@ -130,7 +138,7 @@ The preview has its own loader in `src/app/(frontend)/vista-previa/[slug]/previe
 `readAchievementPage` (`src/lib/achievements/queries.ts`) always runs with the viewer's permissions (`overrideAccess: false`):
 
 1. Return null for a reserved or malformed slug (`isGuideSlug`).
-2. Find the page by slug at depth 2. A visitor gets `draft: false` and `state: published` only. Its metalogro is populated with only `name` and `slug`: the whole document would bring every loose guide it lists.
+2. Find the page by slug at depth 2. A visitor gets `draft: false` and `state: published` only. Its metalogro is populated with only `name` and `slug`: the whole document would bring every loose guide it lists. `withCityQuests` then gives an alignment page without quest rows its Bonta and Brakmar quests (`cityQuests`, see [Achievement data model](achievement-data.md)): it finds each listed guide by the slug Torre linked or, for an old address without the «ñ», by the slug of its name, keeps only published guides as links, and returns the page with `cities` and with those lists taken out of its intro and outro. From here on the quests come from the city rows instead of `quests`.
 3. Load the pages of the same metalogro, sorted by `order` then `name`, with only the achievement icon, quest `levelMin` and their Torre corrections populated.
 4. Load the published guides of the page's quests and of their prerequisites, with each guide's "Necesitarás" items, notes and dungeon picks.
 5. Load the NPCs that start each quest, keyed by DofusDB ID.
@@ -162,7 +170,7 @@ Outside a Next request (scripts, tests) `revalidateTag` throws a "static generat
 - **Necesitarás** (below), for the whole achievement and, on each quest, what its guide alone asks for.
 - **Quests**: one `PageQuest` per row, built by the exported `questCards` and extended by `placeQuests`, with its number, its place in the whole list (`index`), its path, level, title, who gives it and its coordinates. The title is the name Torre gave the row, or the quest's name when he left it empty. The row links to a published guide when it has one quest with a guide, or when every alternative of the row leads to the same guide (Torre writes one guide for all and links it to one of them); alternatives that lead to different guides get no link (`rowGuide`). A row still without a link takes one from the published quest guide whose title matches its own (`linkCardTitles`), never from an achievement or Dofus guide of the same name and never the page itself. Each quest also carries `questIds`, the row's DofusDB quest IDs without repeats (`rowQuestIds`, from each quest's `dofusId`), so a row of alternatives counts as done with any of them. A row that `questRows` marked `all` (the DofusDB achievement lists its quests in different objectives, see [Achievement data model](achievement-data.md)) also carries `allQuests`, and counts as done only when every quest is. With one giver for every quest, `who` names the quest's dungeon boss or subarea instead, and the coordinates are those of its first objective.
 - **Map** (`achievementMap` in `src/lib/achievements/achievement-map.ts`): the quests on the game's world map, with who waits at each place and the route from one to the next; null when no quest has a known place (see [World map, tiles and quest routes](../frontend/world-map-and-routes.md)).
-- **Paths** («Vías»): when the page names two or more paths and a row splits (see [Achievement data model](achievement-data.md)), `splitPaths` divides the rows. `quests` then holds only the common rows, and `paths` holds one entry per path with its name, «N misiones - Niveles X a Y», its quests (numbered after the common ones) and its own «Necesitarás» (the common rows plus its own). The [Dofus guide page](../dofus-guides/dofus-guide-page.md) reuses `questCards` and `cardLevels`.
+- **Paths** («Vías»): when the page names two or more paths and a row splits (see [Achievement data model](achievement-data.md)), `splitPaths` divides the rows; an alignment page with `cities` gets one path per city instead (`pageSplit`), with no common rows. `quests` then holds only the common rows, and `paths` holds one entry per path with its name, «N misiones - Niveles X a Y», its quests (numbered after the common ones) and its own «Necesitarás» (the common rows plus its own). Without common rows, each path also carries its own start line. A city row keeps its alignment number, which can repeat: three or more rows with one number are the first quest and its alternative endings, and any ending counts for the row (`cityQuestIds`). In a city path grouped by orders (`choice`), one quest is enough, so the path has no start, its needs are only the common ones, and the meta counts it as one quest; the achievement's DofusDB description becomes the `asks` sentence above the list. The [Dofus guide page](../dofus-guides/dofus-guide-page.md) reuses `questCards` and `cardLevels`.
 - **Chain**: the metalogro's published achievement pages around this one, at most five (`chainWindow`, the same window as a guide's chain), the current one without a link; null when fewer than two are open.
 - **Counts for**: the game achievements that require this one, from the DofusDB achievement's `countsFor`.
 - **Breadcrumb**: the index and the metalogro (below).
@@ -214,11 +222,11 @@ A part that yields several dungeons is a doubt, and any doubt means the note doe
 
 The parts live in `src/components/achievement/page/`.
 
-**`AchievementTop`** holds the breadcrumb, the title, the meta with the «Actualizado el» date (`contentDate(page).modified`), the `QuestDoneTag` the Premium island fills, the start line, a prerequisites sentence («Antes tienes que hacer A, B y C.», each linked, each with its quest ID in `data-q` so the island can mark the ones already done) and two buttons: «Empezar», to the first quest with a published guide, and a link down to «Necesitarás» with up to three icons of what has to be gathered.
+**`AchievementTop`** holds the breadcrumb, the title, the meta with the «Actualizado el» date (`contentDate(page).modified`), the `QuestDoneTag` the Premium island fills, the start line, a prerequisites sentence («Antes tienes que hacer A, B y C.», each linked, each with its quest ID in `data-q` so the island can mark the ones already done) and two buttons: «Empezar», to the first quest with a published guide (with no common quests, one per path, carrying `data-path` so CSS shows the chosen path's, and none for a path where one quest is enough), and a link down to «Necesitarás» with up to three icons of what has to be gathered.
 
 **`AchievementMap`** draws the quests on the world map: who waits at each place with the numbers of their quests, and the route between them. The framing is CSS computed from the same numbers as the pure model, so the map shows without JavaScript; it is decorative, because everything it says is in the quest list. Pointing at a row lights its place and a place's number leads to its row, through CSS rules generated for the achievement's number of quests. With no map, the zone landscape shows instead; in the corner sits the egg of the Dofus the achievement rewards, when there is one with its guide. Opening a guide from its row makes the giver travel from the map to the guide's header (`quest-end.pcss`). Details are in [World map, tiles and quest routes](../frontend/world-map-and-routes.md).
 
-**`AchievementQuestList`** is the numbered `<ol>` of quests: each `li.lo-quest` has its number, its title (linking the guide), its level, who gives it and its coordinates, plus `data-i` (its index), `data-path` and `data-q`. With paths it renders the common quests, then `Segments`, a fieldset of native radio buttons («Desde la misión N, ...», one per path, the first checked), then one list per path that continues the numbering. CSS on the checked radio (`:has` with `data-seg`) shows only the chosen path's quests, map stops and needs, without JavaScript, and a path's quests only fade in when it is chosen.
+**`AchievementQuestList`** is the numbered `<ol>` of quests: each `li.lo-quest` has its number, its title (linking the guide), its level, who gives it and its coordinates, plus `data-i` (its index), `data-path` and `data-q`. With paths it renders the common quests, then `Segments`, a fieldset of native radio buttons («Desde la misión N, ...», one per path, the first checked), then one list per path that continues the numbering. CSS on the checked radio (`:has` with `data-seg`) shows only the chosen path's quests, map stops and needs, without JavaScript, and a path's quests only fade in when it is chosen. On an alignment page the heading names each city's quests, the `asks` sentence follows it, the radio buttons carry the city's shield and colour (`data-cities`), each list item keeps its alignment number through `value`, and a path where one quest is enough carries `data-choice`. Bonta is checked in the HTML; `PageEnhancements` loads `city-memory.ts` only on these pages, and `rememberCity` checks the city last chosen in Metalogros or another achievement and stores each new choice in `sessionStorage` (`METALOGROS_CITY_KEY`).
 
 **`AchievementNeedList`** («Necesitarás», anchored so the header button lands on it) shows, when anything is asked, the three groups and the kamas all together; with more than one asking quest, a second `Segments` switches between «Todo junto» and «Misión por misión», the second listing what each quest's guide alone asks for under its name. With paths, «Todo junto» shows the chosen path's total. Item names use `CopyName`, so a click copies the name for the game's search, except quest items, which cannot be searched; an item's detail shows under its name. Each row records which quests ask for it, which the Premium island uses to say what is still missing.
 
@@ -228,11 +236,11 @@ The intro and outro render through `GuideRichText`, so a «Vídeo» block in Tor
 
 ### An achievement without quests
 
-Some achievements ask for no quest: the «Alineamiento» ones ask for an alignment rank or a level. DofusDB gives them no quest rows, so their pages have none. For a page with no quest rows, `achievementPageView` returns `objectives`: the achievement's DofusDB `description` and its objective names in order, or null when DofusDB gives none. `AchievementGoals` renders them in place of the quest list as a plain list with no numbers or links, because the objectives are met together, not in steps. The header meta drops «0 misiones» and says how many objectives there are («2 objetivos»).
+Some achievements ask for no quest: the «Alineamiento» ones ask for an alignment rank or a level. DofusDB gives them no quest rows, so their pages have none. When Torre's text lists each city's quests, the page shows them as city paths (above). For a page with no quest rows and no city lists, `achievementPageView` returns `objectives`: the achievement's DofusDB `description` and its objective names in order, or null when DofusDB gives none. `AchievementGoals` renders them in place of the quest list as a plain list with no numbers or links, because the objectives are met together, not in steps. The header meta drops «0 misiones» and says how many objectives there are («2 objetivos»).
 
 ### The end of the page
 
-`QuestEnd` (see [Guide page](../frontend/guide-page.md)) closes the page as it closes a guide: the done button marks every shown quest at once (the common ones and the first path's, joined with `joinQuestMarks`), the next achievement of the metalogro shows as a scene with its landscape and first giver (`achievementEnding`, from `following`), and the chain lists the metalogro's achievements around this one. Visitors without Premium see `OverlayPromo` there instead of the button.
+`QuestEnd` (see [Guide page](../frontend/guide-page.md)) closes the page as it closes a guide: the done button marks every shown quest at once (the common ones and the first path's, joined with `joinQuestMarks`), except where one quest per city is enough, which has no such button, the next achievement of the metalogro shows as a scene with its landscape and first giver (`achievementEnding`, from `following`), and the chain lists the metalogro's achievements around this one. Visitors without Premium see `OverlayPromo` there instead of the button.
 
 ### Premium: what each character did
 
@@ -240,8 +248,11 @@ The markup is the same for everyone, because the page is ISR. For a Premium sess
 
 - puts a mark button on each quest row and, when playing with the whole team, the faces of the characters still missing it, which open a menu;
 - marks the done quests on the map and shows who waits at each place, which is where each character has to go on;
-- turns «Empezar» into «Seguir con la misión N» and, with every quest done, into the next achievement;
-- says in «Necesitarás» what is still missing.
+- turns the chosen path's «Empezar» into «Seguir con la misión N» and, with every quest done, into the next achievement;
+- says in «Necesitarás» what is still missing;
+- with two or more quests, adds the «Ocultar las hechas» switch (`hideDone` in `src/components/achievement/hide-done.ts`, the same switch and the same choice, kept in `localStorage`, as in Metalogros), which hides done rows with a smooth transition, keeps a row asked for by its anchor visible, and says when the shown list is empty.
+
+Where one quest per city is enough (`isChoice` in `quest-rows.ts`), there is no «mark all» circle, no next quest and no faces on the map.
 
 The other characters' progress comes from `team-island.ts` (`wholeTeam`); the ending button, the mark beside the title and «¿Con quién juegas?» are a guide's (`quest-done-island.ts`, `guide-who.ts`). `quest-rows.ts` gives both islands the rows that count now: the common ones and the chosen path's. See [Team progress](../members/team-progress.md) and [Checklist progress](../checklists/progress.md).
 
@@ -266,5 +277,7 @@ The guide loader calls `findGuideAchievement(payload, questId, own)` alongside i
 - `tests/unit/achievement-dungeons.test.ts`: dungeon matching and Torre's picks.
 - `tests/unit/achievement-components.test.tsx`: the parts.
 - `tests/unit/achievement-progress.test.tsx`: the Premium island.
+- `tests/unit/achievement-cities.test.ts` and `tests/unit/achievement-cities-view.test.ts`: the city lists and their paths; `tests/unit/city-memory.test.tsx`: remembering the city.
+- `tests/e2e/cuentas-metalogros.spec.ts`: hiding what is done, from Metalogros to the achievement page.
 - `tests/integration/achievement-page-queries.test.ts`: the queries with real access rules.
 - `tests/e2e/logro.spec.ts`: the header (breadcrumb, title, prerequisites and the two buttons); the giver, title and map travelling to a guide; Torre's notes and the rewards beside the quests on desktop and the video first on phone; «Necesitarás» together by groups or quest by quest, also without JavaScript; copying a name without layout shift; quests linking only published guides; «Cuenta para» and the metalogro's chain at the end; the video facade; a hand-picked dungeon showing its boss; 404 for a `preparing` page; the phone breadcrumb; the common quests and the chosen path's, switching without JavaScript and fading in only when chosen; pointing at a quest lighting its place on the map; axe (WCAG 2.2 AA) in both modes. The zone background on achievement pages is covered by `tests/e2e/fondo-zona.spec.ts`.

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c39f8470f28eae5dcd6bb50c6fb54994e89a70bfc9d718b30ce449476a59f9d2",
+  "pageVersion": "sha256:b54351670e3ee4da137e76c3f5be7aaf3bf7307c68538b29507d851e50478b52",
   "claims": [
     {
       "id": "claim_46a7ecf7c01f4151af666d14fb666d91",
@@ -160,11 +160,11 @@
     },
     {
       "id": "claim_cfca24e2c650490dae201eda92faef01",
-      "statement": "There are one hundred and seventeen committed migrations today.",
+      "statement": "There are one hundred and twenty committed migrations today.",
       "evidence": [
         {
-          "resource": "repo://src/migrations/index.ts#L1-L705",
-          "version": "repo-lines-v1:sha256:f02fe3410ab040fcb9dd0a76a8d5a069079af6a3dfeae7b4bc96a8ef94f5d29d:eyJzZWxlY3RlZExpbmVDb3VudCI6NzA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NDUxNjQyYmM1OWNhMTA2MjdjOWM1YzE3NmE0NTA0NzE0ZThjZTI3ODBlYTgzNjZiZDc2YzYyMTdjMTE1OGFlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMDJkMmMwZDZkYzVlNzRkOTJmYTE0YjkxZGJlYTI2NDA5MGJlYjM1ZmRiOTE4OGQ5YjM0MTE4MWRjZTlmNGNlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/migrations/index.ts#L1-L723",
+          "version": "repo-lines-v1:sha256:388ad703801842641ac14070acf9db670ebd771a5b6d8f4cf7057166ab8e1ea6:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NDUxNjQyYmM1OWNhMTA2MjdjOWM1YzE3NmE0NTA0NzE0ZThjZTI3ODBlYTgzNjZiZDc2YzYyMTdjMTE1OGFlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMDJkMmMwZDZkYzVlNzRkOTJmYTE0YjkxZGJlYTI2NDA5MGJlYjM1ZmRiOTE4OGQ5YjM0MTE4MWRjZTlmNGNlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -243,8 +243,8 @@
       "statement": "Quest guides render publicly at /<slug> in a single reading column with the breadcrumb, quest header, steps beside the quest's route map, an ending with «Hecha» that shows what follows as a scene, the «Encima del juego» promo and the comments section, with draft preview and revalidation on save.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L243-L361",
-          "version": "repo-lines-v1:sha256:3bb5359dbc6b758f716753327eabcd0a2251943cdf248ecd06f4b8efab8fde7a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2ZWViYjI3YjY3MTU2ZGM3Njg3OWM3ODQ3MWEzMzZmMTBjYmEwZDRlZDBlODljMWY3ZDFlNjA5MDBlMDA2ZjMwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwMTAyYzE3MjgzYjRlNzFkNDE3ODM2ZTM4OTBkM2NkMGU1OWE5Nzk1YzRjM2MyNDYwNDQ4MGRiNGI2NTQ3ZTM4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L243-L362",
+          "version": "repo-lines-v1:sha256:a0fcdfd51c067cbbadb19eef66966fd39428d535294d455ecb108b1ea8357ec1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2ZWViYjI3YjY3MTU2ZGM3Njg3OWM3ODQ3MWEzMzZmMTBjYmEwZDRlZDBlODljMWY3ZDFlNjA5MDBlMDA2ZjMwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwMTAyYzE3MjgzYjRlNzFkNDE3ODM2ZTM4OTBkM2NkMGU1OWE5Nzk1YzRjM2MyNDYwNDQ4MGRiNGI2NTQ3ZTM4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
           "resource": "repo://src/collections/QuestGuides.ts#L386-L404",
@@ -903,10 +903,32 @@
           "version": "repo-lines-v1:sha256:fc4e86ac82b1d355bc19a6f45cdbcac17318167969c33d0dab98e6256dc02f07:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmRhMGFlZWI5ZDdlZGU1MmY5MTJiNzhmMjk5ODEwNjdiY2M4MmM1NjQ0NWIzZTA3ZWI3MmUyNTg5ZTE1ZmFiMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDVmNDgxNGJjNTE1YjgyOGNlZjQxMDIyYTg3ZjQzOTRkYzE1NmM1MjAzNTFjZWQ3ZTM1N2UxMTBiZjE4ODgxMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmQ2NDRmNDIzNTU3NDcyZThiMDAwNDlmYjY2NzFjMzEyNzE4OTQxZjY5ZDAwMmQyMTE5NjRiZjg4ZTRjNDZmNSJ9"
         }
       ]
+    },
+    {
+      "id": "claim_4d9814604d584c3daa177fdff589dfe3",
+      "statement": "A Ko-fi donation of at least 4 euros gives 30 days of Premium through the webhook at /api/apoyos/kofi, which is on only with KOFI_WEBHOOK_TOKEN and recognises the member by the code in the message or by a verified email.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/api/apoyos/kofi/route.ts",
+          "version": "repo-file-v1:sha256:593720fd5535da0c95f4e67c834c5b107715934ecd21a22213262ee53e0eaa79"
+        },
+        {
+          "resource": "repo://src/lib/support/config.ts#L1-L9",
+          "version": "repo-lines-v1:sha256:2744c6fafd55a4a73e28b308eb57d812016e017c005dde33e346be2edf4e6067:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWJjYWU5OTg5MjJmODYxOWRmMGFiNzI1ZTRlMDZkM2UxMGUxN2ZmZDYxZGYzOWQ2MWY0MjdlNjU4NTg4M2ZjMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://src/lib/support/kofi-http.ts#L86-L110",
+          "version": "repo-lines-v1:sha256:f72caaf4eb6ec29b69570fdf4f696270b7efc8a21ea008166474710439921457:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmNDg5YTU3NjlkNjM1NzMzOWY1MDc3ODQ3MjhjMTk1NmNiNTRhOGE2YWZiNjExNDQ1ZWNjNTE0NjkwYTU5OWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwOGIxMTBkY2YxZmQ5ZDRlYjY5NDM0MjM5MjMyNTg3N2FmMTIzYjU3OTM0OTg1OWE4ZDRmNTJjMWY5YWM1OTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFkYzM0MTA1MGVlMDcyMDdhZTU4M2I5MGM3MDQ0NzY2OWJhMWJhZjIyYmYyZjUwMTA3NWFmOTVjYzAwOTIyMjgifQ"
+        },
+        {
+          "resource": "repo://src/lib/support/rules.ts#L1-L27",
+          "version": "repo-lines-v1:sha256:1b50aa6806254bf34a95c316e062a34e40410ff05c25e2f9a4283dd8dbf6282d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0NDI4ZjAzMmZiMjQ0YjYzOGY2MWViMDFjNDY3ODBiOGJkM2E2M2RkYzg3ZDEyYTRhYTc1MGQ2YWJjMzkyM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2OTg4M2VlYTNlYjA2ZTdkNTYwNDM4ZTdjNjU1ZDNjM2U0OGZkNzJjMjk0MzJiNjkxZTkyYjQ2MmYyYzc4ZWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-30T09:00:23.929Z"
+    "at": "2026-12-31T09:00:22.370Z"
   }
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7d49c720c2e0d78516617a76ab49041b7c2bd821555afac4cbae58a7917ecf88",
+  "pageVersion": "sha256:e07a22f0a9073b01932268d2e00a8ff8b2b23b02bdb4da26b54146248a96b392",
   "claims": [
     {
       "id": "claim_e023be0462824761a0a28dfb987f95df",
@@ -592,25 +592,39 @@
     },
     {
       "id": "claim_311e5a392eb342d68e5f67d412e3415c",
-      "statement": "For a Premium session, useAccountStart runs joinWhenApart, which loads joinApart only when ta-web:progress holds an apart key, checking at once and on progress, storage and pageshow events; joinApart waits for a bound profile, joins with joinAll and queues the changed entries itself.",
+      "statement": "For a Premium session, useAccountStart loads startPremium, which runs joinWhenApart; it loads joinApart only when ta-web:progress holds an apart key and the shared-until date is not set, checking at once and on progress and pageshow events and on storage events for the progress key, and first flushes and pulls through the running syncer; joinApart waits for a bound profile, joins with joinAll and queues the changed entries itself.",
       "evidence": [
         {
-          "resource": "repo://src/components/site/use-account-start.ts#L41-L47",
-          "version": "repo-lines-v1:sha256:ada21dfd974afbf8b8c88e1a70fa2e48024233172ecc3f25ba3129d745b181c4:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzY0NjIzNzQwYzQ3NzJlNzcxNzM1YmE4ZTg1ZTI0ZGQwODBjMjk5YWRiMTc2NzU0NGNkMGM3NThjYTI2YTZhNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODkwMDRhNzEyZTU4NWRlN2ZmYTRlNTBmOWE0ZjhiMmZlYzA4Y2QwNWM5NzhlOGQ3MzBlNGNmN2FlOTEzYTI5ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDA4YTQyMTc3NTA2YThiODIwYjA1NTJiY2M1ZWZmMDMzM2VjYjk5NTI1ZDY3YzNlOWE2Y2ZmMmU2NDY0MzE5ZiJ9"
+          "resource": "repo://src/components/site/premium-start.ts#L18-L35",
+          "version": "repo-lines-v1:sha256:9457211098cf00d95244930ad0bea1f49cd529cb170b1c1a08f02a5f11460fc9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiZjg1Nzc2YTc5MzBmNWIwZDQ5YTNkYjUyM2E2ODZjNzQ2ZGU1MWU1NDA1YjU4NDYwNmU5MjFlMjMwY2E1ZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5N2MyNDY5NDg4NzhlZWMxZGYyMmJmNDExMWY3YzczOWJiM2QwYTQwZWQ4Yjg4MmMyMzRlNjBmZDFhNGJjMWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/lib/progress-sync/join.ts#L1-L19",
-          "version": "repo-lines-v1:sha256:0cb6e0f0c3dd987dc7255e955ee822bdcf3b0c51241451a6348d1c81f7d86753:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2YWZkNjkwZDRiOWYxNGQyZmYwMzVlYjI4Y2QzZjk0NWM0YWZjMGY5YTgzYzc5NDY5ZjgzN2ZlY2Y5OTI1ZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/components/site/use-account-start.ts#L40-L53",
+          "version": "repo-lines-v1:sha256:337fad53ed9b38a89f1c6bca162ed475896c994c45a0cd0217ee228ebfd6e427:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0OGU3ZmMxYWI2MmM4NzczODYyMTA0NDNkM2Q5OWRjMWQ1ZmRjZjFlZjE4NzljZDdhOTU3ZTgwMzQwYWE1ZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4Mzg2ZDM2OWI4NWZhMWQ2ZTM3NTA3YjVkYjliNTdjOTgyNDRjNzZlMjZlZDU5MzQxYTNiMWZlNjliNmNkMzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg5MDA0YTcxMmU1ODVkZTdmZmE0ZTUwZjlhNGY4YjJmZWMwOGNkMDVjOTc4ZThkNzMwZTRjZjdhZTkxM2EyOWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiMTY4MjlkM2JlZjk4YjFiYjc5ZWQ4NzQzMzI2MjVjOWExODNjYzA5YTczZjU2MWViNjkyZGFjMzFkZjhkZjgifQ"
         },
         {
-          "resource": "repo://src/lib/progress-sync/when-apart.ts#L1-L23",
-          "version": "repo-lines-v1:sha256:fc43e89e15e1015257e5525debb7c0b4c7c5872bd9fb91bf18f372ff90da96b3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0NjBkYzBhZDkyMTk1OGM2ZDdjZGNhMDZjMTQ0MTg1NWViZGE5NWQwZTdjZDM4ZTRhYjYyNzFjNDBhOTcyNTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/progress-sync/join.ts#L1-L40",
+          "version": "repo-lines-v1:sha256:f0adfe2fbefb5efbb1992ba11e8e377add40983bb264f86f742068ad8563fd2f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2YWZkNjkwZDRiOWYxNGQyZmYwMzVlYjI4Y2QzZjk0NWM0YWZjMGY5YTgzYzc5NDY5ZjgzN2ZlY2Y5OTI1ZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/progress-sync/when-apart.ts#L1-L53",
+          "version": "repo-lines-v1:sha256:3d4d31f7eb220164955b89f3f8502c28a84cb7be3142efa076f91fdc103de52c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0NjBkYzBhZDkyMTk1OGM2ZDdjZGNhMDZjMTQ0MTg1NWViZGE5NWQwZTdjZDM4ZTRhYjYyNzFjNDBhOTcyNTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b24df46f9b88487bb31f2e0c658f4978",
+      "statement": "When the member left import rows out, joinApart joins only in this browser: it requires an empty unsent queue, moves capturedAt one millisecond forward so the joined entries count as sent, and writes the join quietly without uploading it.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/progress-sync/join.ts#L12-L34",
+          "version": "repo-lines-v1:sha256:467efe5aac293c120190a045aac3ecdec92cd80bad8d6132e886b1cba02030e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhMmE4MjI3ODQwMzlmNzc4YzMyYTBkODkxYmVjY2UxMGVhZDhmN2I0MWNlODIwZjEyMTFmNzk4MjhjMDE3MGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyYmM4YzE4NDEzMWM0NzJmODg2OGIzY2U3ODk1MTEzODNmYWIzMDFmMzg1NDEyZDFiMGMyMjM4MzdiNGIxMTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI2ODNlNTQ3MWM4NGFiMWJmMDdmYjMwMDdjYzY4YzE1ZmYwOTE2YjI0MGRmY2ZiNjE4ZTI0OWJiMWY0NDcxN2IifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-30T09:00:23.929Z"
+    "at": "2026-12-31T09:00:22.370Z"
   }
 }
