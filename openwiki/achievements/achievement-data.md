@@ -44,6 +44,8 @@ sources:
     resource: repo://src/components/metalogro-admin/preview-model.ts
   - id: openwiki-source-2d2a5acdd3240297c5f42f27
     resource: repo://src/endpoints/dofusdb-values.ts
+  - id: openwiki-source-ce2ee886d95f9c8c3cd2d7d4
+    resource: repo://src/lib/achievements/cities.ts
   - id: openwiki-source-ad5f614f83919569e05c45bd
     resource: repo://src/lib/achievements/dofusdb-values.ts
   - id: openwiki-source-d44cdac9cd2322900519745e
@@ -54,6 +56,8 @@ sources:
     resource: repo://src/lib/achievements/page.ts
   - id: openwiki-source-539da5d9d5f90ca52989ef09
     resource: repo://src/lib/achievements/paths.ts
+  - id: openwiki-source-e73131df56ebe53f18c77bc5
+    resource: repo://src/lib/achievements/queries.ts
   - id: openwiki-source-cea3d2d1cc486b9216bd2d26
     resource: repo://src/lib/achievements/route-model.ts
   - id: openwiki-source-5adac35ccfda79779c93cc21
@@ -86,10 +90,10 @@ sources:
     resource: repo://tests/unit/achievement-route-model.test.ts
   - id: openwiki-source-cbf5c4f18a579bd2ca1d824f
     resource: repo://tests/unit/dofusdb-map-achievement.test.ts
-generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
+generated: { by: "claude-code", at: "2026-12-31T09:00:22.370Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-30T09:00:23.929Z
+    at: 2026-12-31T09:00:22.370Z
 ---
 
 # Achievement data model
@@ -130,6 +134,8 @@ The link is optional because DofusDB lacks some achievements Torre documents (th
 `prerequisites` is a list of rows with a text and an optional quest guide to link. When it has rows, the page shows them instead of the prerequisites it computes from the quests (`ownPrerequisites` in `src/lib/achievements/page.ts`). A row whose guide is chosen but unpublished waits for that guide and shows no link; a row with no guide links the published page its text names, whole or inside the text (see [Published-title links](../frontend/title-links.md)).
 
 `paths` («Vías», 2026-12-02, migration `20261202_222113_achievement_page_paths`) names the routes of an achievement that splits, such as El monárquico (Traidor and No traidor). It holds at most four rows, each a localized `name`. `validatePaths` (`src/lib/achievements/paths.ts`) accepts no paths or at least two, all named: one path splits nothing and a blank name voids the split. Nothing new is stored per quest: `splitPaths` in `src/lib/achievements/page.ts` reads the existing `quests` rows. The first row with as many quests as there are paths starts the split, and its first quest goes to the first path, the second to the second, and so on. Rows before it are common to every path, and later rows that do not split (a single quest, the class quest) appear in every path. With fewer than two named paths, or no row that splits, the page has no paths. How the page shows them is on [Achievement page](achievement-page.md).
+
+Alignment achievements (Bonta and Brakmar) store no quest rows: the game asks for «Alineamiento 10», not quests. Torre writes each city's quests as a list in the intro or outro, under a «Bonta:» or «Brakmar:» paragraph (numbered, one alignment step per item) or as a list that starts with the city and groups quests by order. `cityQuests` in `src/lib/achievements/cities.ts` extracts those lists from the rich text without changing the original, returns the remaining text, and gives up (keeping Torre's text) unless both cities have at least one linked guide. A list grouped by orders sets `choice`: one quest per city is enough. `pageSplit` in `src/lib/achievements/page.ts` then uses one path per city instead of `splitPaths`.
 
 ### The route editor
 

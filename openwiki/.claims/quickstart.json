@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:83d0d0f193b145414a96de8b624dd2f8da6f68554ac29e78e717a3c57d0fbb7c",
+  "pageVersion": "sha256:3d0af441863f4e0391d5fd876c3c549c68d0a4aa653f6f4789b6475265641077",
   "claims": [
     {
       "id": "claim_2337c4767f624841a8302780adbb1ac7",
@@ -418,7 +418,7 @@
         },
         {
           "resource": "repo://src/app/(frontend)/premium/%5B%5B...ruta%5D%5D/page.tsx",
-          "version": "repo-file-v1:sha256:8a1ebb72eb57950227c40a18bfb99a2c8a381cd7c70a047286a1b6c18c0caa25"
+          "version": "repo-file-v1:sha256:0a8f2f4576fdb74f1773c1d42b8430ccd291d7a024ba1117344ab13d439b4590"
         },
         {
           "resource": "repo://src/app/(frontend)/sin-conexion/%5B%5B...ruta%5D%5D/page.tsx",
@@ -627,10 +627,20 @@
           "version": "repo-lines-v1:sha256:fc4e86ac82b1d355bc19a6f45cdbcac17318167969c33d0dab98e6256dc02f07:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmRhMGFlZWI5ZDdlZGU1MmY5MTJiNzhmMjk5ODEwNjdiY2M4MmM1NjQ0NWIzZTA3ZWI3MmUyNTg5ZTE1ZmFiMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDVmNDgxNGJjNTE1YjgyOGNlZjQxMDIyYTg3ZjQzOTRkYzE1NmM1MjAzNTFjZWQ3ZTM1N2UxMTBiZjE4ODgxMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmQ2NDRmNDIzNTU3NDcyZThiMDAwNDlmYjY2NzFjMzEyNzE4OTQxZjY5ZDAwMmQyMTE5NjRiZjg4ZTRjNDZmNSJ9"
         }
       ]
+    },
+    {
+      "id": "claim_193c05698f1f48d3b3f7d29e7110c567",
+      "statement": "POST /api/apoyos/kofi is Ko-fi's webhook route, which hands the request to handleKofiWebhook and answers 404 without KOFI_WEBHOOK_TOKEN.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/api/apoyos/kofi/route.ts#L1-L8",
+          "version": "repo-lines-v1:sha256:593720fd5535da0c95f4e67c834c5b107715934ecd21a22213262ee53e0eaa79:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDA4YjEzODI2MmY4NTkzNTUxMzdkOTNjZTkzYTIzNWU5YmY3ZWZkNDVmYzlmZDA2Y2RlODVjNmQzZmMxOTRhNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjMyODI0MGYyOGQ3ZjUyMWUwY2I1ODEzNTk0ZWMxOWQxNjVmOTc1ODFjYzNlODVlMjM4Y2IzZTMxYmU0YWNlMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-30T09:00:23.929Z"
+    "at": "2026-12-31T09:00:22.370Z"
   }
 }

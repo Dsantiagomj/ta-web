@@ -146,10 +146,10 @@ sources:
     resource: repo://tests/unit/quest-guides-collection.test.ts
   - id: openwiki-source-6678095e74d244708e64ddd4
     resource: repo://tests/unit/quests-collection.test.ts
-generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
+generated: { by: "claude-code", at: "2026-12-31T09:00:22.370Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-30T09:00:23.929Z
+    at: 2026-12-31T09:00:22.370Z
 ---
 
 # Collections and access
@@ -372,7 +372,7 @@ Guides share `/<slug>` with achievement pages, metalogros, Dofus guides, checkli
 
 ### Preview and revalidation
 
-The admin config spreads `pagePreview` (`src/lib/admin/live-preview.ts`), shared by the editorial collections that have their own page (quest guides, achievement pages, Dofus guides, checklists and standalone pages): `livePreview` with three breakpoints (390 × 844 «Móvil», 1024 × 768 «Tableta» and 1440 × 900 «Escritorio») and `preview`, both through `guidePreviewUrl`, which points at `/vista-previa?slug=…` so editors see the public page with the current draft. The origin comes from `panelPreviewOrigin` (`src/lib/site/panel-host.ts`): the panel's own origin when `PANEL_URL` is set, because `/vista-previa` needs the panel session (see [Panel host](../operations/panel-host.md)), otherwise `previewOrigin` as before. `questGuidesRevalidation` (`publicRevalidation` in `src/collections/revalidate-guides.ts`) runs in `beforeChange`, `afterChange` and `afterDelete` and expires only what a visitor would see differently: nothing for a draft save, the guide's own page and the sitemap when only fields its own page shows changed, and for anything else (publishing, unpublishing, a new title) also the pages that show the guide (the previous guide's «Siguiente misión», the guides of quests that require it, the achievement pages that list its quest or link it) plus the data of every Dofus guide and checklist. See [Cache revalidation on publish](../architecture/cache-revalidation.md) and [Public quest guide page](../frontend/guide-page.md).
+The admin config spreads `pagePreview` (`src/lib/admin/live-preview.ts`), shared by the editorial collections that have their own page (quest guides, achievement pages, Dofus guides, checklists and standalone pages): `livePreview` with three breakpoints (390 × 844 «Móvil», 1024 × 768 «Tableta» and 1440 × 900 «Escritorio») and `preview`, both through `guidePreviewUrl`, which points at `/vista-previa?slug=…` so editors see the public page with the current draft. The origin comes from `panelPreviewOrigin` (`src/lib/site/panel-host.ts`): the panel's own origin when `PANEL_URL` is set, because `/vista-previa` needs the panel session (see [Panel host](../operations/panel-host.md)), otherwise `previewOrigin` as before. `questGuidesRevalidation` (`publicRevalidation` in `src/collections/revalidate-guides.ts`) runs in `beforeChange`, `afterChange` and `afterDelete` and expires only what a visitor would see differently: nothing for a draft save, the guide's own page and the sitemap when only fields its own page shows changed, and for anything else (publishing, unpublishing, a new title) also the pages that show the guide (the previous guide's «Siguiente misión», the guides of quests that require it, the achievement pages that list its quest or link it, and the alignment achievement pages whose city paths name the guide) plus the data of every Dofus guide and checklist. See [Cache revalidation on publish](../architecture/cache-revalidation.md) and [Public quest guide page](../frontend/guide-page.md).
 
 ### Access
 

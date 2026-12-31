@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ee0cac78a170f9138f6373f4fbeb584f3f8613a997e77f552d4066df96f1e0f2",
+  "pageVersion": "sha256:4316cbef032946b1219370c3f6f67b2976f1e6ee8586cc364756930fc527e517",
   "claims": [
     {
       "id": "claim_56824e61d5f94b87a54b4f723fe167ef",
@@ -35,8 +35,8 @@
       "statement": "On the panel host, requests that did not come through Cloudflare get a 404; robots.txt disallows everything; /admin, /api, /vista-previa, /_next, icons and public files are served; anything else gets a 308 to the same path on the site.",
       "evidence": [
         {
-          "resource": "repo://src/lib/site/panel-host.ts#L83-L200",
-          "version": "repo-lines-v1:sha256:d37f0b449fabe15a31aefab0f83f0b18b9ea4a92b81bf5667d08b5f328797f50:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3MDgxMWY5ODE2ZTY4MzYxNGVjNDljNGRmODY0YjRmYjVmNDM2ZGI1Y2RjYmIzYjM1Yzg5M2JmZjY2ZjRlNDNmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiMGFjZjcwMTU0MTM0MjU2ZjU5NWEwMDlhNDZlNTcxMThmZDhjZDQxOTI2YjQ1ZjYwMDYxOTM4NDU0MWZhZWE2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4MTdiODdjYTZjZjY3N2JiNDNlNTdmYTNkOGFmMDQ5NDg0ZjNjZjhmZmNlNWU5M2Q3NDFiNjRhMDkwNmZlNTVmIn0"
+          "resource": "repo://src/lib/site/panel-host.ts#L84-L201",
+          "version": "repo-lines-v1:sha256:c22d68949d1c45a082dad2e699bab77cd5357fb52f9429571375bb6d2447d67d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1MDU1ZTljZDc0ZDgxYjBmYTcxYjBjNWQ4YWJjODBlNjQwN2I5ZmYzNDU0ZjZlOTVjY2I5YzNlMTFlYjFhNzBhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmMzcyZDc1ZTczYTM0ODZlYmY2NzRkYTJmMWIzMTc1OTY4MmIxYWJlOGE4MWZlM2Y0ODViZGFhZTVkM2QxN2YzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4MTdiODdjYTZjZjY3N2JiNDNlNTdmYTNkOGFmMDQ5NDg0ZjNjZjhmZmNlNWU5M2Q3NDFiNjRhMDkwNmZlNTVmIn0"
         },
         {
           "resource": "repo://tests/unit/panel-host.test.ts#L225-L304",
@@ -156,11 +156,11 @@
     },
     {
       "id": "claim_27ddf7edf9884bbaa8e544466b7cb374",
-      "statement": "siteServesApi keeps on the site host only the site's own API route folders, health and ready among them, the guide search index and poster progress Payload endpoints and media file URLs, and a unit test fails when a folder under src/app/(frontend)/api is missing from the list.",
+      "statement": "siteServesApi keeps on the site host only the site's own API route folders, health and ready among them and apoyos for the Ko-fi webhook, the guide search index and poster progress Payload endpoints and media file URLs, and a unit test fails when a folder under src/app/(frontend)/api is missing from the list.",
       "evidence": [
         {
-          "resource": "repo://src/lib/site/panel-host.ts#L112-L159",
-          "version": "repo-lines-v1:sha256:3e176afb45fbf0e826b2504690c0fb017101947f1bfa9295a1814ffeba7d00f7:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhMTM3NDNjMmY0OTY2ZTZlMzZmMmFmMDMwMjJiZmYwY2Y0YTNiYjkyNGFjZmEyOTRhZmQxM2FmMTJjMjIzYjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwNGYwNmM4YzEwNTg0OGZlMGI4ODdkMzc2NWM0YmZmMmEwOWM0ZDA5YzJiZDRiNjVkYTAzYmUxNDY2NmU2NTIifQ"
+          "resource": "repo://src/lib/site/panel-host.ts#L112-L169",
+          "version": "repo-lines-v1:sha256:c1728f20cb86eeb000deebde684c01420fd7b5564098998b80a6cb1169477020:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhYjkyYTQzYThhNTMxZjI5MGY4ODU3MzU4MTdhMzc3Yzg5YTVlOWM1NDk3MzhkZTQ5YzBmZDhiMTk0ZTRhMDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhMTM3NDNjMmY0OTY2ZTZlMzZmMmFmMDMwMjJiZmYwY2Y0YTNiYjkyNGFjZmEyOTRhZmQxM2FmMTJjMjIzYjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0NjdjYmUzNzkwNTdkODJhOTgwOGJlYjg2N2JlNjRhODQ5ZTBmYTUxMTY1ZTZlZmIwZjgxOTIxNzM1YWY2ZjIifQ"
         },
         {
           "resource": "repo://tests/unit/panel-host.test.ts#L180-L218",
@@ -199,6 +199,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-29T09:00:17.992Z"
+    "at": "2026-12-31T09:00:22.370Z"
   }
 }

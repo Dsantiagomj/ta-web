@@ -38,10 +38,10 @@ sources:
     resource: repo://src/lib/members/team-http.ts
   - id: openwiki-source-158de20c943e2faf7afa2001
     resource: repo://src/lib/members/team-progress.ts
-generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
+generated: { by: "claude-code", at: "2026-12-31T09:00:22.370Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-30T09:00:23.929Z
+    at: 2026-12-31T09:00:22.370Z
 ---
 
 # Mi equipo (team progress)
@@ -81,7 +81,7 @@ What each character did, and every write for them, go through `teamProgress` (`s
 
 `src/components/game/team-island.ts` is plain DOM, no React, because the guide pages' JavaScript budget is tight. `useAccountStart` (`src/components/site/use-account-start.ts`, run by `AccountButton`) imports it only for a Premium session with more than one character, and only once the page has something the island reads (`whenFound` on `.qd[data-qdone], .lo [data-q]`, so a client navigation that brings one starts it), so other visitors download nothing. With fewer than two characters it draws nothing; when the account does not answer it removes everything it drew (nodes marked `data-tm`).
 
-It reads the quest marks the ISR pages already render (`src/lib/checklists/progress/quest-mark.ts`): one quest, alternatives written `12 34` (any of them counts, such as a class quest), or quests the game asks for together written `12+34` (done only with all of them). `parseQuestMark` and `isMarkDone` decide, the same rules as the active character's controls.
+It reads the quest marks the ISR pages already render (`src/lib/checklists/progress/quest-mark.ts`): one quest, alternatives written `12 34` (any of them counts, such as a class quest), or quests the game asks for together written `12+34` (done only with all of them). `parseQuestMark` and `isMarkDone` decide, the same rules as the active character's controls. When a control joins several marks (`joinQuestMarks`), rows that hold the same set of quests appear only once (`distinctRows`), such as a quest's endings in different cities.
 
 - **Quest guide** (`.qd[data-qdone]`): «¿Con quién juegas?» (`guide-who.ts`). The faces of who you play with sit beside the header's action buttons (`.qhead__acts`), with «Cambiar de personaje», which asks the account menu through `PICK_CHARACTER_EVENT`; the guide's end gets a team row with one toggle per character under the done button, and the route map shows who goes with you. Playing as the whole team, `quest-team.ts` tells the single done button (painted by the Premium quest-done island) what to show and what a click does, so the guide keeps one button.
 - **Achievement page** (`.lo [data-q]`): the page's own island (`src/components/achievement/page/achievement-progress.ts`) paints; the team island hands it what each character did and how to save through `setWholeTeam` (`undefined` while loading, `null` when there is nothing to show).

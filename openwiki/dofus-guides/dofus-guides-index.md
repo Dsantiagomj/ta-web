@@ -62,10 +62,10 @@ sources:
     resource: repo://tests/unit/dofus-index-view.test.ts
   - id: openwiki-source-b9fc2eac8ee9b162727decdc
     resource: repo://tests/unit/dofus-nav.test.ts
-generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
+generated: { by: "claude-code", at: "2026-12-31T09:00:22.370Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-30T09:00:23.929Z
+    at: 2026-12-31T09:00:22.370Z
 ---
 
 # Dofus guides index and menu
@@ -112,7 +112,7 @@ The filter pills form a segmented control: the chosen pill (`aria-pressed="true"
 
 ## Premium progress
 
-The HTML is the same for everyone. For a Premium member, `premium-start.ts` loads `start-progress.ts`, which imports `index-progress.ts` when the page has a `.dgal__cell[data-q]`. `readDofusQuestRows` (`src/lib/dofus-guides/queries.ts`) gives, for each published Dofus, its quest rows as the progress counts them (`partQuestRows`): each row the DofusDB IDs of its quests, so a row of alternatives counts as done with any of them, while quests an achievement asks for together (`readSharedQuests`) count as one row each, once, even when a single guide explains them all. `dofusIndexView` writes them as `data-q` (`questRowsAttr`: rows separated by spaces, alternatives by commas, `"10 11,12"`). The island follows whoever is picked on the guides, one character or the whole team (`teamParty`, `teamProgress`, see [Team progress](../members/team-progress.md)): each tile gets a bar with its percent (or «Completo»), and the scene shows «Lin: 47 %» or «Todo el equipo: 48 %» under the facts while its egg, grey, fills with color from the bottom (`egg-fill.ts`). It repaints when the scene changes. `readDofusQuestRows` is separate from `readDofusList` because the header menu reads the list on every page and only the index needs the rows; it reads without `select`, because Payload returns `hasMany` relationships inside arrays empty when `select` is set.
+The HTML is the same for everyone. For a Premium member, `premium-start.ts` loads `start-progress.ts`, which imports `index-progress.ts` when the page has a `.dgal__cell[data-q]`. `readDofusQuestRows` (`src/lib/dofus-guides/queries.ts`) gives, for each published Dofus, its quest rows as the progress counts them (`partQuestRows`): each row the DofusDB IDs of its quests, so a row of alternatives counts as done with any of them, while quests an achievement asks for together (`readSharedQuests`) count as one row each, once, even when a single guide explains them all. It passes each achievement page's rows with their names, so a row of Torre's whose guide has no quest of its own counts the quests of the page's row with the same name (see [Dofus guide page](dofus-guide-page.md)). `dofusIndexView` writes them as `data-q` (`questRowsAttr`: rows separated by spaces, alternatives by commas, `"10 11,12"`). The island follows whoever is picked on the guides, one character or the whole team (`teamParty`, `teamProgress`, see [Team progress](../members/team-progress.md)): each tile gets a bar with its percent (or «Completo»), and the scene shows «Lin: 47 %» or «Todo el equipo: 48 %» under the facts while its egg, grey, fills with color from the bottom (`egg-fill.ts`). It repaints when the scene changes. `readDofusQuestRows` is separate from `readDofusList` because the header menu reads the list on every page and only the index needs the rows; it reads without `select`, because Payload returns `hasMany` relationships inside arrays empty when `select` is set.
 
 ## Header menu and search
 

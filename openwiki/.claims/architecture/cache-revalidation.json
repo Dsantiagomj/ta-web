@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:183e37a0a33795fd0b2de4cace7dfc85080d2c2dff26510c151812f3389cb113",
+  "pageVersion": "sha256:6a58b3c2973166363e94600ac583cbabb17ed2d56e06fc10bdab9e1b0face254",
   "claims": [
     {
       "id": "claim_0afb31c62a2144dbb3f099027e579f1d",
@@ -74,11 +74,11 @@
     },
     {
       "id": "claim_d5832b4b0f7c4e9ab0b8d0404f98167b",
-      "statement": "pagesShowingGuide finds the guide of the previous quest in the same DofusDB achievement, the guides of quests that require the guide's quest or share its achievement row, and the achievement pages whose quest rows hold the quest or a requiring quest or whose prerequisites link the guide.",
+      "statement": "pagesShowingGuide finds the guide of the previous quest in the same DofusDB achievement, the guides of quests that require the guide's quest or share its achievement row, the achievement pages whose quest rows hold the quest or a requiring quest or whose prerequisites link the guide, and the alignment pages whose text lists the guide's slug.",
       "evidence": [
         {
-          "resource": "repo://src/collections/revalidate-dependents.ts#L91-L172",
-          "version": "repo-lines-v1:sha256:5953ae55559b1819ab484794a867208e7f481ddc5c103ed49ca6be82c24fb40b:eyJzZWxlY3RlZExpbmVDb3VudCI6ODIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0ZDg1ZTY2ZmYxNmM4OWUyNTMzNWJkN2FlYjA0MmNlZDk1MThlNDVkMWI0ZDMyMDExMmY0YjFjMTY0MjI5YzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVkYTM5NDFiNDk4NGU2Y2FjNjlmZmQ1N2VjNzBiODQ4NWU1ZjNmOWUzZDE4YjA3NDY2ZjIwNmI0ZWE2ODM0ODAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzMzRkZDg4ZjhmOTJiYThjNDU3ZDc3NzUwZTU4YjYxZjA5MDM4NWM0Y2RiYTEyN2RkODUxOTk3Y2IwM2MxMWUifQ"
+          "resource": "repo://src/collections/revalidate-dependents.ts#L94-L196",
+          "version": "repo-lines-v1:sha256:0efc12a32dc4c114e01fdd64c18221702facec0532045541cd8448ffc8829ff9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmNGQ4NWU2NmZmMTZjODllMjUzMzViZDdhZWIwNDJjZWQ5NTE4ZTQ1ZDFiNGQzMjAxMTJmNGIxYzE2NDIyOWM2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1ZGEzOTQxYjQ5ODRlNmNhYzY5ZmZkNTdlYzcwYjg0ODVlNWYzZjllM2QxOGIwNzQ2NmYyMDZiNGVhNjgzNDgwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0MzM0ZGQ4OGY4ZjkyYmE4YzQ1N2Q3Nzc1MGU1OGI2MWYwOTAzODVjNGNkYmExMjdkZDg1MTk5N2NiMDNjMTFlIn0"
         },
         {
           "resource": "repo://tests/integration/cache-dependents.test.ts#L115-L139",
@@ -105,12 +105,12 @@
       "statement": "An achievement page's shared change expires its metalogro's pages, its quests' guides and the guides that close each achievement of its metalogro, and a metalogro looks up its pages and their guides only when _status, name or slug changed.",
       "evidence": [
         {
-          "resource": "repo://src/collections/revalidate-dependents.ts#L128-L208",
-          "version": "repo-lines-v1:sha256:510786fe445e5dfaa5bddd09d985715b36a53f4efbb49b039118b514838f5044:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjZDcxY2Q1OTFiMzY3MjhjZWE3NzFhZTg5NDMwMTJhNzE5YzgwZjBlNmFhN2MxNmU4ZTk0MmRlMmQzZmIwMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkNzhmM2IyZTc0MTg4ODI5NTcwYzU5ZGQ1MzI1OWM0MzE4ZjBmZDM5ODc1YzdhOTQ5YmJjMDhiOWMwNmM1N2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/collections/revalidate-dependents.ts#L132-L232",
+          "version": "repo-lines-v1:sha256:4da66f6ade40f5fcd05494aa0f0e9ab12d4e4b89c1d01d23e80e9aa9ef4ce9ed:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxYzIxMDQwOWI1MWY4MThiYzEzMWExNTdmNDM2ZjEzMTk3YTczNWM2YTMwMDIwMzFlYmQwZmY3ZDY5ZjkwYzhiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0ZjYzYzNmMDcxZjNlYWM3YzVlMGNlZWMwNDRmMmIxYjU5ZTFlZjYzNjc2ZTgwOWQ2ZDJkMWNhZTRiOWI1ZmY4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
           "resource": "repo://src/collections/revalidate-guides.ts#L285-L300",
-          "version": "repo-lines-v1:sha256:4d5adc84eb7232d88fde8873bc3571ed041f9031c74421e8337872e4c2d0d39e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4M2YzYTNlZWU5MWJhNGQ2Y2M0YzA1MzFhYTRmNmNlNTc4NmYxNDMyNDUwOWNhNTQwNGIyNzJjNTAxMzg5OGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2MzdjNGM4Y2RmNGY5YWI1YWQzMWIxYmJkZWEyMzg4ZWZmOTBiNmViNDYyN2I0YWVhYTNiZTg3NWFiZGE4OTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1ZWQwNjlmZGFhNjY5YTE1NjA1OWI1MjI2YTExODcyMTI0OGRkNDRlY2UzOTNlMzA0N2ViMGU1ZTYwN2Q5NTgifQ"
+          "version": "repo-lines-v1:sha256:b325352fd568cc48ae3bac85e67df4b191873ec3571c3213fbc73bd6c9530920:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlZDA0MDI5ODI0YjA3OTc3ZGUzZGE5ZTdiZGZiNGJjNjk3NTE2OGRmOGU3N2ExNDdmMjhmNzM4NzdkNGNmNzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzMGJlNjRmYmY5MmI3Yzc1MjI5Y2M0M2VjMmQ2Mjg5NzhhMDllNWNjYjcyOWQ3M2E3N2M4ZjA0YjY1NzlkMWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZjYmMwMDdhMzNmZjY1NjAxODM3YWYxMTg2M2VkN2Q1MjNkMDRmYmZkNDAyODZiYmM2NDA5ZGRiNzRiNDI2MmUifQ"
         },
         {
           "resource": "repo://tests/integration/cache-dependents.test.ts#L155-L189",
@@ -123,12 +123,12 @@
       "statement": "Dofus guides and checklists are not traced: a shared change of a guide or achievement page expires their whole dataTag, and their own shared changes expire every Dofus guide's and checklist's data, except a checklist change limited to fields only checklists read, plus the list tags only when a list field changed.",
       "evidence": [
         {
-          "resource": "repo://src/collections/revalidate-guides.ts#L202-L219",
-          "version": "repo-lines-v1:sha256:7da805c7c48bc18f871bf5d3fa4c42158bd54907c3349b64f7820a4afd9c87a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5NjI4OGZhZjc3Y2VjZmQwZjZjMGE4YzhiYTEyNjVlYmVmMTU3OTA2ZjE2MzAxZjdmNGExNjEyMTRhYmVhNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2MTI2NGIyMWZiMzk5ZTUxMjM2YjU1MDMyMTAwOWU5YTVkNDBjMDRkYzM3NGFkZDM3MGE3MTNiZjRhODBhZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyMzE1OWEzNDJmNWJjODYyZDM2Y2QyZmMzNWU3ZjQ2ZGIxYTUxMmNlY2EzODExODhiODgzNGRiZDA4NWU4YmYifQ"
+          "resource": "repo://src/collections/revalidate-guides.ts#L207-L222",
+          "version": "repo-lines-v1:sha256:4defdb3291d381e58692d468b19fdad6a4bc1b116ba3c9545c16b5d366a13f73:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5NjI4OGZhZjc3Y2VjZmQwZjZjMGE4YzhiYTEyNjVlYmVmMTU3OTA2ZjE2MzAxZjdmNGExNjEyMTRhYmVhNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiMWM3Y2U5NTFhODIwNmM0OWVmZGZiZGVlMzJiYTVjNjJhOWE2MTg0NzQyYmI3OTFiYjFkMmI1ZTJiNDEzODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2MTI2NGIyMWZiMzk5ZTUxMjM2YjU1MDMyMTAwOWU5YTVkNDBjMDRkYzM3NGFkZDM3MGE3MTNiZjRhODBhZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyZDQ0OTE5NzAwODQ5ZWEzMTBkZjBiMDNiMGVkNDVjMjI5NTg0Y2FhMDFlNGJkN2ViZjMwNzdlNDNjZWI2YjIifQ"
         },
         {
-          "resource": "repo://src/collections/revalidate-guides.ts#L323-L404",
-          "version": "repo-lines-v1:sha256:dc2d712d2bcd90052065d8b79e0cf7b493d5d2ad00f9de12753036072e66d559:eyJzZWxlY3RlZExpbmVDb3VudCI6ODIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhY2IwN2NmMjE0OGNkMjk3NmQyYmQzMDRiODk4NWIyNzIzMmFjM2I3YmUwZTc4MjI3ZjFmMjgwODRiNjhiZTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3NTZjMDQ1ODAzZTg1OTQ3YTZmOTcwYTVmODZhODU0MDEzNjhiNWI0NTUxZmM4MTllNjY1YjdmYTQ0NWNjZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5MmUyODJhNzE4MmMyNmEwN2E0OTVlNjk5Y2ZiMGE2NGE5MTlkNDA1OTMxOGU0OTA0ZTIzZDEwZDQ0NmU5NjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmMWY5NWQxODE5NGZkODBlZWVjNWM2MjUxMTZjNDI5NzFhNzA5MDJlNzBkMzdhY2E3Mzk2ZDdlZWExZGI3YzQifQ"
+          "resource": "repo://src/collections/revalidate-guides.ts#L322-L410",
+          "version": "repo-lines-v1:sha256:2177ed9f6282becd87256fe16fd2918fa2b2e3016fe7ab3da7ca6c5e1e53b8c4:eyJzZWxlY3RlZExpbmVDb3VudCI6ODksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhY2IwN2NmMjE0OGNkMjk3NmQyYmQzMDRiODk4NWIyNzIzMmFjM2I3YmUwZTc4MjI3ZjFmMjgwODRiNjhiZTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhNTZmZDY1ZTQ1YmU2M2VkMTU0NWE4OTg0ZmRkYjJiYWI4YTNkMTc3NDM3OTRhYzZlNjc2ZTcyMjZiMzlhMmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5MmUyODJhNzE4MmMyNmEwN2E0OTVlNjk5Y2ZiMGE2NGE5MTlkNDA1OTMxOGU0OTA0ZTIzZDEwZDQ0NmU5NjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkYTFkNjhjZTJjNTUzMDViNjI2M2YwNzYwNWZjYjVlYmY1ZDU4ODUxZWMwZTE1NTc3NDk3NGQyOWMzNDk4NzcifQ"
         }
       ]
     },
@@ -521,6 +521,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-30T09:00:23.929Z"
+    "at": "2026-12-31T09:00:22.370Z"
   }
 }

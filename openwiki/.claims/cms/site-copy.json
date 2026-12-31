@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:fa64b76e366cd70a132b373d9949de99393887dd4729d4280174cd40f7c4f8c2",
+  "pageVersion": "sha256:2edeefe694c92d5f7fb2fe1a9475983675d26f75bb372b30df524fed6118c7d8",
   "claims": [
     {
       "id": "claim_2d93ccec07cb4611835a5c6ca78e0fdc",
@@ -79,8 +79,8 @@
       "statement": "readSiteSettings and readIndexTexts read the globals as a visitor, and the frontend caches both reads with cachedList under the site-copy tag for the one-day DATA_CACHE_REVALIDATE.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/site-data.ts#L70-L75",
-          "version": "repo-lines-v1:sha256:71a62da07ad2000bf883dc8ce10d2cf6180554ed08a65380f9d9262ce5da3e1a:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmM5Nzg5MWY1MWJmNTkyNDU0MDMxNjE0MThkYjNkODI4NThhNWQ1YmQ0ZDg1NDc4ZTU2NTUyYmM0NWUzZTM4ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjE4NzdjN2NiMzUxZjEzZDIxY2UxNmNlOTY4MjgwZmM3M2Q3OTRkNGI2Y2VhOWY4OTcwMGUzNmRkMGRiOGJiNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTY4MjdhOTJhZTQ5ZGM2NTgzYTEwYzhkY2U1YzUwYzkyZjA2ZWJkY2EyZDJmNDNiNWRkZmFhNmI5ZTE5MzQ1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmRlMzdmMDNkMzcxZGU2MzRlY2FhMDdhMzE2MTJiNWJhZjAzOTE1ZjllZGYyNGM5NmIwY2E1ZTIwOWI0MzkwYyJ9"
+          "resource": "repo://src/app/(frontend)/site-data.ts#L120-L125",
+          "version": "repo-lines-v1:sha256:71a62da07ad2000bf883dc8ce10d2cf6180554ed08a65380f9d9262ce5da3e1a:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmM5Nzg5MWY1MWJmNTkyNDU0MDMxNjE0MThkYjNkODI4NThhNWQ1YmQ0ZDg1NDc4ZTU2NTUyYmM0NWUzZTM4ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjE4NzdjN2NiMzUxZjEzZDIxY2UxNmNlOTY4MjgwZmM3M2Q3OTRkNGI2Y2VhOWY4OTcwMGUzNmRkMGRiOGJiNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDJlMGEwMGIxZDVjZjRjNDZjMDUxN2ZlODQ2MTU0ZDRkMDVkODg5MDE2ZWViMjMxNmJhODVlOWQxODk3MTEyMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmRlMzdmMDNkMzcxZGU2MzRlY2FhMDdhMzE2MTJiNWJhZjAzOTE1ZjllZGYyNGM5NmIwY2E1ZTIwOWI0MzkwYyJ9"
         },
         {
           "resource": "repo://src/lib/site-copy/cache.ts#L1-L6",
@@ -211,8 +211,8 @@
       "statement": "readNavigation reads the navigation global as a visitor with draft false, populating the featured guides' name, egg and item, and loadNavigation caches it under the site-copy and dofus-guides tags.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/site-data.ts#L77-L84",
-          "version": "repo-lines-v1:sha256:83526860387e9d65e16e420831b4de6d46b625a2e64fdcc2a2655a6d3fa3fccb:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmNlYTU1YzVjMzFjOTg0ZjM4YTJhYjk1NmY1OWI4Yzg0ZWY5YWM3MDQ3MWE5MTg2Nzc4NWQxY2RhNmRhMTYwNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTM1ZDY3YThiZjk1MjhlNzdiZjMyYWU1NzY2NWNhZjhiNzI3OGRiZTU3MjE0YWZjYWZiMTQ2M2NjZDU5YWU4ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDgyMjAxZTVmOTcwZTE5MGVkOGIyMTQyOGRkODQzMGE5M2NjODJjYWE4YjNkNzExMGE3ZmJiMjY2N2MyYjAxZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWRiN2JlZTM4NDkzNTgxYWZiY2M4ZDQzYjgxNGNhODU3NTFiOGQ3NWYzODMwYTk2MDY5OTNlYTU1YTgyN2EwMiJ9"
+          "resource": "repo://src/app/(frontend)/site-data.ts#L127-L134",
+          "version": "repo-lines-v1:sha256:f00dcdc05598a481c178998d3678126812a482667cec008606b421c77acdeb31:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDQyMDU4NGMwNTI0MGI5MDUxZDRiYzAwNmY5YjhhYmEzZjI2ZDgyZjUxZjUyMTllNGFkYTBjYWJlODVlMTMzOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmFmYmEwNTI3YzM5NTNjNGI2ZTBlNWI1NzM5YmE4MzYxMmY4MDUzYmNkYzk0NjY3MzAxOTNjZDFkNTkwYjQwOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWIwNzAzODk4ZjQzODU1Nzk1MDc4MGU4ZmIwZDI4NDI1ZTVlMTViZDM2MzMzMTA5ZTMxMTA4NTQ0ODdlZDZiZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWExNTRmYjVjY2UyNzE0ZjU0NTNmNTBlMjQ4NzEzZjI1NDc2YjQ5MGFmMjg3NTFlOWIwM2E5MGYyYTUyNWE3OCJ9"
         },
         {
           "resource": "repo://src/lib/site-copy/queries.ts#L23-L40",
@@ -481,6 +481,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-30T09:00:23.929Z"
+    "at": "2026-12-31T09:00:22.370Z"
   }
 }

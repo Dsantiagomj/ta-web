@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:1445fcc6bb9e0f2026268c8cd5f50aa4e8715f1e7ad5f95c35b0e314c868f588",
+  "pageVersion": "sha256:ca099cb56cf204b8cf2703af09ee4092f00ca7312700a45e9757b839d751b6e3",
   "claims": [
     {
       "id": "claim_b918f6d1cc124cf385437a508e649e6b",
@@ -451,8 +451,8 @@
       "statement": ".env.example documents the member account variables: MEMBERS_ENABLED turns /api/auth, /api/me and /api/progress on only when it is 1, MEMBERS_BETA_EMAILS limits accounts to a list, MEMBERS_BETA turns the closed beta on with the panel's testers, NEXT_PUBLIC_TURNSTILE_SITE_KEY is the widget's public key, and BETTER_AUTH_SECRET, TURNSTILE_SECRET_KEY and EDGE_SECRET are required in production.",
       "evidence": [
         {
-          "resource": "repo://.env.example#L26-L94",
-          "version": "repo-lines-v1:sha256:76e98fe51d5c1cad05c401c5ab377f922b05f30d3c4132ddc0b109e7ba7be90a:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhNGZlNGJiM2IzZGE4ZGI4ZTIwYTg0OGJmNGMxMTA1ZTBkMDUxYjVhNmQ0NzI2ZGUxMTI4NzQzNzJlYjVmYmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1ZGZmYTg0NzUwOTAyNzIwZTk5ODQ2ZTBkYWFmZmEzMTVkNDU4YjUzNzMxZDdlMDFlZTcxMzZiMGZlNWMyMDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc1MmRiZDU1YzU0YWM2NjQzYjE1MDZlMDg2YjI0ZWM4NDM0MzhhNjMyNjIyOGRjM2YwN2FiNjMxMTVlYjVmNjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjYjNlMjVlNTM5NjM2N2Y4NzQ2NGEzZjc0OWVhNDRjNTg4N2RhY2E4NWYyZmQ5ZjIzZTNmNGYzODQ3OWFjYmMifQ"
+          "resource": "repo://.env.example#L26-L98",
+          "version": "repo-lines-v1:sha256:b3643fc39fdc11a366e400fe1be611229ee6c82f7f27760f422f8277a9965030:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhNGZlNGJiM2IzZGE4ZGI4ZTIwYTg0OGJmNGMxMTA1ZTBkMDUxYjVhNmQ0NzI2ZGUxMTI4NzQzNzJlYjVmYmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1ZGZmYTg0NzUwOTAyNzIwZTk5ODQ2ZTBkYWFmZmEzMTVkNDU4YjUzNzMxZDdlMDFlZTcxMzZiMGZlNWMyMDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc1MmRiZDU1YzU0YWM2NjQzYjE1MDZlMDg2YjI0ZWM4NDM0MzhhNjMyNjIyOGRjM2YwN2FiNjMxMTVlYjVmNjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjYjNlMjVlNTM5NjM2N2Y4NzQ2NGEzZjc0OWVhNDRjNTg4N2RhY2E4NWYyZmQ5ZjIzZTNmNGYzODQ3OWFjYmMifQ"
         }
       ]
     },
@@ -683,10 +683,24 @@
           "version": "repo-lines-v1:sha256:fc4e86ac82b1d355bc19a6f45cdbcac17318167969c33d0dab98e6256dc02f07:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmRhMGFlZWI5ZDdlZGU1MmY5MTJiNzhmMjk5ODEwNjdiY2M4MmM1NjQ0NWIzZTA3ZWI3MmUyNTg5ZTE1ZmFiMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDVmNDgxNGJjNTE1YjgyOGNlZjQxMDIyYTg3ZjQzOTRkYzE1NmM1MjAzNTFjZWQ3ZTM1N2UxMTBiZjE4ODgxMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmQ2NDRmNDIzNTU3NDcyZThiMDAwNDlmYjY2NzFjMzEyNzE4OTQxZjY5ZDAwMmQyMTE5NjRiZjg4ZTRjNDZmNSJ9"
         }
       ]
+    },
+    {
+      "id": "claim_bcb969d7459840f2aba15ffb9649f989",
+      "statement": ".env.example documents KOFI_WEBHOOK_TOKEN, the token of Ko-fi's donation notices sent to <origin>/api/apoyos/kofi: with it a donation from 4 euros gives 30 days of Premium, and empty, the route answers 404.",
+      "evidence": [
+        {
+          "resource": "repo://.env.example#L58-L60",
+          "version": "repo-lines-v1:sha256:685d61e6c1e02e4900b6ecaedd8277705af9561474fb83c7ed2fa2a678692bcf:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzZhYWE3NzkwZWMyMjM5YmY5YWZlZTMzMzU4ZDYyZTM3YjgyYjc5ZjlkZTYwM2M4NjVjMDczNzI5ZWRiYWYwNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGNjN2U2N2UyYzE4OWM3NzljMDZiZmI3NTAxNjNhNTkyNDk0ZTg1ODQwNjU5M2YxOWE4OWJlODNhZGMzMDBiOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTMwNjk4M2QzMDBhMmU4NTQ2MThhMDVhMzMwODYyZmI3ZmQ3ZGI1YzUwYWQ3ZDI1MjJiN2M2NjEwY2I5NTY4NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTQ5NTJmYjhlNDRhNjI1ZDkxOWUyZGRlYWZjOTc2NjBjMmQyODUyZmMzMmEyZTAxNmQ0MTliY2Q5NjYyMjllZSJ9"
+        },
+        {
+          "resource": "repo://.env.example#L93-L93",
+          "version": "repo-lines-v1:sha256:ea03c4b6679312af74acbdbf0760c79e9a43c8c91ee0b5f44ec4c26e107ce184:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWEwM2M0YjY2NzkzMTJhZjc0YWNiZGJmMDc2MGM3OWU5YTQzYzhjOTFlZTBiNWY0NGVjNGMyNmUxMDdjZTE4NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWEwM2M0YjY2NzkzMTJhZjc0YWNiZGJmMDc2MGM3OWU5YTQzYzhjOTFlZTBiNWY0NGVjNGMyNmUxMDdjZTE4NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGIwNzEyZGUwNGM4MWE2OTNjNmUwNzFhZGU5MWIxYTg4YmJkNjc1MWUyZTk2MzFiNDI2MjEwMmI4YmUxNjg4NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDViNDdlYjZiOWY2OWFkYWFiMWNmOGI5YmI5MmJjNWMzM2VhMGZkMDVlMjkxMzgzZjU2M2QzOTM2NWUyMzQ3MiJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-30T09:00:23.929Z"
+    "at": "2026-12-31T09:00:22.370Z"
   }
 }

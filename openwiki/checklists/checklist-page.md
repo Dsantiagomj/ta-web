@@ -148,10 +148,10 @@ sources:
     resource: repo://tests/unit/checklist-prerequisite-card.test.ts
   - id: openwiki-source-61555a7ba595ee970c5606d9
     resource: repo://tests/unit/checklist-road-ui.test.tsx
-generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
+generated: { by: "claude-code", at: "2026-12-31T09:00:22.370Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-30T09:00:23.929Z
+    at: 2026-12-31T09:00:22.370Z
 ---
 
 # Checklist page
@@ -285,7 +285,7 @@ With a member session the progress UI also starts `character-ui.ts` («Progreso 
 
 ### Each checklist on its own without Premium
 
-Since this release, what is ticked in one checklist shows in the others only with Premium. The engine still works on a progress with one entry per quest; `progress-ui.ts` gives it the checklist's view instead (`apartView` in `src/lib/checklists/progress/apart.ts`) and wraps every change in `apart`, which writes what the checklist changed under keys of the form `<checklist ID>:<quest>`, so the same quest can be done in one checklist and not in another. A quest entry with no checklist (from a guide or an import) belongs to every checklist. `sharedUntil` (`shared-until.ts`) says until when the reader shared: `Infinity` while `<html>` carries `data-premium`, otherwise the later of `SHARED_FOR_ALL_UNTIL` (29 December 2026) and the sharing date `/api/me` last gave, which `applyPremium` keeps under `SHARED_UNTIL_KEY`. Everything ticked before that date stays done in every checklist; leaving Premium removes nothing. A `MutationObserver` on `data-premium` repaints the checklist when `/api/me` answers after the page was painted. The reset, the backup restore and the legacy migration go through the same view. `tests/unit/shared-until.test.ts` checks the date against `CHANGELOG.md`: it must be the day after the release that ships the change, or later.
+Since this release, what is ticked in one checklist shows in the others only with Premium. The engine still works on a progress with one entry per quest; `progress-ui.ts` gives it the checklist's view instead (`apartView` in `src/lib/checklists/progress/apart.ts`) and wraps every change in `apart`, which writes what the checklist changed under keys of the form `<checklist ID>:<quest>`, so the same quest can be done in one checklist and not in another. A quest entry with no checklist (from a guide or an import) belongs to every checklist. `sharedUntil` (`shared-until.ts`) says until when the reader shared: `Infinity` while `<html>` carries `data-premium`, otherwise the later of `SHARED_FOR_ALL_UNTIL` (30 December 2026, 22:00 UTC, the day of v1.40.0, the release that ships the change) and the sharing date `/api/me` last gave, which `applyPremium` keeps under `SHARED_UNTIL_KEY`. Everything ticked before that date stays done in every checklist; leaving Premium removes nothing. Unticking a shared quest in one checklist leaves a removal mark under that checklist's key, which only it reads; `staysOff` decides whether the mark still hides the shared entry (a mark from before the last Premium no longer counts) and `offAt` dates it so it holds whatever the device's clock says. A `MutationObserver` on `data-premium` repaints the checklist when `/api/me` answers after the page was painted. The reset, the backup restore and the legacy migration go through the same view. `tests/unit/shared-until.test.ts` checks the date against `CHANGELOG.md`: the cut-off must fall after the start of the day of v1.40.0, the release that ships the change.
 
 «Deshacer» after ticking a quest is downloaded on demand (`undoPart`, through `onDemand`): it is prepared when the toast that offers it appears, and a failed download shows «No se pudo deshacer…».
 

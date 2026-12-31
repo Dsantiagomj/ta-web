@@ -3,9 +3,6 @@ type: feature
 title: World map, tiles and quest routes
 description: How the site draws the game's world maps. DofusDB world tiles cut by pnpm worlds:tiles into R2, the world table and tile levels, the shared fly-to camera, the quest route on guide pages, the achievement page map, the metalogros index map with its zone outlines, the import's night map and the checklists team map.
 tags: [frontend, world-map, tiles, routes, dofusdb, media, performance, achievements, checklists]
-verified:
-  - by: openwiki/0.4.3
-    at: 2026-12-30T09:00:23.929Z
 sources:
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
@@ -17,10 +14,14 @@ sources:
     resource: repo://scripts/dofusdb-art.ts
   - id: openwiki-source-04ac5a05fe6bcbe380470ddf
     resource: repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx
+  - id: openwiki-source-9b923b1b94b0a51e3bba4f7f
+    resource: repo://src/components/achievement/metalogros-cities.ts
   - id: openwiki-source-4a7e6e714b8e64d342742363
     resource: repo://src/components/achievement/metalogros-live.ts
   - id: openwiki-source-d74cb241ed83e9ac1b4fe841
     resource: repo://src/components/achievement/metalogros-map.ts
+  - id: openwiki-source-b8e52bc64cf2890509532ce9
+    resource: repo://src/components/achievement/MetalogrosIndex.tsx
   - id: openwiki-source-0391870516225da61a963c2c
     resource: repo://src/components/achievement/MetalogrosIsland.tsx
   - id: openwiki-source-ab0e939ef6e1fc2ca6b057eb
@@ -45,6 +46,8 @@ sources:
     resource: repo://src/lib/achievements/achievement-map.ts
   - id: openwiki-source-2e6b060ddd07656baa6c2221
     resource: repo://src/lib/achievements/map-stops.ts
+  - id: openwiki-source-f6377e07c852d684a158d250
+    resource: repo://src/lib/achievements/zone-areas.ts
   - id: openwiki-source-5cc799f7ddb2a69768629f18
     resource: repo://src/lib/achievements/zone-places.ts
   - id: openwiki-source-6e354d3636d58b9ac7f508ab
@@ -65,6 +68,8 @@ sources:
     resource: repo://src/lib/world-map/camera.ts
   - id: openwiki-source-4af9177ef2ad1493cff018f5
     resource: repo://tests/e2e/guia-ruta.spec.ts
+  - id: openwiki-source-cf2cbbdb1dcdabf3a2d7fb52
+    resource: repo://tests/e2e/metalogros.spec.ts
   - id: openwiki-source-9b9aa19981ab4e92bc16c5d6
     resource: repo://tests/integration/guide-route.test.ts
   - id: openwiki-source-ab3863f819d1bb256db0c0d2
@@ -85,7 +90,10 @@ sources:
     resource: repo://tests/unit/metalogros-load.test.tsx
   - id: openwiki-source-79f2d498d0839f503374095e
     resource: repo://tests/unit/world-map-camera.test.ts
-generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
+generated: { by: "claude-code", at: "2026-12-31T09:00:22.370Z" }
+verified:
+  - by: openwiki/0.4.3
+    at: 2026-12-31T09:00:22.370Z
 ---
 
 # World map, tiles and quest routes
@@ -125,19 +133,20 @@ A quest guide shows the route of its steps on the world map (see [Quest guide pa
 
 ## The achievement page map
 
-`achievementMap` (`src/lib/achievements/achievement-map.ts`) builds the map of an achievement page: it picks the world where most of its quests are, turns the quest stops (`mapStops` in `map-stops.ts`: one per distinct position, skipping subareas of other worlds, points outside the drawing and, on world 1, a 300-unit edge) into pins (NPC, boss, quest giver, place or dot) and legs between them, and returns null with no pins. Overlapping pins are resolved per viewport frame on the server. Near tiles are added only where the public base drawing is not sharp enough. `AchievementMap.tsx` renders it with no JavaScript, `aria-hidden` (the quest list carries the same information), with its sheet inlined like the route's; hovering a quest in the list highlights its pin through generated `:has()` rules. On world 1 the base image is the repository's world art, which can be the page's LCP. Without a map the page shows the zone's landscape, and with neither, nothing. See [Achievement page](../achievements/achievement-page.md).
+`achievementMap` (`src/lib/achievements/achievement-map.ts`) builds the map of an achievement page: it picks the world where most of its quests are, turns the quest stops (`mapStops` in `map-stops.ts`: one per distinct position, skipping subareas of other worlds, points outside the drawing and, on world 1, a 300-unit edge) into pins (NPC, boss, quest giver, place or dot) and legs between them, and returns null with no pins. Overlapping pins are resolved per viewport frame on the server. When the achievement's quests split into paths that share no quest (every quest has a path, there are at least two, and one giver does not hand them all), each path gets its own frame (`views`): a giver with quests on two paths gets a pin on each, the first path's frame is the default, and choosing another path in the quest list (`[data-seg='via']`) switches the CSS frame to its view through generated `:has()` rules (`viewSheet`), so the map moves to where that path happens. Near tiles are added only where the public base drawing is not sharp enough. `AchievementMap.tsx` renders it with no JavaScript, `aria-hidden` (the quest list carries the same information), with its sheet inlined like the route's; hovering a quest in the list highlights its pin through generated `:has()` rules. On world 1 the base image is the repository's world art, which can be the page's LCP. Without a map the page shows the zone's landscape, and with neither, nothing. See [Achievement page](../achievements/achievement-page.md).
 
 ## The metalogros map
 
-`/metalogros` renders on the server the base drawing of the Mundo de los Doce, an SVG layer and the character pins of each zone (`MetalogrosIndex.tsx`); each achievement's stops are computed with the same `mapStops`. `zone-places.ts` holds where each zone's character stands (`ZONE_FEET`), the camera view of each zone (`ZONE_VIEWS`) and the zones that have a world of their own (`ZONE_WORLDS`).
+`/metalogros` renders on the server the base drawing of the Mundo de los Doce, an SVG layer and the character pins of each zone (`MetalogrosIndex.tsx`); each achievement's stops are computed with the same `mapStops`. `zone-places.ts` holds where each zone's character stands (`ZONE_FEET`), the camera view of each zone (`ZONE_VIEWS`), the views of Bonta and Brakmar for the alignment zone's city picker (`CITY_VIEWS`) and the zones that have a world of their own (`ZONE_WORLDS`). On phones the title and search sit above the map but come after it in the HTML, so the page renders `<link rel="expect" href="#metalogros-st" blocking="render">`: the first paint waits until the list column's status line has arrived, and a half-loaded page never shows the map alone and then drops it down.
 
 The map code is not in the page's initial JavaScript: `MetalogrosIsland.tsx` imports `metalogros-live.ts` on the first gesture, or at once when the URL has a hash or the search field is filled, and a failed import is tried again on the next gesture. Then:
 
 - `metalogros-zones.ts` keeps the open zone in the URL hash and handles clicks, Escape, hover, focus and back navigation.
-- `metalogros-map.ts` fetches the zone outlines (`public/img/metalogros/contornos.json`, about 18 KB) at low priority after load, and an error leaves no outlines rather than breaking the map. The outlines draw the hover glow, a veil that darkens everything outside the open zone and the subzone names, placed without overlap. Opening a zone flies the camera there (`viewOf`: the zone's `ZONE_VIEWS` entry, else its portal, else the box around its stops); on arrival come its stops, names and, for a zone with its own world, its image. On phones the map follows the zone list as it scrolls.
+- `metalogros-map.ts` fetches the zone outlines (`public/img/metalogros/contornos.json`, about 18 KB) at low priority after load, and an error leaves no outlines rather than breaking the map. The outlines draw the hover glow, a veil that darkens everything outside the open zone and the subzone names, placed without overlap. Opening a zone flies the camera there (`viewOf`: for the zone with the city picker, the chosen city's `CITY_VIEWS` entry; else the zone's `ZONE_VIEWS` entry, else its portal, else the box around its stops); on arrival come its stops, names and, for a zone with its own world, its image. On phones the map follows the zone list as it scrolls.
+- `metalogros-cities.ts` wires the alignment zone's Bonta and Brakmar picker: the list switches with CSS, and each change tells the map, which flies to that city and shows the city's representative instead of the zone's portrait. The pick the reader makes is kept for the visit in session storage (`ta-web:metalogros-ciudad`) and restored on load, and achievement pages with the same picker restore it too (`city-memory.ts`, loaded by `PageEnhancements`).
 - The zone opening and closing runs inside a view transition of type `zona-entra` or `zona-vuelve`, and the search's filtering inside `zona-filtra` (see [Styles and shell](styles-and-shell.md#inside-a-page)).
 
-`node scripts/build-territories.ts` builds the outlines from DofusDB's `subareas`: a table in the script maps each zone to its subareas, and their cells are merged into one rounded SVG path per zone, with the subzone names and their positions; it throws on a DofusDB error or a zone without subareas or view. `scripts/build-metalogros-art.ts` crops the published tiles into the art of the zones that have their own world. See [Metalogros index](../achievements/metalogros-index.md).
+`node scripts/build-territories.ts` builds the outlines from DofusDB's `subareas`: each zone's subareas come from `src/lib/achievements/zone-areas.ts` (`ZONE_AREAS`, the game areas of each zone, and `ZONE_SUBAREAS`, the subareas Torre moves from one zone to another), which the metalogros index also uses to place guides that belong to no achievement; zones with a map of their own (Dimensiones Divinas, Incarnam, La Fuente) are left out, and their cells are merged into one rounded SVG path per zone, with the subzone names and their positions; it throws on a DofusDB error or a zone without subareas or view. `scripts/build-metalogros-art.ts` crops the published tiles into the art of the zones that have their own world. See [Metalogros index](../achievements/metalogros-index.md).
 
 ## The import's night map
 
@@ -151,10 +160,10 @@ The checklists index's «¿Con quién juegas?» section (`src/components/checkli
 
 - `tests/unit/guide-worlds.test.ts` (positions, levels, tile formats) and `tests/unit/world-map-camera.test.ts` (flights and their duration).
 - `tests/unit/guide-route.test.ts` (`routeSteps`, `guideRoute`), `tests/unit/guide-route-view.test.ts` and `tests/unit/quest-route.test.tsx`; `tests/integration/guide-route.test.ts` reads a route from Payload with `readGuideRoute`.
-- `tests/unit/achievement-map.test.ts`, and `tests/unit/achievement-map-stops.test.ts`, which also checks that the outline file's zones are exactly the `ZONE_VIEWS` ones.
+- `tests/unit/achievement-map.test.ts` (including one frame per path when the paths share no quest, a giver on two paths shown on each, and one frame when they share quests or one giver hands them all), and `tests/unit/achievement-map-stops.test.ts`, which also checks that the outline file's zones are exactly the `ZONE_VIEWS` ones.
 - `tests/unit/metalogros-island.test.tsx` and `tests/unit/metalogros-load.test.tsx` (the map code arriving only on the first gesture).
 - `tests/unit/dofus-import-map.test.ts` and `tests/unit/checklists-team.test.tsx` (`stepPlace`, `mapSpots`, the real team).
-- `tests/e2e/guia-ruta.spec.ts`: the camera following the step, the whole route, the phone order, reduced motion and the route without JavaScript. `tests/e2e/metalogros.spec.ts`: opening a zone, clicking its outline, phones, no JavaScript and axe. `tests/e2e/logro.spec.ts`: the achievement pins and the map `aria-hidden`. `tests/e2e/movimiento.spec.ts`: the map flying to a zone and back.
+- `tests/e2e/guia-ruta.spec.ts`: the camera following the step, the whole route, the phone order, reduced motion and the route without JavaScript. `tests/e2e/metalogros.spec.ts`: opening a zone, clicking its outline, phones (including no layout shift when the page arrives in halves), no JavaScript and axe. `tests/e2e/logro.spec.ts`: the achievement pins and the map `aria-hidden`. `tests/e2e/movimiento.spec.ts`: the map flying to a zone and back.
 - The tile and outline scripts have no tests.
 
 ## Related pages

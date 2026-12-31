@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:1a32cd4e2a8993f19ea03a7eab6a3e9c482751f793715ce09f145eb2ecd96ed6",
+  "pageVersion": "sha256:ca12742d01c3eec35550415dea646ddc5ad66cbc47ee7c578e9421bceb955fad",
   "claims": [
     {
       "id": "claim_764b0485963845c99d60b85472ceccba",
@@ -472,7 +472,7 @@
       "evidence": [
         {
           "resource": "repo://tests/e2e/sistema.spec.ts",
-          "version": "repo-file-v1:sha256:cde9f7818de38e7582947e5abc7fb985d2fca888808e1d958e9876d380ae3839"
+          "version": "repo-file-v1:sha256:0f990770cdf25c7234fdf5b96c553771afe6bcec089f92d89ee7b2b3e04101f3"
         }
       ]
     },
@@ -1373,12 +1373,8 @@
       "statement": "A third Playwright server, cuentasWebServer, runs a copy of the build on E2E_ACCOUNTS_PORT (default E2E_PORT + 6) as the only server with MEMBERS_ENABLED=1, with test-only secrets, Cloudflare's always-passing Turnstile test secret, no OAuth providers or Resend, and mail written to an outbox folder outside the repository.",
       "evidence": [
         {
-          "resource": "repo://playwright.config.ts#L14-L32",
-          "version": "repo-lines-v1:sha256:1aca1398bd9cd1a64ae30d404dd7e5856be623d19ae5049acdf576d6b9d1cf16:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2MjU5ODVkZmY4OTM5ZmU4NThmZmE3MDllMzlmNjY2ZDVmMjE1ZGI1OTJkNDc1YmJlZGZjNDU3NjVmMGQ4NjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM3MGQzYzk5NGRjZjZjNmYzZGZlYjI3MzE5MWIyYWVhNjcwYTlmMTFiYTFjNDQxNGIwNDIzMmQxOGY2OGViN2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4YWU4YzVlZDhmOGRlYWU5NjQyM2FiYjkwYWE4ZWNmYjEyMmM2NjNiZDgzM2U4OWM3NWM3NTkxMWZhOTY1NTUifQ"
-        },
-        {
-          "resource": "repo://tests/e2e/fixtures/cuentas-server.ts#L10-L77",
-          "version": "repo-lines-v1:sha256:d165e3277d84ee878c2ebb9744ed694ec19feb4d3f0901c9c65e9653fdac760a:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyYjE3MmU1MWYzYWVhOWRjNTNjYzI5MzU0MzM5OGQ1YTBlOWEwMWMwOWY4ZWVlOGJlMGQ2OWZhNDFiNDg1MGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA4ZWVjZjcyYmI5Zjc0NDBiODcyYTM4NDNiNGM3Y2NiZDI0Nzk0YjYyMzUwM2JjMTU0MzQzOGZjZjZhMGQ0NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://tests/e2e/fixtures/cuentas-server.ts#L10-L80",
+          "version": "repo-lines-v1:sha256:2805404f20bbd1a88b7632ae91fbe1ebcdfd10dc62dd4bc72df63af311e8fea9:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyYjE3MmU1MWYzYWVhOWRjNTNjYzI5MzU0MzM5OGQ1YTBlOWEwMWMwOWY4ZWVlOGJlMGQ2OWZhNDFiNDg1MGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA4ZWVjZjcyYmI5Zjc0NDBiODcyYTM4NDNiNGM3Y2NiZDI0Nzk0YjYyMzUwM2JjMTU0MzQzOGZjZjZhMGQ0NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -1510,7 +1506,7 @@
         },
         {
           "resource": "repo://tests/unit/member-entitlements.test.ts",
-          "version": "repo-file-v1:sha256:ce498a499b56cc9888d976741ecc7a8da8a62e6b061420ea92543ef31bcd36c8"
+          "version": "repo-file-v1:sha256:d6b482af9a3a693e5b4b987e2eba14e61f43cdca160cf072fd2d4fbd521c072d"
         },
         {
           "resource": "repo://tests/unit/member-flags.test.ts",
@@ -1590,7 +1586,7 @@
         },
         {
           "resource": "repo://tests/integration/member-account-data.test.ts",
-          "version": "repo-file-v1:sha256:6f4ed3c4d19256080bf65875d40c9715725015df3c2e971dcce3724e80211039"
+          "version": "repo-file-v1:sha256:f1a8b70d22b4b44a496cf3542e907840d19d4b2bc65270715f33648366e72d95"
         },
         {
           "resource": "repo://tests/integration/member-avatar.test.ts",
@@ -1792,7 +1788,7 @@
         },
         {
           "resource": "repo://tests/unit/quest-end-card.test.tsx",
-          "version": "repo-file-v1:sha256:358e3c60abba5c324b98e2f38bdbf66fb2e0d0d0e59ba1f357a0c61f76a18930"
+          "version": "repo-file-v1:sha256:1f9f8e397a420f3fb851602f3672ccae277637cc713dadaf2caeb84b141b6517"
         }
       ]
     },
@@ -2011,8 +2007,8 @@
       "statement": "The E2E members server alone turns on the notice board and the soul trades and disables the Christmas sign-up gift so a new account is free whatever the date.",
       "evidence": [
         {
-          "resource": "repo://tests/e2e/fixtures/cuentas-server.ts#L50-L60",
-          "version": "repo-lines-v1:sha256:0db8525e932f7ac8a1c0ff689f998356bb79be0d475a527e38c45c8fb103092e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3Mzc4MzkwNzIwZWY1YTQ0NGIwYzg2YWYyZTdkM2Q0YmZjNGM4YzE4ZjQzNjU1N2I0OWE2MzUzZjcwZTkyYjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExMTM1ZjIyNjRiYWZkM2E3ZDE1ZDE0ZjQ1MjBiMjhkNjA1MzQyNDI2MzVjZjQ2ZGMyODM0MzM2ODhlOTg3YzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjliMGFkYjNmNDFjOTQ0MWE3ZWNlYmY2YzU1YzIzMTQzYTYwYWE3MDNiMGNmYzhmMjQ5N2QwM2U0OGE2MTg3ZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5MTBhZmQ2MjhlZWUzNWE3OWIzOWI2ZmM1MDlkM2U2MTA3MjhmZTQ1MjI3NDk4Y2MwOTQ3MWEwYzAyYWU5MGIifQ"
+          "resource": "repo://tests/e2e/fixtures/cuentas-server.ts#L50-L61",
+          "version": "repo-lines-v1:sha256:c7ace7f20e41b584e729010e30017e69f0ccde4b42d89162e1cb3414afc0d39f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2Yjc4MzZlNjE3MzQxYjYxNDAzMzc1ODU5MmZiMzI1NjNiY2U5MmU4ZDdhM2M1ZDk0MGFlODQ1MWQ5YzhmMTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExMTM1ZjIyNjRiYWZkM2E3ZDE1ZDE0ZjQ1MjBiMjhkNjA1MzQyNDI2MzVjZjQ2ZGMyODM0MzM2ODhlOTg3YzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxZDlmMzdkYmI5MDYzMjA4NTZkMTcyNWJlYWM2OTk1M2EyOTkyMDZiMTNkMDg0OTkwYzEyMzA2ZDViYjJkNmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyOWU2ZTQzNjYzNTQzNzlkZjAxMDdhYjBmMzE0MTVhODY4M2ZkYTU3NzVlNTQ1ZWI5MmIxNDFiMDcwNWIzMDcifQ"
         }
       ]
     },
@@ -2176,7 +2172,7 @@
         },
         {
           "resource": "repo://tests/unit/achievement-map.test.ts#L45-L260",
-          "version": "repo-lines-v1:sha256:09acd5aead37934454b8af275562ccde34b7b3119a3a4b3e8029269f0e6edb17:eyJzZWxlY3RlZExpbmVDb3VudCI6MjE2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwY2YwMzFlOWZmNzE2MDU4NmZhNjkyNmJiMzQyZmYxMjM4MjdkOTQ4MDVkMTE4MjY5NmIyODU1NjJhYjUzMzhhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3Y2VlMDZmZDMwOGQ2NTI4MGZjZDhkM2UzZmEwYjZmNzU1MzAzZTQ3YTFkMzdmZWY0OTRjYzFmM2M0ZGNlMjVlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "version": "repo-lines-v1:sha256:e00e25560d9687cabd42f74e29e463830d5352f3190f9cc9597bfc432847a003:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwY2YwMzFlOWZmNzE2MDU4NmZhNjkyNmJiMzQyZmYxMjM4MjdkOTQ4MDVkMTE4MjY5NmIyODU1NjJhYjUzMzhhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3Y2VlMDZmZDMwOGQ2NTI4MGZjZDhkM2UzZmEwYjZmNzU1MzAzZTQ3YTFkMzdmZWY0OTRjYzFmM2M0ZGNlMjVlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
           "resource": "repo://tests/unit/changelog-prs.test.ts#L46-L71",
@@ -2200,7 +2196,7 @@
         },
         {
           "resource": "repo://tests/unit/shared-until.test.ts#L23-L100",
-          "version": "repo-lines-v1:sha256:5c6453f7caf03a04238d0f50216c509a70c4a1d89d2b50fce8421c71f6339cc8:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3MjE3NDU2NGM4NjZhYWUyZTVlY2RiZmQxYzM3MDNlYjZlZDMzYTM4ZjI4OWFlY2E2N2Y3ZjBhOGExYmE2MjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjMmQ1NDZjODU4YjI1ZTM2YjhhN2Y3ODVmMGNlZjg2YTE4MWRiZjFkMTQ2Mjc0NTFlNzg0YTkzY2E5NmVlOWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:86cf241f337c44de1aacb8978993f30f6e990a5c62db5d896468eca95ee19108:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmNzIxNzQ1NjRjODY2YWFlMmU1ZWNkYmZkMWMzNzAzZWI2ZWQzM2EzOGYyODlhZWNhNjdmN2YwYThhMWJhNjI5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3YzJkNTQ2Yzg1OGIyNWUzNmI4YTdmNzg1ZjBjZWY4NmExODFkYmYxZDE0NjI3NDUxZTc4NGE5M2NhOTZlZTllIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
           "resource": "repo://tests/unit/world-map-camera.test.ts#L8-L49",
@@ -2247,10 +2243,78 @@
           "version": "repo-lines-v1:sha256:3f6d9510ff28fb45d2128bbaca106b9b84b6c3735c1054111880496e8c7daa85:eyJzZWxlY3RlZExpbmVDb3VudCI6ODUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1MTIyYmNiNGZlOTNmN2U4YzRjNDc2MDFiYTAwMTgzMDA3OTEwYjc3YTZmNjllZmY0OThhYjRiYWJlOTQwYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwZGUzZjhiNWNkODYzYjIwODJhODQ2NjAyODQ2ZjBjMDUxM2JjNDM0YjZiMmJiMDZhM2JkMTEyMmI3YmE0NmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_9d43dd7465694cffb3d0e93fb840554d",
+      "statement": "The accounts E2E server sets KOFI_WEBHOOK_TOKEN to a test-only token, and cuentas-apoyo.spec.ts posts Ko-fi notices with the account's copied code: 3.99 euros leaves the account free, the same 4-euro notice sent twice gives Premium once with the end date shown, and /premium leads to Suscripción through /entrar.",
+      "evidence": [
+        {
+          "resource": "repo://tests/e2e/cuentas-apoyo.spec.ts#L1-L62",
+          "version": "repo-lines-v1:sha256:c2527433ac5ed9ef08c5092e6fde8a1532f214acd2470718c9ed1ccf8837e0a6:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzZWZhNTUwYTQ1YjA2NTU3Y2U2MWRjZGY5ZTZkZmQ4ZWExZjA1OGFiMTA2ZTg5MWMwODFhODc5N2ZmMWE0MmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/e2e/fixtures/cuentas-server.ts#L18-L25",
+          "version": "repo-lines-v1:sha256:73132f2dcc0a2135a3fffa1661b4183522102d73a23bfe85fcce3ebf02534022:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjNkNWMzNDdiZTU5ZDg3M2FlYWRkMzNmYjIwNjFkMDk2Yjg1OGRhZGVhMDgyYTczOWIyMzRkMDJjMjRhZGM0ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzI5MjU2ODJiOWExYTA5NDMwM2U5ODQ4OWIyZGIxOTJkNmQwMWRhMjkwNGY2OTQ5NWMyNzI3M2NlYjA2YmVmOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmQ2ZWRiNTJkZDJhOTdiNmMwNjBlYjczNjYyNjNkM2NjYzU4MWFiZDFkNDE2Y2YzNzU5ZjYyZjJlMzc5YWFhYSJ9"
+        },
+        {
+          "resource": "repo://tests/e2e/fixtures/cuentas-server.ts#L60-L64",
+          "version": "repo-lines-v1:sha256:bb5c53d978d4b9dcd7548a52cd3569199f137773af2301fab3a79864574e444f:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDkwMGFhZmVmMzFiMjdiNWViNzMzNTliNjY5OWZlM2UyNTI3ZmJlN2QzYjhjYjVhMDkwOWIyOTU2OWQyZDgxZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjQzZWNmM2EzZmQwMDAzNDQ3OTg2MDkxMGQ2YjA2MGNlOWRjMmJiODVhOGM5ZDNjYTBlNTliYmUwZmQ2Y2M5MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmJhMGI1NjIzMzc1OTY1ZTdmMDhjNWQyMDY4ZmQ1ODA4MzY2MjQzYjExYTJjNmU5OGRjNmY4NzU0ZTBiNzJkNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWM0ZjViYWYzYWQ4MDA2NjVkZDMxNGQ3MDUyNThiMTJlZDUxMjAyMTE2OTE5MjBlY2RmNjEzZGM4ZTgzN2M5YiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_27dbb2f4231243b199b3a1ecc55c4c25",
+      "statement": "cuentas-hechas.spec.ts checks that the header's «Marcar como hecha» and the ending's button toggle together and that marking from the header does not move the content below it.",
+      "evidence": [
+        {
+          "resource": "repo://tests/e2e/cuentas-hechas.spec.ts#L34-L118",
+          "version": "repo-lines-v1:sha256:133e2e453358fd8dffb7ab72415d3d3db0eae68b4fc7485937cdb5b17bd9d6d6:eyJzZWxlY3RlZExpbmVDb3VudCI6ODUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliZDU3M2Q3ZjhiODMxN2VmMTE2OWY0NDZjYjNkNDBjYThjNWFmOTZmNzdmOGMyZjIxMzMxYjU0NzYzMjNhOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdkMWQwMGM2YzRhNjM2OTA4OWY5ZjVlYWUzZGU2ZGYyZTg1NTkyNWY2YzE1M2NkZjVmODUwZmNjNDJiMzFkMmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0ZmQzODc0OTdhNThjNTg1ZDQ0Zjg4ZWIwNjE0MzBlN2NkM2Q0NjZkMWJlMTNhZGRmYTg4NTdmNjJlYjJmZjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_20b4e950c8b44320869e48edd1fecd20",
+      "statement": "cuentas-metalogros.spec.ts checks that with Premium an achievement can be marked whole from its Metalogros zone and that «Ocultar los hechos» hides completed achievements, which the achievement page then opens with «Ocultar las hechas» on.",
+      "evidence": [
+        {
+          "resource": "repo://tests/e2e/cuentas-metalogros.spec.ts#L77-L128",
+          "version": "repo-lines-v1:sha256:b4cc120786c2cc780ea1d88ccabcad0df90776a51017af78f75208194ccf2d40:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0OTA5YTYyNjlkNjhmNGRiMWRjNmMzYWNjYjI5ZDAyNDNhOTQwMWRjMTRhMjE2ZTE0ZTViOTNmYmZlMmJjYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1M2RlODI0ZmE0ZWNlMDI5MjgyMjRiZTc2Y2E5ZTk2NDA2YWY4MWNjYWI4OGE2NjI1Y2M0MmNkMWZiM2ZiY2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzNWVkYzAyYzhjN2YxNGVlODhjNzg3NmIyY2RhMDczNzRiYjdkZWE2NzcxMDljMTE0NjQzZGQ4ZDFiOTg2YWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b814f532b1cc419aa8f35ea3b8527f25",
+      "statement": "The support-kofi integration tests run the Ko-fi webhook against Postgres, covering code and verified-email matching, repeated and concurrent notices, stacking, the minimum, refusals, waiting donations, the panel, refunds, retention, database failures and the data download.",
+      "evidence": [
+        {
+          "resource": "repo://tests/integration/support-kofi.test.ts#L110-L452",
+          "version": "repo-lines-v1:sha256:e5d32fe43089d10a4f4321e18fbe60e6d922009c4d9888084fbbcd20928c2fce:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiZmZjZWQxMzk0YzAxOWRlNGZmNzY3YzRlYjE5OTEyMGI1YWE1N2Y1NThjYTU3ZTQwNzk5YTBkNjg3NDg4MjczIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiODQxZmY4ZjZhYWU2NGQ4MTY4ODBhNTk1ZTFiOWQxZmE2ZmUxNDVjODljNGU2NDE5YjM2MmUzYTliZmFiOGZlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_e9b90c0a43b7491c9b25ff850c594d8b",
+      "statement": "legal-texts-migration.test.ts covers the Ko-fi sections added to the privacy policy and terms, publishing the privacy policy even when Torre changed the terms, and the minimum corrected to 4 euros only once.",
+      "evidence": [
+        {
+          "resource": "repo://tests/integration/legal-texts-migration.test.ts#L1304-L1446",
+          "version": "repo-lines-v1:sha256:5dd52914a6a1c8920378fd70ec0310b370d9805858ad93d351ad74551050abda:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjMGYyOTk3MjJlMWEyZWUxZDg4Y2I5OGJkN2EzM2YyOTZjMTI4OGY3YmRiZjhjMWI2MzgzOGQzMjNmY2IyMjc5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NTgwYjc2NTE4ZGFlOTc5ZmFlYmQwMjM2N2EyOTI5MmE1MGQ5NzYwOTIyNTFhMzhhNmNlMzA4ODBiYTQyODI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxZWYwYjlkYzJiNWUxYjlhYmVjYmYyZjEwMTVhNDUyM2NiMmE3NTFlZWQ4MjQ0MmEwYTcwODgwZmZjYWY5YmZmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_f4afda16830545a3ad1ceb0cfa16a49c",
+      "statement": "hidden-has-css.test.ts fails when a stylesheet hides rows by watching the hidden attribute from the whole page, the rule that froze Safari.",
+      "evidence": [
+        {
+          "resource": "repo://tests/unit/hidden-has-css.test.ts#L1-L30",
+          "version": "repo-lines-v1:sha256:e5d225334121167bfe3be607e4a4e79bee4645f26fd580272aff0315874529fc:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2OTI2NTU0ZTJjYWQ2NGVkY2RiNGE2ZWE4OWFiYTc5MGVmZjMwNGE4MmZiMGRiMWNhMzgwYTZlMTMxN2YyZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-30T09:00:23.929Z"
+    "at": "2026-12-31T09:00:22.370Z"
   }
 }

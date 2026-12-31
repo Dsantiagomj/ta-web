@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:92b3276cdddadc3ae400c49d7d5db8a0dc2aca258d8f25db602722b8eb861f9e",
+  "pageVersion": "sha256:ab71b129bf800d36ba500c00f25b639b0fb9755f04e25a194655a45f1354f64b",
   "claims": [
     {
       "id": "claim_0247357b3c684808a9b2deb68e08b516",
@@ -8,7 +8,7 @@
       "evidence": [
         {
           "resource": "repo://src/lib/news/news.json#L1-L40",
-          "version": "repo-lines-v1:sha256:9e9aad2c53a0a7913a596aaec5c156a226910dded234d688c78afbc811b2cfd5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjU2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhNmZiMDhmZGExYWNiOTU3YjYxMTZiZDM3ODExYTFmZTQxYTAxNjExYzA2MzFlZGJmNzg2ZDY4ODlhMjdhNTVjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJjNjk3MjJmZDFhODM0OTNkNDBjMzVhMDY5ZThkZjc5OGUwOTc0OGU0YTExN2JhYjdkMmQwY2E4OWY4YzNkY2IxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkNGZhODAxZGZiNDZkNTQzOTk1ODZlMzBjYWJjOWMxZGRjODQwN2JkMWVlYTZjMTUzZDQyOWQxMzEwMGE5ZTdiIn0"
+          "version": "repo-lines-v1:sha256:4a87ebc685db44edc82c3cfcc4f7bb76e55c2d07fc4fd00a384d7c88a8ae8230:eyJzZWxlY3RlZExpbmVDb3VudCI6MjkyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhNmZiMDhmZGExYWNiOTU3YjYxMTZiZDM3ODExYTFmZTQxYTAxNjExYzA2MzFlZGJmNzg2ZDY4ODlhMjdhNTVjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJjNjk3MjJmZDFhODM0OTNkNDBjMzVhMDY5ZThkZjc5OGUwOTc0OGU0YTExN2JhYjdkMmQwY2E4OWY4YzNkY2IxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkNGZhODAxZGZiNDZkNTQzOTk1ODZlMzBjYWJjOWMxZGRjODQwN2JkMWVlYTZjMTUzZDQyOWQxMzEwMGE5ZTdiIn0"
         },
         {
           "resource": "repo://src/lib/news/news.ts#L1-L53",
@@ -161,6 +161,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-30T09:00:23.929Z"
+    "at": "2026-12-31T09:00:22.370Z"
   }
 }

@@ -204,6 +204,12 @@ sources:
     resource: repo://src/migrations/20261229_221733_index_checklists_lead.ts
   - id: openwiki-source-ea7c4ad526c9ee835c7a1899
     resource: repo://src/migrations/20261230_020000_legal_texts_dofus_way.ts
+  - id: openwiki-source-59aa4033d810dcfe9dd06cc4
+    resource: repo://src/migrations/20261230_144422_member_support.ts
+  - id: openwiki-source-1b89b7bc08db995e53ce9be6
+    resource: repo://src/migrations/20261230_150000_legal_texts_support.ts
+  - id: openwiki-source-7d2360a0366e191c9549a638
+    resource: repo://src/migrations/20261230_200000_legal_texts_support_minimum.ts
   - id: openwiki-source-c306fbe28866186a2df852b4
     resource: repo://src/migrations/index.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
@@ -230,10 +236,10 @@ sources:
     resource: repo://tests/unit/railway-config.test.ts
   - id: openwiki-source-3cc3bac17c893a0f803fb3a1
     resource: repo://tests/unit/wait-for-database.test.ts
-generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
+generated: { by: "claude-code", at: "2026-12-31T09:00:22.370Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-30T09:00:23.929Z
+    at: 2026-12-31T09:00:22.370Z
 ---
 
 # Database and migrations
@@ -302,7 +308,7 @@ This means E2E and CI exercise the same path as production: an empty database pl
 
 ## Migrations
 
-Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`. Each has a `.ts` file with `up` and `down` (raw SQL through `db.execute(sql\`…\`)`). Payload also writes a `.json` snapshot of the schema next to each new migration, but it only reads the newest one to compute the next diff, so the repository keeps only that one: `pnpm migrate:create` (`scripts/create-migration.ts`) runs `payload migrate:create` and then `pruneMigrationSnapshots` (`scripts/migration-snapshots.ts`) deletes every older snapshot. `tests/unit/migration-snapshots.test.ts` fails with more than one snapshot (two branches that each created a migration: the second drops its own, rebases and creates it again), and `tests/integration/migration-snapshot.test.ts` runs the same Drizzle Kit diff as `migrate:create` between the snapshot and the code's schema and expects it to be empty. There are one hundred and seventeen migrations today:
+Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`. Each has a `.ts` file with `up` and `down` (raw SQL through `db.execute(sql\`…\`)`). Payload also writes a `.json` snapshot of the schema next to each new migration, but it only reads the newest one to compute the next diff, so the repository keeps only that one: `pnpm migrate:create` (`scripts/create-migration.ts`) runs `payload migrate:create` and then `pruneMigrationSnapshots` (`scripts/migration-snapshots.ts`) deletes every older snapshot. `tests/unit/migration-snapshots.test.ts` fails with more than one snapshot (two branches that each created a migration: the second drops its own, rebases and creates it again), and `tests/integration/migration-snapshot.test.ts` runs the same Drizzle Kit diff as `migrate:create` between the snapshot and the code's schema and expects it to be empty. There are one hundred and twenty migrations today:
 
 - `20261103_030359_initial` creates the `users`, `users_sessions`, `media`, `media_variants`, `media_locales` and Payload system tables (`payload_kv`, `payload_locked_documents`, `payload_preferences`, `payload_migrations` and their relation tables).
 - `20261104_070541_quests` adds the [quests collection](../cms/collections.md): `quests` with a unique index on `dofus_id`, `quests_locales`, `quests_rels` (for `prerequisites`), `quests_start_positions` and `quests_start_positions_locales`, plus a `quests_id` column on `payload_locked_documents_rels`. Its `down` drops all of them. It does not drop the `payload_locked_documents_rels_quests_fk` constraint separately, because `DROP TABLE "quests" CASCADE` already removes it and a second drop would make the rollback fail.
@@ -398,6 +404,8 @@ Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`
   - `20261229_154939_guide_route_data`: the `enum_quests_repeats` type (`daily`, `weekly`) with the nullable `quests.repeats` column, and the numeric `subareas.world_id`; `20261229_163542_subarea_positions` adds the `subareas.positions` text column. Both feed the world map and guide routes (see [World map and routes](../frontend/world-map-and-routes.md)); each `down` drops what its `up` added.
   - `20261229_160000_navegacion_herramientas`: renames the saved Comunidad row of «Navegación» to «Herramientas», changing its label, title and phrase only where they still hold the old built-in text; its `down` restores them.
   - `20261229_173000_legal_texts_almanax_row`, `20261229_210000_legal_texts_shared_until` and `20261230_020000_legal_texts_dofus_way`: content only, like the other legal text migrations: the Almanax offering list row, now that the list is no longer Premium, how long the checklists of someone who had Premium were synced, and the opened path of a Dofus guide stored in the browser.
+  - `20261230_144422_member_support`: the `member_support_payment` and `member_support_link` tables described below, with their indexes; its `down` drops both.
+  - `20261230_150000_legal_texts_support` and `20261230_200000_legal_texts_support_minimum`: content only, like the other legal text migrations: the Ko-fi donations that give Premium in the privacy policy and the terms, then the 4-euro minimum in the terms (see [Ko-fi support](../members/kofi-support.md)).
 
 ### Member account tables
 
@@ -421,6 +429,7 @@ Member accounts are not Payload collections. Their tables are Drizzle definition
 - `member_progress_import`: one undoable progress import batch (UX-02), with its member and target profile (both cascading), `created_at` and `undone_at`, indexed by (`member_id`, `created_at`). `member_progress_import_row` holds, per batch, `kind` and `key` (the composite primary key with `import_id`, cascading with the batch), the `member_progress` row as it was before the batch first changed it (`prev_value`, `prev_at`, `prev_removed`, all null when there was no row) and the `new_at` the batch left; undoing restores only rows that still carry that `new_at`. See [Progress sync](../members/progress-sync.md).
 - `member_post`: one notice board post, deleted with its member and character, with its target (`target_kind`, `target_ref`, and `target_name` as it was when posted), the character's `server` and `level`, how many people it `needed`, `body`, `status` (`open` or `full`), `hidden_by` (`reports`, `moderator` or `author`) and `expires_at`, after which it is gone with no job. `member_post_person` lists who is in a post's conversation (the author and those who answered, each with the character they write as) with `joined_at` and `left_at`; `member_post_message` holds the messages; `member_post_report` one report per person and post or message; `member_mute` the people each member blocked on the board, by the character they were blocked through. See [Notice board](../members/notice-board.md).
 - `member_game`: one row per member, game and day (the composite primary key), cascading with the member, with the daily challenge's `round`, `misses`, `points`, whether it is still `open` and `moved_at`; the index on `day` serves the monthly ladder. See [Games and ladder](../members/games-and-ladder.md).
+- `member_support_payment`: one row per Ko-fi donation that arrives by webhook, unique on (`source`, `ref`) so the same notice twice is one row. `member_id` (cascading with the member) stays null until the payment has an account; `payer_key`, an HMAC of the payer's email, says whose it is, and a partial index on (`source`, `payer_key`) where `member_id` is null finds the payments waiting for an account. `payer_name` lets the panel recognise the payer and is erased when the Premium is given; `amount_cents`, `currency`, `paid_at`, and `keep_until`, after which an unclaimed payment is deleted. `member_support_link` holds each member's unique `code` for the Ko-fi message, keyed by and cascading with the member. See [Ko-fi support](../members/kofi-support.md).
 - `member_trade_list`: one row per character that offers its duplicate souls on its server, with no copy of the list (it comes from the `soul` counters in `member_progress`); `member_trade_hold` the duplicates a character keeps back. `member_trade` is one trade between two characters (`status`, whose `turn` it is, the current `round`, `expires_at` and `closed_at`); `member_trade_item` what each side gives in each round, earlier rounds kept; `member_trade_event` the conversation and each step; `member_trade_report` one report per person and trade or message, with `reviewed_at` once the panel looked at it; `member_trade_change` each soul counter change a confirmation made on the member's own character, so it can be undone. See [Soul trades](../members/soul-trades.md).
 
 Every migration must roll back cleanly: if a `down` fails, a bad deploy has no way back. `tests/integration/migrations.test.ts` checks this. It runs the Payload CLI, `pnpm payload migrate:down` and then `pnpm payload migrate`, against the integration database with `DATABASE_CONNECTION=direct`. `migrate:down` reverts the last batch, which in the test database is every migration, newest first, and `migrate` applies them again, so the database ends as it started; the test asserts the output names the latest migration (the last entry in `src/migrations/index.ts`). Before rolling back it saves a checklist with a segment and an achievement row that use enum values added by later migrations (a «Nota» segment, an achievement «Hasta una misión»), because reverting the migration that added a value must not fail on rows that use it. It uses the CLI because Payload imports migration files with Node, not Vitest. It avoids `migrate:refresh`, which in Payload 3.92 rolls back oldest first and fails. When a command fails, the test rethrows with the CLI's stdout and stderr so the Postgres error is visible. Starting the CLI twice can pass the suite's 30 s default on a loaded machine, so this test has its own 180 s timeout.

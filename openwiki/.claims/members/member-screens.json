@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:419e0523b87c7078f257f07eb6158d91b1cd9204d29f513329f5750f85f1e1e5",
+  "pageVersion": "sha256:3ad4de0290bd2da7ebf30da04b854b912ba833c34bc1101ea087fd532ae54be3",
   "claims": [
     {
       "id": "claim_50e2c1999e734d728b33b5abdd0a4b79",
@@ -160,15 +160,15 @@
     },
     {
       "id": "claim_8159da54f5e0465ba260f2c6d0185d27",
-      "statement": "The data export is an allowlist JSON download (format version 7), served by POST /api/cuenta/exportar only with the emailed export code, with the member, picture, linked providers without tokens, sessions, characters with progress, the account's step notes, saved guides, the browsers the member used without their HMACs, entitlements, comments, reports, the member's own checklist group memberships, their own notice board and soul trade data and their daily game challenges, never provider tokens, password hashes, session tokens or what others wrote.",
+      "statement": "The data export is an allowlist JSON download (format version 7), served by POST /api/cuenta/exportar only with the emailed export code, with the member, picture, linked providers without tokens, sessions, characters with progress, the account's step notes, saved guides, the browsers the member used without their HMACs, entitlements, the Ko-fi support code and the donations given to the member, comments, reports, the member's own checklist group memberships, their own notice board and soul trade data and their daily game challenges, never provider tokens, password hashes, session tokens or what others wrote.",
       "evidence": [
         {
-          "resource": "repo://src/lib/members/account-data.ts#L1-L181",
-          "version": "repo-lines-v1:sha256:51ca37f0cc9aa825411f146752ab13a9bc8959cb3a566491be8aa5ce64db8d54:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ZWIyNjA5OWEwZGM4ZGUzOGI1MWJlZGUxZDAyOTQzYjRjNWI3YzU0NWEwMDY5MDc2NjYyMjc3NzdlMjA1MmFhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0N2ExNjU4ZjQ3ZDQwOGQ0ZmUxZWI3Mjk5YmM5OTRjNGMyMWQ0MTNiZDAzMzJmYjNjYTBkYTY2NzJlMTNmMzA5In0"
+          "resource": "repo://src/lib/members/account-data.ts#L1-L193",
+          "version": "repo-lines-v1:sha256:0cf2030f8de1cfe97b3fe3830238e2337d4e674f4dc2dd001e2eb95b3640b79d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTkzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ZWIyNjA5OWEwZGM4ZGUzOGI1MWJlZGUxZDAyOTQzYjRjNWI3YzU0NWEwMDY5MDc2NjYyMjc3NzdlMjA1MmFhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmMTZiODIxODI0ZmE4ZThjM2M4YWIxNjY0YmQzYWQxN2RlNDc0OGVlMmYwOGI5NTJhY2Y2MTAxMzE4N2UzMjAzIn0"
         },
         {
-          "resource": "repo://src/lib/members/account-data.ts#L186-L399",
-          "version": "repo-lines-v1:sha256:b255518c786a62125009a129317ef1f12c3895b7db73c526baf1fff59ab7a03c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjE0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyMjM3ODYwYjZiMjMzOWY1YzhiODU4ZmQxZDA4YTdjNGY1YzVhNmUwMzA1Y2ExOWM4YmM1YzM1YTYyNWJkZWU3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0YmE0ZGQzYzQwMTI3NDVhNjA1YzgyNTE4MTNiYjhjN2Q3YmU2YTQ1MGVkNjE3YmVlMzM1YTYzZjMwZTQ5ZDk4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiY2I4MjIwNGMwMDRlZDAwNzA0YTkzNmQyOGMxNTg5NDliMzI2YzQ2OGZlN2RlZWMyNWZkNzBmZjI0ZjFjNTRlIn0"
+          "resource": "repo://src/lib/members/account-data.ts#L199-L431",
+          "version": "repo-lines-v1:sha256:4f576267859088ca3011f1bc4e43abe5be9e24915e1a51fb0f86303ce1e52331:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyMjM3ODYwYjZiMjMzOWY1YzhiODU4ZmQxZDA4YTdjNGY1YzVhNmUwMzA1Y2ExOWM4YmM1YzM1YTYyNWJkZWU3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0YmE0ZGQzYzQwMTI3NDVhNjA1YzgyNTE4MTNiYjhjN2Q3YmU2YTQ1MGVkNjE3YmVlMzM1YTYzZjMwZTQ5ZDk4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiY2I4MjIwNGMwMDRlZDAwNzA0YTkzNmQyOGMxNTg5NDliMzI2YzQ2OGZlN2RlZWMyNWZkNzBmZjI0ZjFjNTRlIn0"
         },
         {
           "resource": "repo://src/lib/members/account-http.ts#L174-L199",
@@ -287,8 +287,8 @@
       "statement": "The /cuenta tabs are Resumen, Perfil, Personajes, Suscripción and Privacidad; Suscripción renders PlanCard with the account's plan and the free device limit, the identity card shows the plan as a PlanTag, and the Privacidad sessions card states the device limit with a PremiumLock line for non-Premium accounts.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/cuenta/(pestanas)/suscripcion/page.tsx#L1-L31",
-          "version": "repo-lines-v1:sha256:b450a3fd953234efc4910575c938fd582ad2f72500bdad8af5d43daf631b629d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyN2RkNmM4NWI4YTg3NDBiM2YzNTZjOWFkNWI4NTdjOGZlYTYzMDhlMzBmNjBhNDQzNGY4NzViOTVjMGUyNmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/app/(frontend)/cuenta/(pestanas)/suscripcion/page.tsx#L44-L63",
+          "version": "repo-lines-v1:sha256:937ca374824a1172dcec8eb15a9e1f8697f72c018f047bc5455c3b325f0cd20e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFhZDEwMzBlODQ0ZGYxNDU2YmVjYTQ3NDZiNmIwZDhlODdiMjgzNzAzNjIzMzYyNGFkN2QyOTgzMGQ2MzgzZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/components/members/identity/IdentityCard.tsx#L1-L53",
@@ -587,14 +587,40 @@
       "statement": "PlanCard shows the plan's name, a status tag and three facts (characters, devices at once and ads) with today's and the Premium value for free and lapsed accounts, then what Premium opens or already gives.",
       "evidence": [
         {
-          "resource": "repo://src/components/members/suscripcion/PlanCard.tsx#L93-L182",
-          "version": "repo-lines-v1:sha256:f3c66b8972bdbf1d1a634f57141a0f287c380fff483290326317b37320a582ea:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkNjQ0OTliYzcwYTU0MzAyMWI0YjgyNzdmNDA4NWM3YWMwOGQ3ZWFlMTFkMmQ3ZTM2MzAyYzgzNWVhNGJjNTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImExMGY4ZDAwNTMxYjJlZWYxZjI0ODFkYTgxMzM2OTE1ZGY5ZmZhYTkwYTUxMjYxZGJmMzhlZTE4MjkwMWFlYzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+          "resource": "repo://src/components/members/suscripcion/PlanCard.tsx#L94-L189",
+          "version": "repo-lines-v1:sha256:ed844ffc7f178ad300784dde1aee894b3a601b0a19c1ff16c63a0530a60f397a:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkNjQ0OTliYzcwYTU0MzAyMWI0YjgyNzdmNDA4NWM3YWMwOGQ3ZWFlMTFkMmQ3ZTM2MzAyYzgzNWVhNGJjNTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2OGI1ZDc4ZTg2NDIzYTBlYjljNTIyMDI2ZGVlNGVkN2ZkNWEyZDM1Yzk4NzI2OWZjYWM1ZjM5OGIyYzc2ZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8f3a33a79da54ac0a8347660228b6974",
+      "statement": "When Ko-fi donations are on, the Suscripción tab passes KofiSupport to PlanCard, which then shows the supported line without the button to /premium and renders the Ko-fi section with the member's code, a copy button, the Premium end date and the Ko-fi link right below the plan card.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/cuenta/(pestanas)/suscripcion/page.tsx#L26-L63",
+          "version": "repo-lines-v1:sha256:43e15c77d48bda569666de2019806f23c51651620e70b721f63420964b3879f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4ZDBiNTM4OTZlZmYwYTQ0ZDQzMjJhYjE4ODk1OTY5MjBkNWY1OWFlOGVjYjFkNDc0YzQ5ZmQyYTRkYTE0YWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjZGUzMDYxMjBiZTBjMmQxYjUyZGRmOWU3MDg2MzRmODljNzFlNDdjMTBlNDEwMThhODVjYTlmZGQ3OWNmMTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/components/members/suscripcion/CopyCode.tsx#L1-L21",
+          "version": "repo-lines-v1:sha256:1f3f07dccaceb434c37f30387c328573759a89b9f2c2bbd61adb97fe68b158c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NjRlMDBlYTU3ZWMzOWQ4OGZjM2Y2OTM0YzRiNzA5MWRiMDU2YTZjMmQ1YjExYTk3MTIzMDBkMDZmOGQyM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/components/members/suscripcion/KofiSupport.tsx#L8-L49",
+          "version": "repo-lines-v1:sha256:a04587c373bf1f8c839a99e51c9a871e9725ecf6e4ed3855e9ca2fe1830bcdb6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4MTc1MzFkOWNhYzdiZWY2YWIxNzA1MTJkNjRlN2RhYzRiYmFkMjQ0OWUzOTk2YzlhNjBiMTZjMjhhZWMyY2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/components/members/suscripcion/PlanCard.tsx#L88-L154",
+          "version": "repo-lines-v1:sha256:48a53e9aaeaa533146e3aa9bf2ff6121bab643709b8d445d6f69b7114b0dcf80:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxMGMwM2M1OWFjZDc3YjhmZWNhNThkYjI1OTMxMGYwZjk2Zjk1Mzc5MDY4ZmZiYzBiMmNmNDEwODY5ZWMyOGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyOTU1MzMyYmI1NmZkZGE3MWE1Y2M1NDBhYzAxMWVmM2Y5N2FkMTNmYTEyOWNkNmMwNjY4ZGI5NTk0ZTJkNTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNlNzlhYzkzZWVhNjE2NGU1OGNkZWMxOTRhM2Y5ODMwZjM3YTZjNjEzZjExYTUxZjkzMzA3Njk2ZDU1NjEyNjgifQ"
+        },
+        {
+          "resource": "repo://src/components/members/suscripcion/support-strings.ts#L1-L23",
+          "version": "repo-lines-v1:sha256:687b2f7502dc2326f3ffcb21da809e4e9438bd76c79b7e52b2d60d3d1c71e371:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5OTA5NTBlODk4YWY1M2JiYWNmZTBlNmMyOTQyNjVjYjhkNTUxZDNlYzIwNjEzNzE0Y2Y3ZWRiNWNmYjdkNjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3NWVkOTUyNDE5OWNmY2RjMjIyM2Y4NTczN2Q2NmNhYmEyNGM2OWU4Y2U3OWEwMTY1NWE2ZjVkYmQ1ZDllNjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-30T09:00:23.929Z"
+    "at": "2026-12-31T09:00:22.370Z"
   }
 }

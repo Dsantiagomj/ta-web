@@ -78,6 +78,8 @@ sources:
     resource: repo://src/lib/theme/mode-script.ts
   - id: openwiki-source-1ad069df7a453770f4cdef35
     resource: repo://tests/e2e/inicio.spec.ts
+  - id: openwiki-source-19cc7586a735dfddff60c63a
+    resource: repo://tests/unit/hidden-has-css.test.ts
   - id: openwiki-source-3e3179409ea49f06dbda4ea5
     resource: repo://tests/unit/home-hero.test.tsx
   - id: openwiki-source-c5fecf663ba0b41d5e883593
@@ -88,10 +90,10 @@ sources:
     resource: repo://tests/unit/home-world.test.ts
   - id: openwiki-source-a2796d58a6f59336ef40d234
     resource: repo://tests/unit/site-live.test.ts
-generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
+generated: { by: "claude-code", at: "2026-12-31T09:00:22.370Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-30T09:00:23.929Z
+    at: 2026-12-31T09:00:22.370Z
 ---
 
 # Home page
@@ -148,7 +150,7 @@ The hero's form is server-rendered by `Hero`: `role="search"`, its label and hel
 - **Groups.** The listbox is named "Resultados". With one group the options are listed directly; with more than one, `HeroOptions` (`HeroResults.tsx`) wraps each in a `role="group"` labelled by its title (Misiones, Logros, Metalogros, Guías de Dofus, Checklists, Páginas), the ARIA APG grouped-options pattern. Option ids run on across groups, so the arrow keys walk every option in the order shown. Groups go from best match to worst, quests first on a tie.
 - **Keyboard.** The arrows move the active option; Enter opens it, and Enter with nothing chosen opens the first result. Enter while a new list is still loading opens the first result for what was typed, not one from the old list. A typed query waits 90 ms before it is ranked; an arrow pressed in that window ranks it at once (`arrowItems`) and moves into the new list, so the keystroke is never lost. Esc closes, a second Esc clears, and a click outside closes. With Ctrl, Cmd or the middle button a result opens in a new tab.
 - **Errors.** If the index fails to load, the panel says so and the next focus retries.
-- **Mobile.** The field rises under the header and the panel fits in what is visible above the keyboard. Under 40rem the floating Ko-fi button sits where «Buscar» is, so it waits: an `IntersectionObserver` sets `data-past` on `.ask__field` once the field's bottom edge is above the Ko-fi's room, and `site.css` hides `.kofi-fab` until then and moves it away while the list is open; without JavaScript only the footer's Ko-fi remains there.
+- **Mobile.** The field rises under the header and the panel fits in what is visible above the keyboard. Under 40rem the floating Ko-fi button sits where «Buscar» is, so it waits: an `IntersectionObserver` sets `data-past` on `.ask__field` once the field's bottom edge is above the Ko-fi's room, and `site.css` hides `.kofi-fab` until then and moves it away while the list is open (it hides `.kofi-dock` while the field says `aria-expanded="true"`, rather than watching the list's `hidden`, because Safari would recompute the whole page each time a row is hidden); without JavaScript only the footer's Ko-fi remains there.
 
 `hero-search-strings.ts` (the field and option ids) is small on purpose and rides with the island; the result strings stay in the lazy chunk.
 
