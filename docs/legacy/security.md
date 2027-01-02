@@ -109,6 +109,17 @@ After the change, `pnpm audit` reports 2 advisories (1 moderate, 1 low) and `pnp
 | `basic-ftp` (via `@lhci/cli` > `proxy-agent` > `get-uri`, dev only) | 5.3.1 | 6.2.6 | `@lhci/cli` 0.16.0 to 0.16.1, which moves to proxy-agent 8. Closes [GHSA-5pm8-86m8-9m6r](https://github.com/advisories/GHSA-5pm8-86m8-9m6r), and GHSA-c475-qrg2-pj4r, accepted until then |
 | `semver` (via Babel, ESLint, `typescript-eslint` and `sharp`) | 6.3.1, 7.8.5 | 6.3.2, 7.8.6 | Lockfile only, inside the declared ranges. Closes [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6) |
 
+### Advisories closed on 2027-01-02
+
+`pnpm audit` reported 11 advisories, all in packages that run at build time, in development or in lint, none in what production serves. All four are overrides in `pnpm-workspace.yaml`; some versions are younger than the two-week rule, which security fixes override.
+
+| Package | Before | After | How |
+|---|---|---|---|
+| `glob` 14.x (via `@sentry/nextjs` > `@sentry/bundler-plugins`, build time) | 14.0.9 | 15.0.21 | Override scoped to `glob@14`. The plugins declare `^14`, which has no fixed release; 15.0.14 closes [GHSA-ph72-6qx5-m2gq](https://github.com/advisories/GHSA-ph72-6qx5-m2gq) and [GHSA-w4g8-mp59-hhc3](https://github.com/advisories/GHSA-w4g8-mp59-hhc3). They only call `glob()`, `escape` and `Ignore`. Drop it when the plugins declare glob 15 |
+| `minimatch` 10.x and 11.x (via `typescript-eslint` and `glob`) | 11.0.13 | 11.0.33 | The same override, `minimatch@10`, moved up; `glob` 15 brings the same version |
+| `ws` 8.x (via `payload`) | 8.23.1 | 8.23.4 | Override scoped to `ws@8`. Payload pins 8.23.1 and opens its WebSocket only in development. Drop it when Payload pins 8.23.4 or later |
+| `js-yaml` 4.x (via `payload` > `json-schema-to-typescript`, type generation) | 4.3.2 | 4.3.3 | Override scoped to `js-yaml@4`. Closes [GHSA-2xrw-5p2q-h55j](https://github.com/advisories/GHSA-2xrw-5p2q-h55j) |
+
 ### Accepted risks
 
 None since 2026-12-23: `pnpm audit` reports nothing. The last ones left the list like this:
