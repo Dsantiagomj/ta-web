@@ -2,7 +2,7 @@
 // con texto, una captura, un paso con coordenadas, un aviso y enlaces de Torre a su propia web
 // (a una página de aquí, a una que solo está en Squarespace y a una URL que aquí responde 410,
 // src/lib/site/site-links.ts); el aviso legal En preparación, que lleva a Squarespace; la
-// política de cookies publicada, para el pie; y un tutorial con una tabla larga (backlog D-02),
+// política de cookies publicada, con apartados, y los términos, para el pie y las pestañas; y un tutorial con una tabla larga (backlog D-02),
 // que en el móvil se desplaza de lado. Se siembra con
 // scripts/seed-e2e.ts sobre la base vacía de las pruebas, nunca sobre una real.
 import path from 'node:path'
@@ -41,7 +41,10 @@ export const seedPages = {
     title: 'Política de Cookies de torrentearcano.com',
     slug: 'politica-de-cookies',
     intro: 'En este sitio web utilizamos cookies.',
+    // Con apartados, para «En esta página» de los textos legales.
+    sections: ['1. Qué son las cookies', '2. Cuáles usamos', '3. Cómo borrarlas'],
   },
+  terms: { title: 'Términos de uso', slug: 'terminos', intro: 'Las reglas de esta web.' },
   tutorial: {
     title: 'Familiares para empezar',
     slug: 'tutorial-familiares',
@@ -139,6 +142,23 @@ const richText = (value: string) =>
     root: element('root', [element('paragraph', [text(value)], { textFormat: 0, textStyle: '' })]),
   }) as unknown as RichTextBlock['content']
 
+/** Una entrada y sus apartados, cada uno con texto de sobra para que la página se desplace. */
+const sectionsText = (intro: string, titles: readonly string[]) =>
+  ({
+    root: element('root', [
+      element('paragraph', [text(intro)], { textFormat: 0, textStyle: '' }),
+      ...titles.flatMap((title) => [
+        element('heading', [text(title)], { tag: 'h2' }),
+        ...Array.from({ length: 12 }, () =>
+          element('paragraph', [text(`${intro} `.repeat(6).trim())], {
+            textFormat: 0,
+            textStyle: '',
+          }),
+        ),
+      ]),
+    ]),
+  }) as unknown as RichTextBlock['content']
+
 /** Un párrafo con enlaces escritos (no internos), como los que trajo la importación. */
 const linksText = (lead: string, links: { name: string; url: string }[]) =>
   ({
@@ -169,7 +189,7 @@ async function upsert(payload: Payload, data: Record<string, unknown> & { slug: 
 }
 
 export async function seedPagesData(payload: Payload): Promise<void> {
-  const { emotes, emote, notice, cookies, tutorial } = seedPages
+  const { emotes, emote, notice, cookies, terms, tutorial } = seedPages
   const parent = await upsert(payload, {
     title: emotes.title,
     slug: emotes.slug,
@@ -229,7 +249,14 @@ export async function seedPagesData(payload: Payload): Promise<void> {
     title: cookies.title,
     slug: cookies.slug,
     state: 'published',
-    body: [{ blockType: 'richText', content: richText(cookies.intro) }],
+    body: [{ blockType: 'richText', content: sectionsText(cookies.intro, cookies.sections) }],
+  })
+
+  await upsert(payload, {
+    title: terms.title,
+    slug: terms.slug,
+    state: 'published',
+    body: [{ blockType: 'richText', content: richText(terms.intro) }],
   })
 
   await upsert(payload, {

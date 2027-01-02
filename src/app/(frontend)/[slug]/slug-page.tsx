@@ -42,7 +42,7 @@ import { withTitleLinks } from '@/lib/site/rich-title-links'
 import { withSiteLinks } from '@/lib/site/site-links'
 import { openGraphDefaults } from '@/lib/site-copy/metadata'
 
-import { loadLiveSlug, loadSiteSettings, loadTitleLinks } from '../site-data'
+import { loadLiveSlug, loadPageNav, loadSiteSettings, loadTitleLinks } from '../site-data'
 
 import { AchievementView } from './AchievementView'
 import { pageDetails, regenerateSoon } from './checklist-data'
@@ -204,7 +204,11 @@ export async function SlugContent({
     return (
       <>
         {article}
-        <SitePageView page={await titled(slug, site.page)} preview={site.preview} />
+        <SitePageView
+          page={await titled(slug, site.page)}
+          pages={await loadPageNav()}
+          preview={site.preview}
+        />
       </>
     )
   }

@@ -1,0 +1,140 @@
+/* Los textos legales (docs/agents/design/shell.md, Site page): las pestañas entre ellos y «En esta
+   página». Va en línea en su HTML: la ruta /<slug> ya pide las hojas que puede (AGENTS.md). */
+.lg-tabs {
+  position: relative;
+  margin-bottom: 1.75rem;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--color-line);
+  scrollbar-width: none;
+}
+
+.lg-tabs ul {
+  display: flex;
+  gap: 1.75rem;
+}
+
+.lg-tabs a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  color: var(--color-ink-2);
+  font: 600 1.0625rem/1 var(--font-ui);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.lg-tabs a:hover,
+.lg-tabs [aria-current] {
+  color: var(--color-ink);
+}
+
+.lg-tabs a:focus-visible {
+  outline-offset: -2px;
+}
+
+/* La raya de la pestaña abierta: al cambiar de página se desliza de una a otra. */
+.lg-tabs i {
+  position: absolute;
+  inset: auto 0 0;
+  height: 0.1875rem;
+  border-radius: 0.1875rem 0.1875rem 0 0;
+  background: var(--color-accent);
+  view-transition-name: legal-tab;
+}
+
+.lg-toc {
+  display: none;
+}
+
+.lg-fold {
+  margin: 1rem 0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+}
+
+.lg-fold summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3rem;
+  padding: 0 1rem;
+  color: var(--color-ink);
+  font: 700 1rem/1.3 var(--font-ui);
+}
+
+.lg-fold ol {
+  padding: 0 1rem 0.75rem;
+}
+
+.lg-fold a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-ink-2);
+  text-decoration: none;
+}
+
+@media (min-width: 72rem) {
+  .lg-fold {
+    display: none;
+  }
+
+  .lg-two {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    gap: 4rem;
+  }
+
+  .lg-toc {
+    position: sticky;
+    top: 5.5rem;
+    display: block;
+    align-self: start;
+    max-height: calc(100vh - 7rem);
+    overflow-y: auto;
+  }
+
+  .lg-toc p {
+    margin-bottom: 0.5rem;
+    color: var(--color-ink);
+    font: 700 1.0625rem/1.3 var(--font-ui);
+  }
+
+  .lg-toc a {
+    display: block;
+    padding: 0.4375rem 0.75rem;
+    border-radius: var(--radius-md);
+    color: var(--color-ink-2);
+    font: 500 0.9375rem/1.35 var(--font-ui);
+    text-decoration: none;
+    transition:
+      background-color var(--duration-base) var(--ease-standard),
+      color var(--duration-base) var(--ease-standard);
+  }
+
+  .lg-toc a:hover {
+    color: var(--color-ink);
+  }
+
+  .lg-toc [aria-current] {
+    background: var(--color-raised);
+    color: var(--color-ink);
+  }
+}
+
+@media (min-width: 72rem) and (pointer: coarse) {
+  .lg-toc a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+}
+
+@media print {
+  .lg-tabs,
+  .lg-toc,
+  .lg-fold {
+    display: none;
+  }
+}

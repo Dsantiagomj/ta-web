@@ -9,7 +9,7 @@ import { seedPages } from './seed/pages.ts'
 // scripts/seed-e2e.ts: «Emotes» y un emote suyo publicados, el aviso legal En preparación y
 // la política de cookies publicada.
 
-const { emotes, emote, notice, cookies } = seedPages
+const { emotes, emote, notice, cookies, terms } = seedPages
 
 test.describe('página suelta', () => {
   test('pinta las migas, el título y el cuerpo con los bloques de las guías', async ({ page }) => {
@@ -124,5 +124,61 @@ test.describe('página suelta', () => {
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
       .analyze()
     expect(results.violations.map(({ id }) => id)).toEqual([])
+  })
+})
+
+test.describe('texto legal', () => {
+  test('las pestañas llevan de uno a otro, solo a los que se abren aquí', async ({ page }) => {
+    await page.goto(`/${cookies.slug}`)
+    const tabs = page.getByRole('navigation', { name: 'Páginas legales' })
+    await expect(tabs.getByRole('link')).toHaveText(['Términos de uso', 'Cookies'])
+    await expect(tabs.getByRole('link', { name: 'Cookies' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    await tabs.getByRole('link', { name: 'Términos de uso' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: terms.title })).toBeVisible()
+    await expect(tabs.getByRole('link', { name: 'Términos de uso' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+  })
+
+  test('«En esta página» lleva a cada apartado y marca el que se lee', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto(`/${cookies.slug}`)
+    const index = page.getByRole('navigation', { name: 'En esta página' })
+    const link = (name: string) => index.getByRole('link', { name })
+    await expect(link('Qué son las cookies')).toHaveAttribute('aria-current', 'location')
+    await link('Cuáles usamos').click()
+    await expect(page.getByRole('heading', { name: cookies.sections[1] })).toBeInViewport()
+    await expect(link('Cuáles usamos')).toHaveAttribute('aria-current', 'location')
+    await expect(link('Qué son las cookies')).not.toHaveAttribute('aria-current')
+    await expect(index).toBeInViewport()
+  })
+
+  test('en un teléfono estrecho, la pestaña abierta entra en pantalla', async ({ page }) => {
+    await page.setViewportSize({ width: 220, height: 800 })
+    await page.goto(`/${cookies.slug}`)
+    const tabs = page.getByRole('navigation', { name: 'Páginas legales' })
+    await expect(tabs.getByRole('link', { name: 'Cookies' })).toBeInViewport({ ratio: 1 })
+  })
+
+  test('en el teléfono, «En esta página» se despliega bajo el título', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(`/${cookies.slug}`)
+    await expect(page.getByRole('navigation', { name: 'En esta página' })).toBeHidden()
+    const fold = page.locator('main details')
+    await fold.getByText('En esta página').click()
+    await fold.getByRole('link', { name: 'Cómo borrarlas' }).click()
+    await expect(page.getByRole('heading', { name: cookies.sections[2] })).toBeInViewport()
+  })
+
+  test('pasa axe WCAG 2.2 AA', async ({ page }) => {
+    await page.goto(`/${cookies.slug}`)
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze()
+    expect(results.violations).toEqual([])
   })
 })
