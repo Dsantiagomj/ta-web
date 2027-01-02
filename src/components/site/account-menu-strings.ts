@@ -1,5 +1,4 @@
-// Textos del menú de la cuenta abierto (DESIGN.md, Header account button). Aparte de
-// account-strings.ts, que baja en todas las páginas: estos bajan con el menú.
+// Textos que se descargan al abrir el menú de cuenta (DESIGN.md, Header account button).
 export const accountMenuStrings = {
   /** Bajo el nombre, el personaje principal y su servidor: «Kiwi · Draconiros». */
   character: (name: string, server: string | null) => (server ? `${name} · ${server}` : name),

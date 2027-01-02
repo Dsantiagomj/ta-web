@@ -5,7 +5,7 @@ import { type ComponentType, useEffect, useState } from 'react'
 import { getMe, subscribe } from '@/lib/site/me'
 
 import type { Member } from './account-member'
-import { accountStrings as s } from './account-strings'
+import { signInLabel } from './account-entry-strings'
 
 // El hueco del botón de cuenta en la cabecera. Este módulo va en el trozo de JavaScript que
 // cargan todas las páginas, así que es mínimo a propósito: ni `next/dynamic` ni `next/link`
@@ -59,7 +59,7 @@ export function AccountSlot({ mode }: { mode: 'beta' | 'on' }) {
     // páginas, y /entrar es dinámica, así que la navegación completa no pierde nada.
     // eslint-disable-next-line @next/next/no-html-link-for-pages
     <a className="acct-in" href="/entrar">
-      {s.signIn}
+      {signInLabel}
     </a>
   )
 }
