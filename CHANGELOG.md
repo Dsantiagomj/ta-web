@@ -6,6 +6,19 @@ Este archivo se pone al día al preparar un release, con `pnpm changelog <versi�
 
 ## Sin publicar
 
+## v1.40.2 (2027-01-02)
+
+Un release parcial sobre v1.40.1, desde la rama `release/v1.40.2`. El rediseño que ya está en `main` espera al 2.0.
+
+### Nuevo
+
+- **Premium con Ko-fi:** una donación mayor da más tiempo: 4 euros, 30 días; 10 euros, 90 días; 19 euros, 180 días, y 36 euros, 365 días. Los importes están en `SUPPORT_TIERS`. Dos migraciones: la columna `days` de `member_support` y el texto de los términos. Al quitar una donación devuelta solo se van los días que le quedaban ([#936](https://github.com/Dsantiagomj/ta-web/pull/936)).
+
+### Arreglos
+
+- **Progreso:** cambiar de personaje ya no se bloquea cuando el navegador guarda progreso sin importar: se aparta lo que falta en la cuenta ([#934](https://github.com/Dsantiagomj/ta-web/pull/934)).
+- **Mi equipo:** una misión desmarcada no vuelve a salir hecha en otro personaje, y «Deshacer» devuelve la misión que cada uno tenía a medias ([#934](https://github.com/Dsantiagomj/ta-web/pull/934)).
+
 ## v1.40.1 (2026-12-30)
 
 Un release parcial sobre v1.40.0, desde la rama `release/v1.40.1`. El rediseño que ya está en `main` espera al 2.0.
