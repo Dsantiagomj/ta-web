@@ -594,6 +594,18 @@ describe('con progreso que se dejó fuera de la cuenta (leftOut)', () => {
     expect(guest.gone).toBeUndefined()
   })
 
+  it('lo que la cuenta tiene igual con otra hora no se aparta', async () => {
+    const storage = await linLeftOut()
+    const p = readProgress(storage)
+    delete p.quests['50']
+    delete p.quests['51']
+    // El servidor recortó la hora de un reloj adelantado: allí es la de las 200.
+    p.quests['2'] = { o: 'done', at: 250 }
+    storage.setItem(PROGRESS_KEY, JSON.stringify(p))
+    expect(await switchCharacter('kiwi')).toBe('ok')
+    expect(readGuest(storage)).toBeNull()
+  })
+
   it.each(['profile=lin', 'profile=kiwi'])('si falla %s, no cambia ni aparta nada', async (url) => {
     const storage = await linLeftOut()
     const fetch = vi.mocked(
@@ -623,5 +635,21 @@ describe('con progreso que se dejó fuera de la cuenta (leftOut)', () => {
     expect(storage.getItem(PROGRESS_KEY)).toBe(before)
     expect(readState(storage)).toMatchObject({ profile: 'lin', leftOut: true })
     expect(storage.getItem(GUEST_KEY)).toBeNull()
+  })
+  it('si no puede apuntar a Kiwi ni devolver lo de Lin, lo apartado no se pierde', async () => {
+    const storage = await linLeftOut()
+    const setItem = storage.setItem.bind(storage)
+    let full = false
+    const spy = vi.spyOn(storage, 'setItem').mockImplementation((key: string, value: string) => {
+      full ||= key === STATE_KEY && value.includes('kiwi')
+      if (full && (key === STATE_KEY || key === PROGRESS_KEY)) {
+        throw new DOMException('lleno', 'QuotaExceededError')
+      }
+      setItem(key, value)
+    })
+    onTestFinished(() => spy.mockRestore())
+    expect(await switchCharacter('kiwi')).toBe('full')
+    const kept = { ...readGuest(storage)?.quests, ...readProgress(storage).quests }
+    expect(Object.keys(kept)).toEqual(expect.arrayContaining(['50', '51']))
   })
 })

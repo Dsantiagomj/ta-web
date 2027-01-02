@@ -18,7 +18,7 @@ import {
   type Progress,
 } from '@/lib/checklists/progress/store'
 
-import { changedEntries, fromEntries, type SyncEntry } from './entries'
+import { changedEntries, fromEntries, toEntries, type SyncEntry } from './entries'
 import { keepGuest } from './guest'
 import { clearQueue, readQueue, readState, writeState, type SyncStorage } from './queue'
 import { activeSync, relaunchSync, whileChanging } from './start'
@@ -48,16 +48,20 @@ export interface SwitchDeps {
   fetch?: FetchLike
 }
 
+const noTime = (entry: SyncEntry) => JSON.stringify({ ...entry, at: 0 })
+
 /**
  * Lo de `local` que la cuenta no tiene, con lo migrado. Lo que cada checklist guardó aparte pudo
- * juntarse ya en este navegador y no en la cuenta (join.ts): eso sí lo tiene.
+ * juntarse ya en este navegador y no en la cuenta (join.ts): eso sí lo tiene. Con otra hora, también:
+ * el servidor recorta las de un reloj adelantado.
  */
 function notIn(local: Progress, entries: SyncEntry[]): Progress {
   const account = fromEntries(entries)
-  const left = [account, joinAll(account)].reduce(
-    (rest, known) => fromEntries(changedEntries(known, mergeProgress(known, rest))),
-    local,
-  )
+  const left = [account, joinAll(account)].reduce((rest, known) => {
+    const has = new Set(toEntries(known).map(noTime))
+    const newer = changedEntries(known, mergeProgress(known, rest))
+    return fromEntries(newer.filter((entry) => !has.has(noTime(entry))))
+  }, local)
   return { ...left, migrated: local.migrated }
 }
 
@@ -145,8 +149,8 @@ async function change(id: string, deps: SwitchDeps): Promise<SwitchOutcome> {
     })
     // Lo mismo al revés: lo del nuevo se quedaría a nombre del que estaba. Vuelve lo de antes.
     if (!bound) {
-      updateProgress(storage, () => before, { other: true })
-      release()
+      // Si tampoco cabe, lo apartado es la única copia de lo que no se importó.
+      if (updateProgress(storage, () => before, { other: true })) release()
       return false
     }
     clearQueue(storage)
