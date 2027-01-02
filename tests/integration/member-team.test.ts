@@ -58,13 +58,13 @@ const deps = (): ProgressDeps => ({
 const get = (headers: Headers, query = '?q=1,2,3') =>
   handleTeamGet(new Request(`${ORIGIN}/api/equipo${query}`, { headers }), deps())
 
-const quest = (profileId: string, key: string, value: unknown, removed = false) =>
+const quest = (profileId: string, key: string, value: unknown, removed = false, at = NOW - 1000) =>
   payload.db.drizzle.insert(memberProgress).values({
     profileId,
     kind: 'quest',
     key,
     value,
-    at: NOW - 1000,
+    at,
     removed,
   })
 
@@ -163,9 +163,27 @@ describe('GET /api/equipo', () => {
     expect(response.headers.get('cache-control')).toBe('private, no-store')
     expect(await response.json()).toEqual({
       profiles: [
-        { id: first.id, done: ['1'] },
+        { id: first.id, done: ['1'], kept: { '3': { o: 2 } } },
         { id: second.profile.id, done: ['2', '3'] },
         { id: third.profile.id, done: ['2'] },
+      ],
+    })
+  })
+
+  it('una desmarcada después no vuelve a salir hecha por lo que guardó aparte una checklist', async () => {
+    const { id, headers } = await newMember(true)
+    const profile = await ensureDefaultProfile(id, payload.db.drizzle)
+    await quest(profile.id, '7:1', { o: 'done', by: { c: 7, s: 'a' } }, false, NOW - 5000)
+    await quest(profile.id, '1', { o: 'done' }, true, NOW - 1000)
+    // Hecha otra vez después de quitarla: vale.
+    await quest(profile.id, '2', { o: 'done' }, true, NOW - 5000)
+    await quest(profile.id, '7:2', { o: 'done', by: { c: 7, s: 'a' } }, false, NOW - 1000)
+    // La compartida que quitó la checklist que la marcó.
+    await quest(profile.id, '3', { o: 'done', by: { c: 7, s: 'a' } }, false, NOW - 5000)
+    await quest(profile.id, '7:3', { o: 'done' }, true, NOW - 1000)
+    expect(await (await get(headers)).json()).toEqual({
+      profiles: [
+        { id: profile.id, done: ['2'], kept: { '2': { o: 'done', by: { c: 7, s: 'a' } } } },
       ],
     })
   })
