@@ -15,8 +15,8 @@ export const DAY_MS = 24 * 60 * 60 * 1000
 export const SUPPORT_TIERS = [
   { cents: 400, days: SUPPORT_DAYS },
   { cents: 1000, days: 90 },
-  { cents: 1800, days: 180 },
-  { cents: 3200, days: 365 },
+  { cents: 1900, days: 180 },
+  { cents: 3600, days: 365 },
 ] as const
 const CURRENCY = 'EUR'
 

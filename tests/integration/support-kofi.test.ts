@@ -157,9 +157,9 @@ describe('POST /api/apoyos/kofi', () => {
   it.each([
     ['9.99', 60],
     ['10.00', 90],
-    ['18.00', 180],
-    ['32.00', 365],
-    ['36.00', 395],
+    ['19.00', 180],
+    ['36.00', 365],
+    ['40.00', 395],
   ])('con %s euros da %i días, y los apunta en el pago', async (amount, days) => {
     const { id, email } = await newMember()
     const data = notice({ email, amount })
@@ -287,7 +287,7 @@ describe('un apoyo sin cuenta', () => {
     const { id, email } = await newMember()
     const [pounds, euros] = [
       notice({ currency: 'GBP', amount: '9.00' }),
-      notice({ amount: '18.00' }),
+      notice({ amount: '19.00' }),
     ]
     const assign = async (data: typeof pounds, days?: number) => {
       const { id: paymentId } = (await paymentOf(data.kofi_transaction_id as string))!
@@ -392,7 +392,7 @@ describe('al quitar un apoyo devuelto', () => {
 
   it('uno largo a medio usar no se lleva lo que se pagó después', async () => {
     const { id, email } = await newMember()
-    await send(notice({ email, amount: '32.00' }))
+    await send(notice({ email, amount: '36.00' }))
     await send(notice({ email }), { now: after(300) })
     const [first] = await rightsOf(id)
 
@@ -404,7 +404,7 @@ describe('al quitar un apoyo devuelto', () => {
 
   it('se van los días que dio cada uno, también los de antes, que no los apuntaban', async () => {
     const { id, email } = await newMember()
-    const sent = ['4.00', '32.00', '10.00'].map((amount) => notice({ email, amount }))
+    const sent = ['4.00', '36.00', '10.00'].map((amount) => notice({ email, amount }))
     for (const data of sent) await send(data)
     await db()
       .update(memberSupportPayment)
