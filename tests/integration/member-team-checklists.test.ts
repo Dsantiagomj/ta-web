@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 
-import { eq, inArray } from '@payloadcms/db-postgres/drizzle'
+import { inArray } from '@payloadcms/db-postgres/drizzle'
 import { testUtils } from 'better-auth/plugins'
 import type { Payload } from 'payload'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -9,7 +9,7 @@ import type { PosterProgressModel } from '@/lib/checklists/poster-progress'
 import type { ChecklistRoutes } from '@/lib/checklists/routes'
 import { createMemberAuth } from '@/lib/members/auth'
 import { createProfile, ensureDefaultProfile } from '@/lib/members/profiles'
-import { member, memberEntitlement, memberProgress, memberRateLimit } from '@/lib/members/schema'
+import { member, memberEntitlement, memberProgress } from '@/lib/members/schema'
 import { handleTeamChecklistsGet } from '@/lib/members/team-checklists'
 
 import { startPayload } from './payload'
@@ -103,11 +103,6 @@ afterEach(() => {
 afterAll(async () => {
   if (created.length === 0) return
   await payload.db.drizzle.delete(member).where(inArray(member.id, created))
-  for (const id of created) {
-    await payload.db.drizzle
-      .delete(memberRateLimit)
-      .where(eq(memberRateLimit.key, `progress:${id}`))
-  }
 })
 
 describe('GET /api/equipo/checklists', () => {

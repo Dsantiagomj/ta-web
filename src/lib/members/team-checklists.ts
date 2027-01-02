@@ -12,7 +12,7 @@ import { reply } from '@/lib/http/reply'
 import { fromEntries } from '@/lib/progress-sync/entries'
 
 import { readEntries } from './progress'
-import { SHARED_LIMIT } from './rate-limit'
+import { SHARED_READS } from './rate-limit'
 import { memberRoute, type RouteDeps } from './route'
 import { memberProfile } from './schema'
 
@@ -59,7 +59,7 @@ export function handleTeamChecklistsGet(
   return memberRoute(
     request,
     deps,
-    { limit: SHARED_LIMIT, premium: true, invalid },
+    { limit: SHARED_READS, premium: true, invalid },
     async ({ db, memberId }) => {
       // Los de otra cuenta no salen, ni se dice que existen.
       const own = await db

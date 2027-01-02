@@ -5,11 +5,11 @@
 
 import { reply } from '@/lib/http/reply'
 
-import { SHARED_LIMIT } from './rate-limit'
+import { SHARED_READS } from './rate-limit'
 import { memberRoute, type RouteDeps } from './route'
 import { parseTeamQuery, readTeamProgress } from './team-progress'
 
-const RULES = { limit: SHARED_LIMIT, premium: true }
+const RULES = { limit: SHARED_READS, premium: true }
 
 export function handleTeamGet(request: Request, deps: RouteDeps = {}): Promise<Response> {
   return memberRoute(request, deps, RULES, async ({ db, memberId }) => {

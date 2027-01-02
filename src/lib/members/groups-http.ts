@@ -24,7 +24,7 @@ import {
   type JoinError,
 } from './groups'
 import { canWriteProfile, profileOf } from './profiles'
-import { SHARED_LIMIT } from './rate-limit'
+import { SHARED_LIMIT, SHARED_READS } from './rate-limit'
 import { memberRoute, type RouteDeps } from './route'
 
 export type GroupsDeps = RouteDeps & {
@@ -35,7 +35,7 @@ export type GroupsDeps = RouteDeps & {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 /** Un cuerpo de estas rutas son dos campos: 1 KiB sobra. */
 const MAX_BODY_BYTES = 1024
-const READ = { limit: SHARED_LIMIT }
+const READ = { limit: SHARED_READS }
 const WRITE = { origin: true, limit: SHARED_LIMIT }
 
 const notFound = () => reply(404, { error: 'not_found' })

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 
-import { count, eq, inArray, sql } from '@payloadcms/db-postgres/drizzle'
+import { count, eq, inArray, like, sql } from '@payloadcms/db-postgres/drizzle'
 import { testUtils } from 'better-auth/plugins'
 import type { Payload } from 'payload'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -16,7 +16,7 @@ import {
   type ProgressDeps,
 } from '@/lib/members/progress-http'
 import { MAX_BODY_BYTES, MAX_ENTRIES, MAX_ROWS_PER_PROFILE } from '@/lib/members/progress'
-import { SHARED_LIMIT } from '@/lib/members/rate-limit'
+import { SHARED_LIMIT, SHARED_READS } from '@/lib/members/rate-limit'
 import {
   member,
   memberEntitlement,
@@ -513,17 +513,30 @@ describe('POST /api/progress', () => {
     expect(blocked.status).toBe(429)
     expect(blocked.headers.get('cache-control')).toBe('private, no-store')
     expect(Number(blocked.headers.get('retry-after'))).toBeGreaterThan(0)
-    expect((await get(headers)).status).toBe(429)
+    // Las lecturas se cuentan aparte: quien gastó sus escrituras sigue viendo su progreso.
+    expect((await get(headers)).status).toBe(200)
 
     const later = { now: () => NOW + 61_000 }
     const reopened = await post(headers, { entries: [soul('1', 1)] }, {}, later)
     expect(reopened.status).toBe(200)
   })
 
-  it('cuenta GET y POST en la misma ventana', async () => {
-    const { headers } = await newMember()
-    for (let n = 0; n < SHARED_LIMIT.max; n += 1) expect((await get(headers)).status).toBe(200)
-    expect((await get(headers)).status).toBe(429)
+  it('con las lecturas agotadas responde 429 con Retry-After, sigue guardando y no escribe contadores de lectura', async () => {
+    const { headers, id } = await newMember()
+    for (let n = 0; n < SHARED_READS.max; n += 1) expect((await get(headers)).status).toBe(200)
+    const blocked = await get(headers)
+    expect(blocked.status).toBe(429)
+    expect(blocked.headers.get('cache-control')).toBe('private, no-store')
+    expect(blocked.headers.get('retry-after')).toBe('60')
+    const counters = () =>
+      payload.db.drizzle
+        .select({ key: memberRateLimit.key, count: memberRateLimit.count })
+        .from(memberRateLimit)
+        .where(like(memberRateLimit.key, `%:${id}`))
+    expect(await counters()).toEqual([])
+
+    expect((await post(headers, { entries: [soul('1', 1)] })).status).toBe(200)
+    expect(await counters()).toEqual([{ key: `progress:${id}`, count: 1 }])
   })
 })
 

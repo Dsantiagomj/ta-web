@@ -19,6 +19,7 @@ import {
   handleImportsPost,
   handleProgressGet,
   handleProgressPost,
+  type ProgressDeps,
 } from '@/lib/members/progress-http'
 import { member, memberEntitlement, memberProfile } from '@/lib/members/schema'
 import { handleSavedGuidePut } from '@/lib/saved-guides/http'
@@ -109,6 +110,21 @@ function request(headers: Headers, body: unknown, method = 'POST') {
 }
 
 const deps = () => ({ auth, db: payload.db.drizzle, env: ENV })
+
+/** La sesión de siempre, con la cuenta borrada justo después de leerla la primera vez. */
+function goneAfterSession(): NonNullable<ProgressDeps['auth']> {
+  return {
+    api: {
+      getSession: async (context) => {
+        const session = await auth.api.getSession(context)
+        if (session) {
+          await payload.db.drizzle.delete(member).where(eq(member.id, session.user.id))
+        }
+        return session
+      },
+    },
+  }
+}
 const guidePublished = async () => true
 const guides = async (ids: number[]) =>
   ids.map((id) => ({
@@ -129,7 +145,11 @@ const step = 'a'.repeat(24)
 
 const ROUTES: [string, (headers: Headers) => Promise<Response>][] = [
   ['crear un personaje', (h) => handleProfilePost(request(h, { name: 'Otro' }), deps())],
-  ['leer el progreso', (h) => handleProgressGet(request(h, null, 'GET'), deps())],
+  [
+    'leer el progreso',
+    // Leer no escribe ningún contador en la base: la cuenta desaparece al leer su sesión.
+    (h) => handleProgressGet(request(h, null, 'GET'), { ...deps(), auth: goneAfterSession() }),
+  ],
   [
     'guardar progreso',
     (h) =>
