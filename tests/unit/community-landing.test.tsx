@@ -32,7 +32,7 @@ afterEach(() => box.remove())
 describe.each(PAGES)('sin cuenta, $name', ({ Landing, rows }) => {
   // Como llega del servidor: la página pintada y su script, que se busca a sí mismo en el HTML.
   beforeEach(() => {
-    box.innerHTML = renderToStaticMarkup(<Landing other gift={false} />)
+    box.innerHTML = renderToStaticMarkup(<Landing other />)
     const script = box.querySelector('.cm-win script')!
     expect(script.textContent).toContain(sampleFunction)
     ;(new Function(`return ${sampleFunction}`)() as (panes: Element) => void)(
@@ -72,20 +72,12 @@ describe.each(PAGES)('sin cuenta, $name', ({ Landing, rows }) => {
 })
 
 describe('las páginas sin cuenta', () => {
-  it('con el regalo de Navidad abierto dicen que una cuenta nueva trae Premium; sin él, no', () => {
-    const text = 'todas las cuentas tienen Premium hasta el 31 de diciembre'
-    for (const { Landing } of PAGES) {
-      expect(renderToStaticMarkup(<Landing other gift />)).toContain(text)
-      expect(renderToStaticMarkup(<Landing other gift={false} />)).not.toContain('diciembre')
-    }
-  })
-
   it('no leen nada: ni la base, ni la cuenta, ni las rutas de los miembros', () => {
     const files = readdirSync(DIR).filter((name) => /\.tsx?$/.test(name))
     expect(files.length).toBeGreaterThan(3)
     for (const file of files) {
       const code = readFileSync(path.join(DIR, file), 'utf8')
-      expect(code, file).not.toMatch(/\bfetch\(|\/api\/|payload|\/lib\/(?!members\/gift)/)
+      expect(code, file).not.toMatch(/\bfetch\(|\/api\/|payload|\/lib\//)
     }
   })
 })

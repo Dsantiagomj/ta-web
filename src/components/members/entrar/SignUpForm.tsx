@@ -4,7 +4,6 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, type FormEvent, type Ref } from 'react'
 
-import { GiftLine } from '@/components/members/premium/GiftLine'
 import { SignUpConsent } from '@/components/site/SignUpConsent'
 import { track } from '@/lib/analytics/track'
 import { authStrings } from '@/lib/members/client/auth-strings'
@@ -31,8 +30,6 @@ interface SignUpFormProps {
   termsHref: string | null
   /** El tope diario de registros con correo ya se alcanzó (sign-up-cap.ts): sin formulario. */
   emailClosed?: boolean
-  /** El regalo de Navidad sigue abierto (src/lib/members/gift.ts). */
-  gift?: boolean
 }
 
 type Errors = { email?: string; password?: string; terms?: string }
@@ -46,7 +43,6 @@ export function SignUpForm({
   privacyHref,
   termsHref,
   emailClosed = false,
-  gift = false,
 }: SignUpFormProps) {
   const router = useRouter()
   const scene = useScene()
@@ -140,7 +136,6 @@ export function SignUpForm({
           {s.signUp.title}
         </h1>
         <p className="mb-lead">{destination ? s.signUp.leadFor(destination) : s.signUp.lead}</p>
-        {gift ? <GiftLine where="signUp" /> : null}
       </header>
       {beta ? <StatusNote>{s.betaNotice}</StatusNote> : null}
       {closed ? <ClosedNote ref={note} providers={providers} /> : null}

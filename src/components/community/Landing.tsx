@@ -4,7 +4,6 @@ import { BOARD_PATH } from '@/components/board/board-url'
 import { Stroke } from '@/components/board/icons'
 import { boardPageStrings } from '@/components/board/page-strings'
 import { ENTRAR, withNext } from '@/components/members/entrar/links'
-import { GiftLine } from '@/components/members/premium/GiftLine'
 import { pageSection } from '@/components/site/nav'
 import { StaticImg } from '@/components/site/StaticImg'
 import { tradesPageStrings } from '@/components/trades/page-strings'
@@ -69,14 +68,11 @@ const Can = ({ items, icon }: { items: readonly string[]; icon: string }) => (
 type LandingProps = {
   /** La otra página está encendida: se nombra al final. */
   other: boolean
-  /** El regalo de Navidad sigue abierto (src/lib/members/gift.ts): hoy una cuenta nueva trae Premium. */
-  gift: boolean
 }
 
 function Landing({
   which,
   other,
-  gift,
   children,
 }: LandingProps & { which: keyof typeof PAGES; children: ReactNode }) {
   const { title, lead, art, href } = PAGES[which]
@@ -116,7 +112,6 @@ function Landing({
           <Card className="cm-plan cm-plan--premium">
             <h3>{s.premium}</h3>
             <Can items={text.premium} icon={STAR} />
-            {gift && <GiftLine where="premium" />}
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- carga entera a propósito (DESIGN.md, Motion) */}
             <a className="cm-link" href="/premium">
               {s.seePremium}

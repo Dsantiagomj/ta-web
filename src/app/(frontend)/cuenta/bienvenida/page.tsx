@@ -4,7 +4,6 @@ import { redirect } from 'next/navigation'
 import { ImportOffer } from '@/components/members/personaje/ImportOffer'
 import { WelcomeEditor } from '@/components/members/personaje/WelcomeEditor'
 import { personajeStrings as s } from '@/components/members/personaje/personaje-strings'
-import { GiftLine } from '@/components/members/premium/GiftLine'
 import {
   hasCharacter,
   importOfferHref,
@@ -13,8 +12,6 @@ import {
 } from '@/lib/members/client/character'
 import { safeNextPath } from '@/lib/members/client/next-path'
 import { requireMember } from '@/lib/members/require-member'
-import { hasSignUpGift } from '@/lib/members/sign-up-gift'
-import { memberDb } from '@/lib/members/viewer'
 import { THEME_COOKIE, resolveTheme } from '@/lib/theme/theme'
 
 export const dynamic = 'force-dynamic'
@@ -44,7 +41,6 @@ export default async function BienvenidaPage({ searchParams }: Props) {
     return <ImportOffer character={created} next={next} theme={theme} />
   }
   const [profile] = account.profiles
-  const gift = await hasSignUpGift(await memberDb(), account.email, new Date())
   return (
     <main id="contenido" className="mb-hello">
       <WelcomeEditor
@@ -58,7 +54,6 @@ export default async function BienvenidaPage({ searchParams }: Props) {
           <p className="mb-eyebrow">{s.welcome.eyebrow}</p>
           <h1 className="mb-title">{s.welcome.title}</h1>
           <p className="mb-lead">{s.welcome.lead}</p>
-          {gift && <GiftLine where="welcome" />}
         </header>
       </WelcomeEditor>
     </main>

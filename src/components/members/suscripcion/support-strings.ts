@@ -1,7 +1,7 @@
 import type { MemberPlan } from '@/components/members/premium/PremiumLock'
 import { SUPPORT_TIERS } from '@/lib/support/rules'
 
-/** «29 de enero de 2027», con la hora de España, como el fin del regalo de Navidad. */
+/** «29 de enero de 2027», con la hora de España. */
 const day = new Intl.DateTimeFormat('es', { dateStyle: 'long', timeZone: 'Europe/Madrid' })
 
 /** «4 €» y «30 días»: lo que da cada importe (src/lib/support/rules.ts). */

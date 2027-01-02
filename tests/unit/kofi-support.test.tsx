@@ -96,11 +96,9 @@ describe('/premium con donaciones', () => {
     expect(host.textContent).not.toContain('¿Cuándo abre Premium?')
   })
 
-  it('con el regalo de Navidad, las tres tarjetas llevan a cómo seguir', () => {
-    const host = page({ giftEnds: new Date('2026-12-31') })
-    const cards = [...host.querySelectorAll('.pr__soon')]
-    expect(cards).toHaveLength(3)
-    for (const card of cards) expect(hrefs(card)).toContain('/cuenta/suscripcion')
-    expect(host.textContent).not.toMatch(/muy pronto|el día que Premium abra/i)
+  it('sin donaciones, una sola tarjeta: «Muy pronto», con el Discord', () => {
+    const cards = [...page({ donations: false }).querySelectorAll('.pr__soon')]
+    expect(cards.map((card) => card.querySelector('h2')?.textContent)).toEqual(['Muy pronto'])
+    expect(hrefs(cards[0]!)).toEqual(['https://discord.test'])
   })
 })

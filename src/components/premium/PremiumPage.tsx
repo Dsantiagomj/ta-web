@@ -2,14 +2,10 @@
    de Next (como la columna de arte de /entrar) */
 import { Card } from '@/components/ui/Card'
 import astrub from '@/components/members/entrar/art/astrub-1200.webp'
-import { ENTRAR, withNext } from '@/components/members/entrar/links'
-import { PREMIUM_HREF } from '@/components/members/premium/PremiumLock'
 import { NEW_TAB, NewTabNote } from '@/components/site/NewTab'
 import { Disclosure } from '@/components/ui/Disclosure'
 import { PREMIUM_PROFILE_LIMIT } from '@/lib/members/client/character'
-import { giftStrings } from '@/lib/members/gift'
 
-import { GiftWindow } from './GiftWindow'
 import './premium-page.css'
 import { premiumStrings as s } from './premium-strings'
 
@@ -47,7 +43,7 @@ function HowCard() {
   )
 }
 
-/** «Muy pronto», con las donaciones apagadas: lo que dice la página sin regalo. */
+/** «Muy pronto», con las donaciones apagadas. */
 function SoonCard({ discordUrl }: { discordUrl: string }) {
   return (
     <Card as="section" className="pr__soon" aria-labelledby="soon-t">
@@ -66,73 +62,21 @@ function SoonCard({ discordUrl }: { discordUrl: string }) {
   )
 }
 
-/** El regalo de Navidad: `new` a quien no ha entrado, `mine` a quien ya tiene Premium. */
-function GiftCard({
-  who,
-  discordUrl,
-  donations = false,
-}: {
-  who: 'new' | 'mine'
-  discordUrl: string
-  donations?: boolean
-}) {
-  const id = `gift-${who}-t`
-  return (
-    <Card as="section" className={`pr__soon pr__soon--${who}`} aria-labelledby={id}>
-      <div className="pr__soon-head">
-        <h2 id={id}>{s.gift[who]}</h2>
-      </div>
-      <p className="pr__gift">
-        <strong>{giftStrings.label}</strong> {giftStrings.premium}
-      </p>
-      {who === 'new' && (
-        <div className="pr__actions">
-          <a className="pr__btn" href={withNext(ENTRAR.signUp, PREMIUM_HREF)}>
-            {s.gift.signUp}
-          </a>
-          <a className="pr__btn2" href={withNext(ENTRAR.signIn, PREMIUM_HREF)}>
-            {s.gift.signIn}
-          </a>
-        </div>
-      )}
-      {donations ? (
-        <p className="pr__later">
-          {s.gift.laterHow}{' '}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- carga entera a propósito (DESIGN.md, Motion) */}
-          <a href={HOW_HREF}>{s.gift.how}</a>
-        </p>
-      ) : (
-        <p className="pr__later">
-          {s.gift.later}{' '}
-          <a href={discordUrl} {...NEW_TAB}>
-            {s.soon.cta}
-            <NewTabNote />
-          </a>
-        </p>
-      )}
-    </Card>
-  )
-}
-
 /**
  * /premium (DESIGN.md, Account and Premium components). Es la misma para todos (ISR): el servidor
- * nunca sabe quién mira. Con el regalo de Navidad abierto lleva las tres tarjetas, y el CSS enseña
- * la que toca. Con las donaciones encendidas (`donations`), cómo se consigue en lugar de «Muy pronto».
+ * nunca sabe quién mira. Con las donaciones encendidas (`donations`), cómo se consigue en lugar de
+ * «Muy pronto».
  * `freeDevices` y `discordUrl` llegan de la configuración y de los ajustes del sitio.
  */
 export function PremiumPage({
   discordUrl,
   freeDevices,
-  giftEnds,
   donations = false,
 }: {
   discordUrl: string
   freeDevices: number
-  /** El fin del regalo de Navidad, si sigue abierto (src/lib/members/gift.ts). */
-  giftEnds?: Date
   donations?: boolean
 }) {
-  const usual = donations ? <HowCard /> : <SoonCard discordUrl={discordUrl} />
   return (
     <main className="pr" id="contenido" aria-labelledby="pr-title">
       <div className="pr__hero" aria-hidden="true">
@@ -145,15 +89,7 @@ export function PremiumPage({
         </h1>
         <p className="pr__lead">{s.lead}</p>
 
-        {giftEnds ? (
-          <GiftWindow endsAt={giftEnds.toISOString()}>
-            <GiftCard who="new" discordUrl={discordUrl} donations={donations} />
-            <GiftCard who="mine" discordUrl={discordUrl} donations={donations} />
-            {usual}
-          </GiftWindow>
-        ) : (
-          usual
-        )}
+        {donations ? <HowCard /> : <SoonCard discordUrl={discordUrl} />}
 
         <section className="pr__sec" aria-labelledby="cmp-t">
           <h2 className="pr__h2" id="cmp-t">

@@ -8,7 +8,6 @@ import { MemberTrades } from '@/components/trades/MemberTrades'
 import { TRADES_PATH, tradesHref, viewOf } from '@/components/trades/trades-url'
 import { boardEnabled } from '@/lib/board/flag'
 import { membersMode } from '@/lib/members/flags'
-import { giftOpen } from '@/lib/members/gift'
 import { currentAccount, requireMember } from '@/lib/members/require-member'
 import { placeMetadata } from '@/lib/site-copy/metadata'
 import { tradesEnabled } from '@/lib/trades/flag'
@@ -47,14 +46,12 @@ export default async function IntercambiosPage({
     },
   })
   const href = tradesHref(view)
-  // Qué es, con «Crear cuenta gratis» y el regalo, solo si cualquiera puede crear una: en la beta cerrada
-  // se pasa por /entrar, como antes.
+  // Qué es, con «Crear cuenta gratis», solo si cualquiera puede crear una: en la beta cerrada se pasa
+  // por /entrar, como antes.
   const landing = href === TRADES_PATH && membersMode(process.env) === 'on'
   const account = landing ? await currentAccount() : await requireMember(href)
   if (!account.signedIn) {
-    return (
-      <TradesLanding other={boardEnabled(process.env)} gift={giftOpen(process.env, new Date())} />
-    )
+    return <TradesLanding other={boardEnabled(process.env)} />
   }
   const { plan, profiles, trades } = account
   if (!trades) notFound()
