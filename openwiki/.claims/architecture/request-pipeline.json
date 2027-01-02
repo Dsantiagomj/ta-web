@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c455cc71813bea6c508432ed6b9965b78023bcf359834dc8d46da3de3617d738",
+  "pageVersion": "sha256:ae8c3d74b4115ddbcb6b40bd4796ecacfdecd9a989f439151c38de40bb34b023",
   "claims": [
     {
       "id": "claim_2f6535236bd34c0a96b8ef8fea40832d",
@@ -101,8 +101,8 @@
           "version": "repo-lines-v1:sha256:9725ac83f97b87be57da30a42144276c6df748b83ef66b8cc7f94f5f5f130cee:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1N2IzZjdmMDdkMTEwNmU1NGZkMzc3NGIwN2U2Mjg4OGE2MDIzZjNmMzVjMjYzMDVhMTRkZDNiN2I4MzQyODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L147-L221",
-          "version": "repo-lines-v1:sha256:fefaa8161693cf8d5fd8e92514c812cb98838daee5c284a25706ed4cde7858eb:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MDE1YTM0NGZmZTNlYTVjZDVlOGFiMmU1ZTcxMzNkZjMxMWIxYWE5MThlZjYzZDMyOGEwYzdlY2Q3MGM5N2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkNDljNzM1ZjM3OGQ3YTY5NjRmNTAwNjkxZDFhZGQ0MDNlYTI5MzI0MmU5MzE2ODUzNjk2YTEyZTk3YTZhMzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM3ODNjMGVhNTllZTVjM2QxMzc2MjM0YzczMjYyMDE1NjM2MTg1OTkyNTI4MDg5MTI3ZmM3ZjFkYTk2YzczMWEifQ"
+          "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx#L150-L233",
+          "version": "repo-lines-v1:sha256:401213d2192744c8b50f1bb93744599f929688c6a88c95f7c6b649d5d640ec22:eyJzZWxlY3RlZExpbmVDb3VudCI6ODQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0MGM1ZDNkYzNhNzczMDc5M2M4OTI3OTQ4YjU1OTY2NDIwN2Y3OWJhODc3NzNjMjE1MDA0NDMxOTYyZmQ0ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM3ODNjMGVhNTllZTVjM2QxMzc2MjM0YzczMjYyMDE1NjM2MTg1OTkyNTI4MDg5MTI3ZmM3ZjFkYTk2YzczMWEifQ"
         },
         {
           "resource": "repo://src/app/(frontend)/%5Bslug%5D/slug-source.ts#L1-L28",
@@ -240,11 +240,11 @@
     },
     {
       "id": "claim_0cbd4f4b071141fb8d667ee4153c1ce2",
-      "statement": "The frontend error boundary error.tsx renders ErrorView inside the site shell: the page title, which takes focus on mount, a sentence, a retry button that calls reset and a full-load link to the home page, or to the saved guides when the browser is offline.",
+      "statement": "The frontend error boundary error.tsx renders ErrorView inside the site shell: the page title, which takes focus on mount, a sentence, a retry button that calls reset, a full-load link to the home page or, when the browser is offline and has saved guides, to the saved guides (no link when offline without them), and a side scene written inline.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/ErrorView.tsx#L1-L69",
-          "version": "repo-lines-v1:sha256:afa6f7552441a74aecfc0f1cc218acfdd50c21f07453ed00726591b03716a7f2:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3NjYxZjA4ZWRhZDYzYmY4NGQ5NmNiOWM3MTY0OTg2OWUxNTkxNzQ3ZWJiMGM2NTVjMGYzZTczYzg4NzM4YzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/app/(frontend)/ErrorView.tsx#L1-L72",
+          "version": "repo-lines-v1:sha256:e9745fdc07b3cb398f3c98737ea188d3e14c81c131ece79778bdbfa403a5b321:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3NjYxZjA4ZWRhZDYzYmY4NGQ5NmNiOWM3MTY0OTg2OWUxNTkxNzQ3ZWJiMGM2NTVjMGYzZTczYzg4NzM4YzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/app/(frontend)/error.tsx#L1-L9",
@@ -907,6 +907,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-30T09:00:23.929Z"
+    "at": "2027-01-02T09:00:25.731Z"
   }
 }

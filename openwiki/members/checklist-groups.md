@@ -14,8 +14,14 @@ sources:
     resource: repo://src/components/checklist/group-model.ts
   - id: openwiki-source-9ce4434d8b7b384c263844fb
     resource: repo://src/components/checklist/group-ui.ts
+  - id: openwiki-source-faecf9978ac995bdfc154fd0
+    resource: repo://src/components/members/grupo/GroupScene.tsx
   - id: openwiki-source-10603ef617e823c1c8fa80cd
     resource: repo://src/components/members/grupo/InvitationCard.tsx
+  - id: openwiki-source-796dceb3b77c98ba0821fee9
+    resource: repo://src/components/members/grupo/JoinForm.tsx
+  - id: openwiki-source-495973d765675444630ca0c3
+    resource: repo://src/components/members/grupo/seat.ts
   - id: openwiki-source-56ac242ff1755ba25d783405
     resource: repo://src/lib/members/account-data.ts
   - id: openwiki-source-edca5f0ad6cf28742ccce075
@@ -42,12 +48,14 @@ sources:
     resource: repo://tests/unit/group-ui.test.ts
   - id: openwiki-source-9a5a346566837ccc5dd8ec36
     resource: repo://tests/unit/member-group-card.test.tsx
+  - id: openwiki-source-23c863bf699b3defbd3a8007
+    resource: repo://tests/unit/member-group-join.test.tsx
   - id: openwiki-source-5bed12481037f3afc5e951c6
     resource: repo://tests/unit/member-group.test.ts
-generated: { by: "claude-code", at: "2026-12-25T09:00:32.948Z" }
+generated: { by: "claude-code", at: "2027-01-02T09:00:25.731Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-27T09:00:26.865Z
+    at: 2027-01-02T09:00:25.731Z
 ---
 
 # Checklist groups
@@ -100,7 +108,7 @@ The checklist is read from Payload as published (`readChecklistInfo`: `_status` 
 
 `/grupo/<código>` (`src/app/(frontend)/grupo/[codigo]/page.tsx`) is `force-dynamic` and `noindex`, and answers 404 with accounts off, with a malformed or unknown code, or when the checklist is no longer published. It reads the invitation with the same functions as the API and the checklist's name, link and Dofus egg through `readChecklistCard`, which matches the checklist against the published checklist index as the menu does. `grupo` is a reserved slug and an own route of the request pipeline (see [Request pipeline](../architecture/request-pipeline.md)).
 
-`InvitationCard` (`src/components/members/grupo/`) renders the checklist, the owner, the faces and one state: already in (with which character, and a link to the checklist), expired (ask the owner for a new link), full, paused (without saying that the owner's Premium ended), or open. Open shows a sign-up and a sign-in link that come back with `?next=`, a link to create a character first when the account has none, or `JoinForm`, a client form listing the characters the account can write. Joining posts to the API and goes to `/<slug>` of the checklist; a 401 or an error the page already knows how to draw reloads it.
+The page is a side page (`main.side`, see [Site header, footer and search](../frontend/site-shell-and-search.md#the-404-and-error-pages)): `InvitationCard` (`src/components/members/grupo/`) renders on the left the checklist, the owner, the faces and one state, and beside it `GroupScene`, the group standing on an island (`SideScene` with the `island` place). Each member stands full-body on one of eight spots (`characterFigure` of their class head; a member without a class leaves only a shadow). The front spot is the viewer's: lit and empty while the link is open, holding the viewer's own character once they are in (and not repeated among the others), and given to the others when the group is full or paused; an expired link shows an empty island. The states: already in (with which character, and a link to the checklist), expired (ask the owner for a new link), full, paused (without saying that the owner's Premium ended), or open. Open shows a sign-up and a sign-in link that come back with `?next=`, a link to create a character first when the account has none, or `JoinForm`, a client form listing the characters the account can write. The chosen character takes the free seat: `JoinForm` finds the seat by `SEAT_ID` (`seat.ts`) and portals the character's figure into it, swapping it as the pick changes. From seven characters (`FIND_FROM`) a search field filters the list by name, class or server without losing the pick, and Enter in it never submits. Joining posts to the API and goes to `/<slug>` of the checklist; a 401 or an error the page already knows how to draw reloads it.
 
 ## The group layer on a checklist
 
@@ -117,5 +125,5 @@ Names are written as text, never as HTML. Switching character in the account men
 - `tests/integration/member-group.test.ts`: every route's guards and answers against the database: reading, creating (Premium only, read-only characters, duplicates and concurrent creations), changing the link, deleting, removing and leaving, joining (free accounts, the seven-day edge, a full group, concurrent joins, a paused group, an account already in, a character in another group), the invitation states, the cascades and the unique indexes.
 - `tests/integration/member-group-adversarial.test.ts`: foreign or missing origins, guessed ids from members and outsiders, concurrent joins, link changes and exits never passing eight or failing with a 500, the owner's Premium ending, the rate limit, malformed bodies, an expired and a replaced code, and an export that carries only the member's own rows.
 - `tests/integration/member-group-export.test.ts`: the account export at version 7, with an empty list without groups and only the member's own rows.
-- `tests/unit/member-group.test.ts` (the code shape, eight members and seven days, and `?next=` back to the invitation), `tests/unit/group-migration.test.ts`, `tests/unit/member-group-card.test.tsx` (each invitation state), `tests/unit/group-ui.test.ts` and `tests/unit/group-ui-start.test.ts` (the layer, the panel, the reload triggers, nothing loaded for a visitor).
+- `tests/unit/member-group.test.ts` (the code shape, eight members and seven days, and `?next=` back to the invitation), `tests/unit/group-migration.test.ts`, `tests/unit/member-group-card.test.tsx` (each invitation state and who stands on the island: the members and a free seat, no seat when full or paused, an empty island when expired, the viewer's character once at the front), `tests/unit/member-group-join.test.tsx` (the chosen character taking the seat, no figure without a class, searching 99 characters by name, class or server, Enter in the search), `tests/unit/group-ui.test.ts` and `tests/unit/group-ui-start.test.ts` (the layer, the panel, the reload triggers, nothing loaded for a visitor).
 - `tests/e2e/cuentas-grupo.spec.ts`: a Premium member creates a group and a free one joins with the link and each sees the other's progress; the invitation without a session and with the owner's Premium ended; and a visitor seeing nothing while a free account sees the lock.

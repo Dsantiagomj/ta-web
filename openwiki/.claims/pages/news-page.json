@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ab71b129bf800d36ba500c00f25b639b0fb9755f04e25a194655a45f1354f64b",
+  "pageVersion": "sha256:5bdd797b9ccf03b5f7897db50c367cacc7035a95c6a6d09d6c0697f4b33e6e21",
   "claims": [
     {
       "id": "claim_0247357b3c684808a9b2deb68e08b516",
@@ -8,25 +8,25 @@
       "evidence": [
         {
           "resource": "repo://src/lib/news/news.json#L1-L40",
-          "version": "repo-lines-v1:sha256:4a87ebc685db44edc82c3cfcc4f7bb76e55c2d07fc4fd00a384d7c88a8ae8230:eyJzZWxlY3RlZExpbmVDb3VudCI6MjkyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhNmZiMDhmZGExYWNiOTU3YjYxMTZiZDM3ODExYTFmZTQxYTAxNjExYzA2MzFlZGJmNzg2ZDY4ODlhMjdhNTVjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJjNjk3MjJmZDFhODM0OTNkNDBjMzVhMDY5ZThkZjc5OGUwOTc0OGU0YTExN2JhYjdkMmQwY2E4OWY4YzNkY2IxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkNGZhODAxZGZiNDZkNTQzOTk1ODZlMzBjYWJjOWMxZGRjODQwN2JkMWVlYTZjMTUzZDQyOWQxMzEwMGE5ZTdiIn0"
+          "version": "repo-lines-v1:sha256:86605063339f3f0d3ee0b8f935dc61fffd1d282433c67324c9ea5e2b6ddc0e21:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4OTVhNDZmNWY3NjcxNjU5Nzc5NzQ0ODM4NmQ4YWMzY2Y1MDY4ZDVhYTBkNzU0YTc2NzE0NGYxZGMyZGVlYTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMyZDU4YzBmYzczMjdjNWE0YmY3ODEyNGM5MTM0ZTE2ZTE1ZWE5N2I0YjQyYmUzMmJiZjU4MDQwY2Y3MmJkNWQifQ"
         },
         {
-          "resource": "repo://src/lib/news/news.ts#L1-L53",
-          "version": "repo-lines-v1:sha256:4fc98cfb9048b76551303d7bb94accf004fe5f140c88490a6a1fe839a9f1b5cc:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0N2E2NTlmNmRmNDJkNTYyMjkyMWU1MjlkMmIxMTA4NjU0YmYxMWYzOWEyNjA3NzIzOWIxMDNhYzhjZWQ3ZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2OTA0NjRlNGJjYzNiZWZkOTg5MzQzZGFmYTZmZGMxNTc5NThmNDI0ZWQxMzk2YTNlYjFkNjdlM2MyNGJhNTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3MjYyZTc1OTY0YzkwOTMyYTVjNDFiZGE2NmNkMjFiOWFlMmFjY2U5ZWQ1ZjM2OTdkMzY0MGQ4N2Y2MmZjYmUifQ"
+          "resource": "repo://src/lib/news/news.ts#L1-L69",
+          "version": "repo-lines-v1:sha256:2b4c788da71cd2c0f138a9454c3c118de68a24ed668ec50d22c752b4895d486d:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0N2E2NTlmNmRmNDJkNTYyMjkyMWU1MjlkMmIxMTA4NjU0YmYxMWYzOWEyNjA3NzIzOWIxMDNhYzhjZWQ3ZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2OTA0NjRlNGJjYzNiZWZkOTg5MzQzZGFmYTZmZGMxNTc5NThmNDI0ZWQxMzk2YTNlYjFkNjdlM2MyNGJhNTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0ZWM1NzI1MDMwMWM3MjRkNjUzNjJkZTYxNGE2ZThjYjc5ZWI4NmIzYzNlZjMyZDg4OWYyNDdhNjkzZDE5MTYifQ"
         }
       ]
     },
     {
       "id": "claim_59ce860be95946b88677fdd0d3c63a9f",
-      "statement": "A news item has a game icon under public/img, a title, text, a link to a page of the site, an optional Premium flag and an optional capture named for its dark and light WebP files in public/img/novedades with the same declared size.",
+      "statement": "A news item has a game icon under public/img, a place naming the game scene it is told over, a title, text, a link to a page of the site, an optional Premium flag and an optional capture named for its dark and light WebP files in public/img/novedades with the same declared size.",
       "evidence": [
         {
-          "resource": "repo://src/lib/news/news.ts#L7-L26",
-          "version": "repo-lines-v1:sha256:f4c216a754654fec1d8acf655131002af8d1afb20e0c24e5bdad30012f3b4919:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3ZjBkMDczMzJmYWQyNjk1MzM2NThiNDllMzc0ZjNiODczYmNlYTE1NjNkNDliOGZkZjk5OGMyOTUyNjU3YjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3MTJiOTdkYzEzNDhkYjIwODhjMDBiM2I1NGQyOTdmZjQwYzdjOWMzZDRiNGQyNGM4NjdkZGMwZDdjOTlkYTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzNmViMDcwYzY2MmMyZTY3MzdhYjQzZGM4MGRjY2QzNjg5ZjQxZjE3N2RlM2QwOWRjNDNjMzFjOWVhNTM1OWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0Y2U0YTc0MjYwMDU0MTJkNDg1OGEwNzc5ZTZlODEwNzkwZTZjZjYxZTRhMGMyY2JjNWU4OTk1MTI4YzE3YWQifQ"
+          "resource": "repo://src/lib/news/news.ts#L7-L40",
+          "version": "repo-lines-v1:sha256:2c90c3fab9dc77432da4d4b59648583f023f39677f4d5532f0713074880e2052:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3ZjBkMDczMzJmYWQyNjk1MzM2NThiNDllMzc0ZjNiODczYmNlYTE1NjNkNDliOGZkZjk5OGMyOTUyNjU3YjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzNmViMDcwYzY2MmMyZTY3MzdhYjQzZGM4MGRjY2QzNjg5ZjQxZjE3N2RlM2QwOWRjNDNjMzFjOWVhNTM1OWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0MjQ0ZjAyNDM3NGQzZmYzZGRmYjA1MjVlZTNhNzNlNTYzYTdkYmQxNjVkZGY3ZmUzMGMzODg5Y2Q5YzNjOTcifQ"
         },
         {
-          "resource": "repo://tests/unit/news.test.tsx#L41-L65",
-          "version": "repo-lines-v1:sha256:71c5508b2e3973d608c3758cb0226c83b9cb9bf9fb87ec2434758c1223947586:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0ODM3MGZiMzkzZmVmM2U4ZWRiZDdlYjA0YWQ0ZDk0NzY0YTI0NTg2N2FmODJlNzZmYTYzMGY1ZWVjODE0YTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhZDE3OGNjMzZiMmMyZDRiNmY5ZmY1OWY0Nzk0M2UzNDJhMzY3ZmU5YzVlMGY3Y2ExMzc1ZjA1NzM2MzZkZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlZDUwODM5MTY3NjZjMGQxNmYyOGU4NDJkZjA1YmRmOTZjOWFmOWNkZWI4ZDEzN2QwY2EzZjg4ZDNkM2E2N2MifQ"
+          "resource": "repo://tests/unit/news.test.tsx#L50-L84",
+          "version": "repo-lines-v1:sha256:4a7946eefb2c6dae4c7bc3f4e2dce3e9ce1c889042db651d25c6a59c9b74265d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0ODM3MGZiMzkzZmVmM2U4ZWRiZDdlYjA0YWQ0ZDk0NzY0YTI0NTg2N2FmODJlNzZmYTYzMGY1ZWVjODE0YTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhZDE3OGNjMzZiMmMyZDRiNmY5ZmY1OWY0Nzk0M2UzNDJhMzY3ZmU5YzVlMGY3Y2ExMzc1ZjA1NzM2MzZkZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5ZmNhZTVjMDBmNDA5ZDNhZjQ0N2U2Mjg5NGY3ZjVmNzAzNWZmNTNmYWVkMjlhY2Q3N2VlYTkyOWEyZWMxODMifQ"
         }
       ]
     },
@@ -35,18 +35,18 @@
       "statement": "newsMonths groups the published days by month and formats month titles and day labels in Spanish in UTC.",
       "evidence": [
         {
-          "resource": "repo://src/lib/news/news.ts#L55-L78",
-          "version": "repo-lines-v1:sha256:dba8173b5798b2db45ad273d624de459ae01e455021d83f47cd3359328961aba:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxMDUzMjZjOWRmMWNlNDdkZTI2MjhlMTIyZWRiZDFkYWFhNGViNTM4YzYyMDM4NmZmNGU0YzBmZDY4YjkzYTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQzY2JjZGQ3MjczNmUzOGZhNmEwOTRhOTFhYzVhZTA5NjE4ZjE5MTU1ZjM5Y2ExMGExZDgxYWRmZTU3NTJjZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/lib/news/news.ts#L71-L100",
+          "version": "repo-lines-v1:sha256:4085df7d487281ab06ad4282cc0a6f39462398cd5a811a4497dba4672330315f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhODU3ZWY4NTQzMmEyYzkyMmQwOGQ4ZDczMzA4YzI4ZGZhYmZkNzJkNDhiMmYzMWQxYWI4MTBkMjgxNTE0NTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQzY2JjZGQ3MjczNmUzOGZhNmEwOTRhOTFhYzVhZTA5NjE4ZjE5MTU1ZjM5Y2ExMGExZDgxYWRmZTU3NTJjZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2YzM2NDgxZmMwNjM1YjNhODIzYmIwMTQ3MzczZjA2MTAwY2JjOWQ4ZmFjZGRkODg2MjRiZGRiODc1N2UzMjAifQ"
         }
       ]
     },
     {
       "id": "claim_7906e48dabeb4adfa389e2a07616b8b1",
-      "statement": "The deploy rules require a PR that adds something readers notice to write it in next with approved false, in player language without versions, PRs, technical words, counts, switched-off features or ads, and only the owner's approval of the texts allows approved true.",
+      "statement": "The deploy rules require a PR that adds something readers notice to write it in next with approved false, each item with its place, in player language without versions, PRs, technical words, counts, switched-off features or ads, and only the owner's approval of the texts allows approved true.",
       "evidence": [
         {
           "resource": "repo://docs/agents/deploys.md#L15-L15",
-          "version": "repo-lines-v1:sha256:0c2fbfba7e67b9440923d0bf95ce582b9a5c4eba3d7a05b5a0762a8ec409c690:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGMyZmJmYmE3ZTY3Yjk0NDA5MjNkMGJmOTVjZTU4MmI5YTVjNGViYTNkN2EwNWI1YTA3NjJhOGVjNDA5YzY5MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGMyZmJmYmE3ZTY3Yjk0NDA5MjNkMGJmOTVjZTU4MmI5YTVjNGViYTNkN2EwNWI1YTA3NjJhOGVjNDA5YzY5MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTNmMDRhNzY1NDE1M2Y0YzYxOGVmNmJmZDY3YTVkY2Y3NGFlYzE1NmI2ZjA1YzA2MTlmMTM1OWNhZTljMmQ4YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTEwYWZiYTRiYmM5MzFkZjEwMTQwMWUyNGZhOTllODBhMmFjYjE0NDMzMWI0MGUzNGZjNzBhYTlhM2Y5Njk2YSJ9"
+          "version": "repo-lines-v1:sha256:aa75b39616ff8e0b1a7f27b576effd01489950a4f4f20361364cbe92646da835:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWE3NWIzOTYxNmZmOGUwYjFhN2YyN2I1NzZlZmZkMDE0ODk5NTBhNGY0ZjIwMzYxMzY0Y2JlOTI2NDZkYTgzNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWE3NWIzOTYxNmZmOGUwYjFhN2YyN2I1NzZlZmZkMDE0ODk5NTBhNGY0ZjIwMzYxMzY0Y2JlOTI2NDZkYTgzNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTNmMDRhNzY1NDE1M2Y0YzYxOGVmNmJmZDY3YTVkY2Y3NGFlYzE1NmI2ZjA1YzA2MTlmMTM1OWNhZTljMmQ4YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTEwYWZiYTRiYmM5MzFkZjEwMTQwMWUyNGZhOTllODBhMmFjYjE0NDMzMWI0MGUzNGZjNzBhYTlhM2Y5Njk2YSJ9"
         }
       ]
     },
@@ -102,25 +102,29 @@
     },
     {
       "id": "claim_f6d53e12cfa2454dbe566a43d913e1be",
-      "statement": "NewsPage ships no client JavaScript, renders a section per month and per day with a date anchor and the small changes under «También», and puts both capture modes in the HTML with CSS hiding the other mode, fetching only the first item's dark capture early with high priority.",
+      "statement": "NewsPage ships no client island: the latest day renders large over the game scene of its first item, requested first with high priority, with up to two more items as cards, up to three small changes and the wind kwak, and anything beyond goes below under «También el <day>»; the earlier days follow as a path by month with a date anchor each, and list captures put both modes in the HTML with CSS hiding the other mode.",
       "evidence": [
         {
-          "resource": "repo://src/components/news/NewsPage.tsx#L1-L126",
-          "version": "repo-lines-v1:sha256:f784deb7580763a0d8a1cfec9bddbc3b51ee27997f3aaa988e4579a92728b4cd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmMDM3MmJhZjlhN2QwODQxOWQ5YjhhYTlmZjFiNjdlYjQ0MDZlOTAwYmZiMDQwN2IwMTQ5ZDQwYjc2NzBhZjI3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/components/news/NewsItems.tsx#L22-L56",
+          "version": "repo-lines-v1:sha256:32fc129e36e7db5f3a0a893a69c81f95742f68f64e513ad6c4ebd19dc970f6dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmOTRmZjJlYWNjNjFiYWFjZjBjMjJjNTY1NzNkNWI3ZjZiZTU2NDEyYTU5MGY5ZTk5ZDhhMGQyMGJlMWFlNDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzNzIxZTY3ZGE5OGQ3NTkzMjk3OTJmYWMwMWM2MjIzYTNmMmRhYzQwNDk4OTNkN2I3NGIxODRkMmJkM2U5MDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0ZjZhYjc1ZDdiNmM5MWNkODI5YTA1NDRiNzJiNjNiOTgzOGFjYjQ4OTYzZGY5OWIyZTZkMThkZWMxZGM5MDUifQ"
         },
         {
-          "resource": "repo://src/components/news/news.css#L172-L177",
-          "version": "repo-lines-v1:sha256:12472f06adbf4285bd4f869c4a12bce037a21c8dcc07701613254178c1cb3926:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmRmOGE0NjllNGI5ZTBhMzQ1YzNkZWI2MGQzNjRhN2YxMDI5NzhkOTUzMWYwMWM0NDhjNzE2OGMyNzkwMzk0MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDM1YzYzODk5NzFlZjE0OTc5MjBiYWQzNzEyNmQ4MTIxNzdiYzE4YmQwNTI1ZjQ4Yzg4ZDIzYzJkYTg2NzFjYSJ9"
+          "resource": "repo://src/components/news/NewsPage.tsx#L1-L182",
+          "version": "repo-lines-v1:sha256:c1dbc2259cde5bf34a05b8c4a2c1241a755121afe3e8ff7a4d7929c1efcd7a92:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NzJjZDg5MDU1ODY4MGJlNzhkMTkyZjRiZWU5ZDRiYWFjN2I0MzFkOTE0MDFlMTJhYWRkMDc1YmFiY2FjYzgyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
-          "resource": "repo://tests/unit/news.test.tsx#L97-L150",
-          "version": "repo-lines-v1:sha256:feb4ab673be691594baba200c5e77c2dfce8116612776b57e9e4d9dccd2cb597:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5ODkzMGUzYWE1ZWQyODNkMDVlODE5MGI2MDAyMzViZDIzZDNjZTQyOTI3NWY0NDU4MzFiYjBhYjlhNDk0ZTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViZGU3ZmVmMzU0NDM1ZjJkZTE1ODFmMmUzMTExNDFjNjkzZjdmZjZhM2Y0YTJhNWM0YjA5NWRiNjFlYTJkYjgifQ"
+          "resource": "repo://src/components/news/news-art.css#L25-L35",
+          "version": "repo-lines-v1:sha256:793a95f78f5d08d378e7c07f94602d5febaadd71298613d7bd988285978e5d7c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzNTc2ZDJiN2QzNzMzNDNjMDM5ZmY3NTg1MmUxNmMxYWE3Yzg2NWE2YTAzY2IzZmZhNGFjMDhlNGM4OTg3YTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2NjA5ZGMwOWI0ZWM5NzIyYTIyM2Q3YzFlN2UzN2U2ODIyMTI3Y2UxODc4ZThmMTVkN2UxMjkxZGY4YmU0MmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjZWVlZGMyNWIwOTIyZDk2NDM5NTYyZTAwNjNkMTU5NWUyMWVmODc2NDEzN2RjYTFiOGIzOTU2ZWI3MzgyOTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMzM2FlMWIwMTM3MGY0ZDFkM2I2NjJlYWJiZmM5MDYyZGY3ZDNhMTYwMjBjYThjY2E4MmFhZGEzZmQ2NzVjZWYifQ"
+        },
+        {
+          "resource": "repo://tests/unit/news.test.tsx#L151-L238",
+          "version": "repo-lines-v1:sha256:49b61830198b9589b52e83080f7a1f69cf11da85841a7927bba78da36b820f53:eyJzZWxlY3RlZExpbmVDb3VudCI6ODgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5ODkzMGUzYWE1ZWQyODNkMDVlODE5MGI2MDAyMzViZDIzZDNjZTQyOTI3NWY0NDU4MzFiYjBhYjlhNDk0ZTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJiZGEzNTcxN2QwODliNTgyNTcxZDdkYTY2Yjg0NTQzYzZlYWFjZTgyNmE2ZTczMmYzNTUwNTU5NTQ0MmU3YmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyNTIzYzEzZmZjYzczNTgxMDFlZjU4NDFjZjAwYTc3ZDliYTE3NTc2MTYzZGEyOTMxYzg0MDAwYTk4YmFlNDYifQ"
         }
       ]
     },
     {
       "id": "claim_029c6fa6c0ea433cbbe40a3e9a6c7564",
-      "statement": "The footer and the phone menu link /novedades through MORE_PAGES with NEWS_PATH, the sitemap appends it with lastModified from the newest day, and novedades is a reserved slug and one of the proxy's own routes.",
+      "statement": "The footer links /novedades through MORE_PAGES with NEWS_PATH, the phone menu reaches it from its Novedades strip instead, the sitemap appends it with lastModified from the newest day, and novedades is a reserved slug and one of the proxy's own routes.",
       "evidence": [
         {
           "resource": "repo://src/app/sitemap.xml/route.ts#L53-L56",
@@ -133,6 +137,10 @@
         {
           "resource": "repo://src/components/site/nav.ts#L247-L251",
           "version": "repo-lines-v1:sha256:e0ac611b3d5ed9934a701d435ba82556a5a0b7b4132eeec7d8561eee576004f4:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODhjMmUwZDc2NWZlYTZhYWZjYzExMjEwYWFlYjk4ZWE4MTUwYjVlZmNmYjRmYmU4ZGJhMGQwNzEyN2M0ZjVmMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjk0MTZlMDlmNzhiYTMxNmMwMzI1NjgyMTNiODU1ZWU3NTZlNDE1NjVkOTE4ZjA5NTE5YzgxZmQ2MjBmNDA2MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDhhM2YxNzljNGNjMmQ2YzgyY2Y5ZGM0MGY3OWM5NjQwOGI3ZjExZGE4ZmE1ZjdlOTg4MGI3YTgwOTZlODFiMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzkxYTk2YWQyZWY1YWRkZjk5MWNmZDJiYjgzNDkyODM2YWU3MWNhNDg1NjZlZjEwZTI0MDZhNTM2ZGRkOWYyYiJ9"
+        },
+        {
+          "resource": "repo://src/components/site/scenes/Sheet.tsx#L46-L47",
+          "version": "repo-lines-v1:sha256:5f6f157f01456d233b3d008d6bfef5a9eaafc03ee4b76e4ac00be4c98157e8f3:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDYyOTNlNmQ5YTIzMTY2ZjBmYzgxNTA2NGExZjA5ZWExMGVjYjE0YzMxY2NiNmZjNDA1NTRjODczOTUxYTg1YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2EzOWU5NWM2MWMzYmExZDg1N2ViZmQwZGZhODExMmQxYjM5ZTdiMWU3NjdiOGE3ZjYzYTk3ZDdhZjA0ODM4ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWNhMWNhYTYyOGEwMzEyMDdkNDg0NzQ2N2ZlM2U4MzQ3OGNiNGRmNjgwYjFkZDFmOWE5MjQzNzkxNjI4YjVhMyJ9"
         },
         {
           "resource": "repo://src/lib/guides/slug.ts#L41-L42",
@@ -153,14 +161,106 @@
       "statement": "A unit test keeps news.json valid: days newest first with no repeated date or version and none empty, every item linking a site page with an icon of at least 48 px, and texts free of versions, PR numbers and programmer words.",
       "evidence": [
         {
-          "resource": "repo://tests/unit/news.test.tsx#L27-L73",
-          "version": "repo-lines-v1:sha256:ae4bf0fc28fb7cea108ca98438990e28b8322b9356b88a25fbf32dda52736ff3:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1MzgzOWZkNTY4OWJkZjNlODQzMTYxMDJkYzYwNTM5OGM2ZDYyYTZjNTgzNzkxN2E5ODVjOTZkZWFiNDQ5MDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5ZTJmMDk3MjJiNWRmODY2OTUyZWRkNzA5ZDdmYTBjODcwYzk0NzY5OGQ3Mzc1OGQ5MzU2YzAxNmZlNmU1ZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYzNGE3MWU5ZTMyNjQxNTE1MzZlZTMxYTkzMmVlZjkwYjE4ZDY3YzllOTE2NDBiYmY0YmRkOTA0YjZkNTkwYjIifQ"
+          "resource": "repo://tests/unit/news.test.tsx#L36-L108",
+          "version": "repo-lines-v1:sha256:f536386120521d9c61160bad7a4fe5fb4e26fb479b12e4f3a4858cf1efcdf83e:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1MzgzOWZkNTY4OWJkZjNlODQzMTYxMDJkYzYwNTM5OGM2ZDYyYTZjNTgzNzkxN2E5ODVjOTZkZWFiNDQ5MDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5ZTJmMDk3MjJiNWRmODY2OTUyZWRkNzA5ZDdmYTBjODcwYzk0NzY5OGQ3Mzc1OGQ5MzU2YzAxNmZlNmU1ZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwMDg4OTQ1NjAwOTM4MDdkODliZTNkN2ZhZGUyZGI3Y2ViZjhjMWZjMmFjMGViM2ZmM2ZmMGJlMTZkYWZhNGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_789e51eed3cc4789901dbc91ddfed6e1",
+      "statement": "latestNews flattens the published days' items newest first, keeps only the first item of each place and adds each one's date and label, so one busy day does not fill every slot.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/news/news.ts#L102-L111",
+          "version": "repo-lines-v1:sha256:92c6ec07800c794b6dbd668a2379a75dc9cc1dfbca272038be7a1391735d45f8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4YWViNWFjOWY2MTg3MjY5YmNiZjQwMGI1NTczZjU2NmM2MDViMjE4ZWI2NDZhM2YxMTkwYjJjODdiZGI4ZDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1MjkzYjY3NzhmOTI1YmFjOGU3ZjYxOGVhOTk0ODE0MTdkZTU5NDVmODk4ZjA0NGNiNDgzOGJkOTgzOTEwZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/news.test.tsx#L128-L149",
+          "version": "repo-lines-v1:sha256:c181444a787c98c54ffc11b734d1b5d18013a944ec2f561bd7b60e2858eb1f89:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxOTg2YTg2YWQ1YmZmMDcwNzdhYTEyM2I4ZDU1MjE4ZjQ5ZTY4NWRhMDUyM2QxZjllOTUyN2U5MGU4ZWM0NzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0ZjA3N2IwNmM4MjI5NjI0YjFkYjVhYzFkZThlNDViNGEyOTQ2N2RmOTY4NzIxNjg4NjRkY2NlMmI4YmRkYjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiOWZkOTQxOTlhYTc3MjczY2VjYzk4ZWVlMGJiNGRkMjlkYjM1ZmJkNWYyYTVlNWIwZjMyZGYwYjkwNWYyODMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_78470ee8d6a34367a371722d858eebb3",
+      "statement": "places.ts maps each news place to the game scene the home page and menu already use for that part of the site, gives cards the scene's small file, and holds the page's own wind kwak and letter art.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/news/places.ts#L1-L33",
+          "version": "repo-lines-v1:sha256:8721397c8add058a8b767c245bb32faa81cb5fc227ec4ee2fc043423f48f6a4f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmYzFmNTBhOWUzN2NiNmNhMTU0MjExM2I0NTNhZWQyNDA2MzA5YzVjY2U0NTdmNWZiNjVhNTcxNzA0ODk1OWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4NTMxZjU4NDA2Yzc3NzY1ZGVkZGY3NmQ0ZjIyYmE3MmFmZTRmZGQ2MzExNDQ2MmJiNmM4YzI1YjQ3NmUzMmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4408ebb87a7f4319804a7576e7dcd7a8",
+      "statement": "HomeNews renders «Lo último en la web» on the home page with the latest three news items and a link to /novedades, or nothing without news, and the header's news scene and phone strip show the latest four.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/(frontend)/%5B%5B...inicio%5D%5D/page.tsx#L89-L92",
+          "version": "repo-lines-v1:sha256:d5af2519c4e96bbe79d7433d7163816e63a485074a3def16b9c916bdbc0aa80a:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWI4ZjhkZjY1NjhlNzc3ZWE3OWRmNmYwZjg0NTMzYzI0NGU0NWZiZTllYTlkMmM2NWE3NmQ1OTZmYmI3ZTg2NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTg3MjIzZjU0MzQ3NmZmZTExODJlOGQ4ZGIwODY4YzdiYTMwMWM1M2U4NDlkZDIxNmRjMjczOWJjNzE4NjhmNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjk5ZThlODVmMmUwZmVmZjI3MzU5ZTIxMzIwNzcyZDU1YmNmOTdjYzVlMTMwMTliZjFjMTExMzU2MzY3NTQzMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTk4NTZlZGZmNWVmN2VlZDAwMjM2ZjI5ZWYwZGFkNGE1ZDkwM2Y4MTNhZjc4NzE0MDQ5Y2ZkMjIzMjI0OGU3MiJ9"
+        },
+        {
+          "resource": "repo://src/components/news/HomeNews.tsx#L1-L27",
+          "version": "repo-lines-v1:sha256:04e201362f28ff6a19ae7806147f302c690033404acc77e4b35adfcadca89a88:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlOGQ2MjI0Mjc1NDdlYzA1ZjI2NzEwODU5MDRlZGJiZGU3Yzc4YTljYjFjN2QzYjY2YmQwN2FhMWVhZjgxOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/components/site/scenes/News.tsx#L19-L33",
+          "version": "repo-lines-v1:sha256:de02f6260c8e627d2e8f2b624d3c25b877cd925e6890833456e853c198daff53:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NjdjOTcxNTMzZTQzOWExMTY3NWY3MzI5ZDNmZjUxYWYyYjRkNzI5OTY0ZjhjZTZiZjY2ZjMxZTJlYTU0ZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4MDY4YmFjZTJiMjY1NGQ5MTNlYjZhMTM0M2ZiNzU4ZmRiNjNhYjFhZTVlY2Q5YmUyMzEyMDMxYzYyZjI2ZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVlZGMxMTcwODUxNzgzZDdhNDQ0YWM2YmNmMTE5MzRhZGE0NGFlNDQwNDVjNzI4M2ZmYTM0MWQ0NTllOWNlZGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_eb752fd18b144c7aaafc2f8f72cef450",
+      "statement": "What is new since the last visit is marked by two inline ES5 scripts sharing the ta-web:novedades-vistas key, which holds the day seen in the header and the day seen on the page: the header's script lights data-news when the newest day is after the header's day and records a first visit as up to date, and seeLatestNews moves only the header's day when the latest news are opened.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/news/seen-script.ts#L1-L24",
+          "version": "repo-lines-v1:sha256:42b38d4484b028c0451a35081fdd2057f78b0a7bdec6d0dc7c6a2f10e76db0ee:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5MzJlZDc0M2M4MWU4YjEyOGIzYTJhMmNiMjEzYjdjMjFkZjY5ZWQwMjIyNzgwODY3YjRkOWFlNzdhM2I4MDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5MGU1MjE2MTBiYmYwNjZmZWNkOTczYmFiOTdmMDIwYjMxODlmZmJlYjk5NDFlY2FkOWI3ZWJiZjBmYzBmOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZkN2U4YmQ1MTliNmU3MzRkZTE2MjU2ZmNmYjU5ZGJlZDAxZGE2ZjY0MDg0YTIzN2IxNTdiYTU2NzFjZWRkN2YifQ"
+        },
+        {
+          "resource": "repo://src/lib/browser-storage/news-keys.ts#L1-L8",
+          "version": "repo-lines-v1:sha256:87433a1db24f12338cbac19b5363bba476b2893f69dfaa71ec15b26eda7cba6c:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDliZjUwZGEzMDcyN2M3NWE5MDVhNDE4YzkzMGE1NzA0MWYzMGI2MTY4NDQzODMzNGJhNmU5ZmYyMzQwNDlhNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGQ3NTA0NTczMWE0OTcxZWZkYjhlMGJkYjc1NzZlY2I5Nzk2Nzg5ZTgxZWZhZWExZDRjMWNhMmRjOWExODAyNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://src/lib/news/seen.ts#L1-L19",
+          "version": "repo-lines-v1:sha256:70fab88d84bf4068333341f6189548ea48a0c0388d4008f4f4eb866a7bacf238:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5MzJlZDc0M2M4MWU4YjEyOGIzYTJhMmNiMjEzYjdjMjFkZjY5ZWQwMjIyNzgwODY3YjRkOWFlNzdhM2I4MDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/news-seen.test.tsx#L46-L78",
+          "version": "repo-lines-v1:sha256:614ce02fb90e0ebb6747d760eb22b4e83e157ebaa0e22e3cf7b51ae48ce53b93:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YmRmMmYwNjA2YjQ2YzEwM2FmZWY0YWE2ODQxNWEzYjJiY2VkN2M1M2M3N2I4ZTY5OGE2M2YwMWQ3NGNmNDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2MWNmOTUyMWI5YjNlOTk4YTE5NjBjOTY0YWMwNzI5N2JkNWFlM2EyNzBmMDE4MjNkMjQwYWY4OGFkMzIzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg0OGYxM2QzZGQ4Y2ZhYTc1ZGQyODVhZDIyNTRkMzQ4NTE1ZjViODgxYmE4MTRiMThhNWQzYmU2MjU4ZTE0ZjcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5202575475294a468e2db36415726788",
+      "statement": "The page's script writes «Nuevo» in the server-rendered empty slots of each day after the last visit and «Hasta aquí, lo nuevo desde tu última visita» where they end, then stores the newest day for both and clears data-news; a first visit marks nothing and after a long absence everything is new without a line.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/news/NewsPage.tsx#L18-L19",
+          "version": "repo-lines-v1:sha256:800ab725c613b890e17d2d9413634a54560d2c188875515e77ba0281acc85b25:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDM0OWQ4ZjZiYjZiZjllOWYzMDZmZWFiN2IxZGE2YmFhMjVhZWE0Y2JmNDg2Y2QwMGQwNDRmOGM2MDg4MGVkMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGEyOWExYWFkYTJiYmJiNzNmYjI1M2IzODBlYmNjYjYzOGJmZTM4OWFhN2EyYzU0ZTFkMDZmZDY1N2YzNmYxZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjQ5NjUzYzJmMGI3ZGQ4YjhiOTVkMmZhZWJhODZjZjU5NWYyZGUwYjA4MzE2ZjkyNjRjOGY3YWFhYTkwMzlkZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTM0MmVmYmQ4NzY2Yjg2N2IyZmNkY2Y2ODI4YjY3NzkyN2JjYTM1NjBkMGRhMGJiOTEwNDQwZTJlODk3MDhhNSJ9"
+        },
+        {
+          "resource": "repo://src/components/news/seen-script.ts#L26-L53",
+          "version": "repo-lines-v1:sha256:7d450b8fdd2254af2c851cc5c3770beb583d741ef4359340374bdc0ca80fe0d6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjM2E3MDhjZDJhZTc3ZmQ5MDdiYzBkOGI4M2JiZjRjNGY2ZGU5NGUwZTA5YzA2NzA4OTEyZjc5YzlkY2QyYTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRhY2M0ZjYyZDczOTlhMDUzZDhlMTkxMjVlY2I2YzE1YThlYWJjMTA2YjljYjgyYzhjNjJjZGJhZDI1MDA5OTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/unit/news-seen.test.tsx#L80-L114",
+          "version": "repo-lines-v1:sha256:920eea98673d7e904c938fa224fbb760a3851356420c7a8be52d1d040cb5ec45:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlM2FiOGYxYTA0MDhmYjM2ZGJkYmEzNmVlMjg2OGE2NjllMjAyYjkyYmI2NjU3OTNhNDA1OGRiYjY3NmM4OWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_aa95c32fe8fd42529d7b24617cec6a9e",
+      "statement": "Migration 20270101_190000_legal_texts_news_seen adds the ta-web:novedades-vistas row after ta-web:camino-dofus in the privacy and cookie policies' browser storage tables.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/legal-texts/news-seen.ts#L1-L40",
+          "version": "repo-lines-v1:sha256:eddb539495e57cbce3ee93e04e02700d4d5b2b39ffce09176dea27faad4f8841:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjNWM4NjdkNDA3ZWUxMjExMTY1ZjQyZDk0N2IzMjRlZmFlMmI5Nzk4ZTc1NjI1MTM4MDIxMzE1MGEwZjA4MjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-31T09:00:22.370Z"
+    "at": "2027-01-02T09:00:25.731Z"
   }
 }

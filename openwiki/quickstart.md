@@ -28,6 +28,8 @@ sources:
     resource: repo://scripts/refresh-game-data.ts
   - id: openwiki-source-4a5208ee002f2e6da1e00546
     resource: repo://scripts/zone-backgrounds.ts
+  - id: openwiki-source-033c6b075349ca47608b1252
+    resource: repo://src/app/(frontend)/%5Bslug%5D/SitePageView.tsx
   - id: openwiki-source-04ac5a05fe6bcbe380470ddf
     resource: repo://src/app/(frontend)/%5Bslug%5D/slug-page.tsx
   - id: openwiki-source-76377707736a6b735d206292
@@ -104,6 +106,8 @@ sources:
     resource: repo://src/lib/almanax/path.ts
   - id: openwiki-source-391f2f14919e5cb5170f6c04
     resource: repo://src/lib/board/flag.ts
+  - id: openwiki-source-2059dfd384f6c4b1990f43ef
+    resource: repo://src/lib/browser-storage/news-keys.ts
   - id: openwiki-source-c2f3b095981496198fe4d21b
     resource: repo://src/lib/checklists/read-guide-needs.ts
   - id: openwiki-source-b1e76dc25fc3336d90771c64
@@ -136,10 +140,10 @@ sources:
     resource: repo://src/payload.config.ts
   - id: openwiki-source-f34ac1e549d94dc3ac475ae4
     resource: repo://src/proxy.ts
-generated: { by: "claude-code", at: "2026-12-31T09:00:22.370Z" }
+generated: { by: "claude-code", at: "2027-01-02T09:00:25.731Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-31T09:00:22.370Z
+    at: 2027-01-02T09:00:25.731Z
 ---
 
 # Quickstart
@@ -180,8 +184,8 @@ Node 24 (≥ 24.22.3) and pnpm 11. No Docker. Details in [Local development](wor
 | Change how a published guide renders at `/<slug>`, its breadcrumb, header, steps or next quest card, or the draft preview at `/vista-previa/<slug>` | [Public quest guide page](frontend/guide-page.md) |
 | Change which cached pages a panel save expires: the per-document and data cache tags, the none/own/shared change rule, the lookups of the pages that show a document, or the CDN purge that makes a publish show in under a minute | [Cache revalidation on publish](architecture/cache-revalidation.md) |
 | Change a quest guide's reward fields (XP, kamas, items, level tiers, other rewards), how the header picks between them and DofusDB | [Quest guide rewards](data/guide-rewards.md) |
-| Change the readers' news page at `/novedades`, its entries in `src/lib/news/news.json` or how `pnpm changelog` moves the approved ones to a release | [News page (/novedades)](pages/news-page.md) |
-| Add or change a standalone page (emotes, how-tos, legal pages), how `/<slug>` renders it or sends it to Squarespace, or change the 404 and error pages | [Standalone pages](pages/standalone-pages.md) |
+| Change the readers' news page at `/novedades`, its entries in `src/lib/news/news.json`, the latest news in the header and on the home page, the «Nuevo» marks since the last visit or how `pnpm changelog` moves the approved ones to a release | [News page (/novedades)](pages/news-page.md) |
+| Add or change a standalone page (emotes, how-tos, legal pages), how `/<slug>` renders it or sends it to Squarespace, the legal texts' tabs and «En esta página», or change the 404 and error pages | [Standalone pages](pages/standalone-pages.md) |
 | Change the class or dungeon pages in the panel (builds, «Sale en el menú»), or the menu's class and dungeon lists | [Class and dungeon pages](pages/class-and-dungeon-pages.md) |
 | Change the site name, description, share image, footer, social links, the home and index copy or the menu sections and featured Dofus Torre edits in «Ajustes del sitio», «Portada e índices» and «Navegación», or seed them (`pnpm seed:site-copy`) | [Site settings, index texts and navigation](cms/site-copy.md) |
 | Change the achievement collections (DofusDB achievements, achievement pages and their paths («Vías»), metalogros, dungeons), the visual route editor of an achievement's quests, their fill from DofusDB and panel notes, or the shared root slug space | [Achievement data model](achievements/achievement-data.md) |
@@ -218,7 +222,7 @@ Node 24 (≥ 24.22.3) and pnpm 11. No Docker. Details in [Local development](wor
 | Change the Almanax page at `/almanax`, the `almanax-days` collection, its month and year APIs, the Premium bonus search, the calendar file or the offerings list and its window over the game | [Almanax page](pages/almanax.md) |
 | Work on the soul trades at `/intercambios` (`TRADES_ENABLED`): offers, counteroffers, the two-sided confirmation, timers, blocks and reports | [Soul trades (/intercambios)](members/soul-trades.md) |
 | Change the live channel at `/api/en-vivo` that tells signed-in tabs a conversation changed (`LIVE_DISABLED` turns it off), or the conversation core the board and the trades share | [Live channel and shared conversations](architecture/live-channel.md) |
-| Change checklist groups: `/api/grupos`, the invitation page at `/grupo/<código>`, the group layer on a checklist or the eight-member and seven-day rules | [Checklist groups](members/checklist-groups.md) |
+| Change checklist groups: `/api/grupos`, the invitation page at `/grupo/<código>` with its island and seats, the group layer on a checklist or the eight-member and seven-day rules | [Checklist groups](members/checklist-groups.md) |
 | Change the daily and per-IP email sign-up caps, the per-browser sign-up limit (`ta-device`), the browsers shared by several accounts at `/admin/dispositivos` or blocking a member | [Sign-up limits and account blocks](members/sign-up-limits-and-blocks.md) |
 | Change the schema, connect to the Railway Postgres, find or restore a database backup, reset local data | [Database and migrations](data/database.md) |
 | Load or refresh the game data from the newest dofusdude release (quests, the monster and item catalogs, achievements and the NPCs), import game images, change how quest rewards (including per level tier), needs, zone and achievement are computed, change how the release downloads are retried, or work on the refresh runs (the «Refrescos de datos» list, «Traer ahora», the weekly cron) (`pnpm data:refresh`); print how dungeon notes match (`pnpm data:dungeon-notes`) | [Game data refresh](data/dofusdb-refresh.md) |

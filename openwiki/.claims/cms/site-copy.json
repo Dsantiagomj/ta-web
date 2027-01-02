@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2edeefe694c92d5f7fb2fe1a9475983675d26f75bb372b30df524fed6118c7d8",
+  "pageVersion": "sha256:7a357c218d6671f1360882bbda1a5888b8e9e1ffa1a0ebf4cc94091175c7a8b4",
   "claims": [
     {
       "id": "claim_2d93ccec07cb4611835a5c6ca78e0fdc",
@@ -297,7 +297,7 @@
       "statement": "visibleNotice shows the notice only while it is active, has text and the current time is between its start and its exclusive end, keeps the link only when it is a valid notice address, and gives it an id hashed from its text and link so a new notice shows again to visitors who closed the previous one.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/%5B%5B...inicio%5D%5D/page.tsx#L84-L84",
+          "resource": "repo://src/app/(frontend)/%5B%5B...inicio%5D%5D/page.tsx#L85-L85",
           "version": "repo-lines-v1:sha256:4210dfbbd63a52b09a33e2a019df2f056160ecce52ddc2b6786e06dc92a7534f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDIxMGRmYmJkNjNhNTJiMDlhMzNlMmEwMTlkZjJmMDU2MTYwZWNjZTUyZGRjMmI2Nzg2ZTA2ZGM5MmE3NTM0ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDIxMGRmYmJkNjNhNTJiMDlhMzNlMmEwMTlkZjJmMDU2MTYwZWNjZTUyZGRjMmI2Nzg2ZTA2ZGM5MmE3NTM0ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDk5OWRmNTAyOTA5Y2FiNDAxOTdjZjUzOWI4MDEyMTAyNmEzODdiZGY3NGYzODk2ZjBiYWMzMDM5NGViMDc4ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjk5ZThlODVmMmUwZmVmZjI3MzU5ZTIxMzIwNzcyZDU1YmNmOTdjYzVlMTMwMTliZjFjMTExMzU2MzY3NTQzMiJ9"
         },
         {
@@ -429,8 +429,8 @@
       "statement": "The home page reads home.checklists for the checklist characters under the hero and home.areas.dofusText for the text under the zone map, besides the hero, tour and author texts.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/%5B%5B...inicio%5D%5D/page.tsx#L82-L96",
-          "version": "repo-lines-v1:sha256:f69574fa288902dd63098cfc13e05232852003435bc62b59ed980621eadc3c32:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjOTdiY2Y3YWI1MWIyMjYzMDFmMTczYjJkOTY5YzhiYWU0ZDIyYzVjYTQyNDk0NmY2ZDBiMjVkNzM4OWFlMGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxM2NhOGNlY2EyNjU4YWQ1YzhkY2NiMmEwN2RmZjY4NDg3NGYxYjMzNDg5ZGI0NTg1Y2ViMzBhODI0M2ExZTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ1NWFhYTgxZGNkOGY2NTViODZkMGQyMmMxZmVmMTA0OWNiZWZlYjI0NTIxODc5MzJlMmFhZjE3MjA1NzlmZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiMjU5NjA0OWRiN2U1ZDEyODE5ZWU5MzJiZGZkMWQ3NDQwMDUwMzc0NDc2MGQ4MmNhNGUxNWVhMmExN2Y3MmQifQ"
+          "resource": "repo://src/app/(frontend)/%5B%5B...inicio%5D%5D/page.tsx#L82-L97",
+          "version": "repo-lines-v1:sha256:bf916830f3d5360a5851fb9c78b323be3ec70c90bc13375bcf00f43d18edf98e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5NzlkOGFhNDEyYTFmZTUwYmJlMGNlNDg5MTA0ZGU2MTQ0NzkzZmM2NzliMDVjYzJiNWU4NjA5NTQ5Nzk1ZjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkYTYyNjIyOWZiNzVhN2Q4MGUxZDE1MzMxMzM3ZmQxM2EwMmY1NTFiNDkwOTE0MTUzYTZiZDI5M2RiMDRkNzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhZjY2ODVkZmVmODQzZDVlYjNkODg1YmEwNWU4YTBjY2FhOTE4NGEzZWVkNTdmOGZiNWMxMmNiODA0ZDcyMGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmYTRkZWM5ZDZiYTk1NjA0NjUwOWYyZTlkNzY5ZDJhYzMzN2ExZWY1YTZiYjVkZTk0YTNkMDQ0ZjIyZjY3NDEifQ"
         },
         {
           "resource": "repo://src/lib/site-copy/strings.ts#L169-L188",
@@ -481,6 +481,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-31T09:00:22.370Z"
+    "at": "2027-01-02T09:00:25.731Z"
   }
 }

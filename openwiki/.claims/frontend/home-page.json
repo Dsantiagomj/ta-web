@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:73fe90dd424a246d2699a9f4d8788def05ed45b127898277ba161a3a95e8f772",
+  "pageVersion": "sha256:d21100c0bcdb26066d721b73d5914778c4a11f8d5040759592f0e8dfcd2b7e90",
   "claims": [
     {
       "id": "claim_fd7ce3bd93db451db660f3db73a2994d",
-      "statement": "The home page renders the live strip, the hero with its deal of cards and, after it, the checklists lineup, the tools, Premium and sign up only while the planner is open, the world map, the guide tour and the author, with texts and Torre's channels from the Portada e índices and Ajustes del sitio globals and the sections of the Navegación global.",
+      "statement": "The home page renders the live strip, the hero with its deal of cards and, after it, the checklists lineup, the latest news, the tools, Premium and sign up only while the planner is open, the world map, the guide tour and the author, with texts and Torre's channels from the Portada e índices and Ajustes del sitio globals and the sections of the Navegación global.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/%5B%5B...inicio%5D%5D/page.tsx#L43-L99",
-          "version": "repo-lines-v1:sha256:1de6907dddbd3af4c19fefba6e564b37d16fb1d07053bd106684c63d2c435677:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3YTBlMzM1ZmM1NzdjNjdlZjFiMjMzYjNiN2M1YjIxMmNlMDMwMzg1ODY4MjY3NjQ3Y2U2NzE3OWJhMDZlOWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+          "resource": "repo://src/app/(frontend)/%5B%5B...inicio%5D%5D/page.tsx#L44-L102",
+          "version": "repo-lines-v1:sha256:8dc00d8f2b1a994fc9cec43b04197cdfe373ad2e2d2ad88ee9319a68ca6030cf:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3YTBlMzM1ZmM1NzdjNjdlZjFiMjMzYjNiN2M1YjIxMmNlMDMwMzg1ODY4MjY3NjQ3Y2U2NzE3OWJhMDZlOWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -157,7 +157,7 @@
       "statement": "The home page sets its canonical URL to / without the query string, and takes its title and description from the layout's site settings.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/%5B%5B...inicio%5D%5D/page.tsx#L32-L34",
+          "resource": "repo://src/app/(frontend)/%5B%5B...inicio%5D%5D/page.tsx#L33-L35",
           "version": "repo-lines-v1:sha256:74aca8ed71676644b7349e741d8f4ac1ef95d46370e7e223e16d0c66cb9f3b03:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzU3NzNmOGQ2YzVmYTRmNWMwNjVjM2IyMzI5ZTc4MDM1N2I1ODk4OWE1MjYxNjIyYmNkMDgyZjJjMjYxNDc0ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjRkM2FmMzI0MDBjMTc0YTcwMWI2ODhlNmExMDBiMzBmZjZlYjhhNWIxMGNhNmUyMmFjNDZiZWE2NjU1NTU5NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzI5MDM4M2MzNDMyZjk0MTlkZDc2NmYxNmViYjg3OTI1N2M4ZWI0NDI3MDM3OWJmYWJlOGZjZDkwNTE4MjRmYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTQwYzljMmVmYzRlODYwYjRmMDIxOTE1Nzc4YTYxYTA0OGFjMjE2ZTQ5ZDlkNzdiMzJiYzVhNGEyM2UwOTQxOSJ9"
         }
       ]
@@ -253,8 +253,8 @@
       "statement": "The home page renders the site's WebSite JSON-LD with the site name and description.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/%5B%5B...inicio%5D%5D/page.tsx#L74-L80",
-          "version": "repo-lines-v1:sha256:d9854219c8d5f257897c2d62346a341082544c63fddf016bffec665b927bf46e:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODQxZmUxZTNiNTRhMjdhOTA0YWUwZjg0MDNjZWY1ODcwZjcyZDI2YzAwZmE5MzIxOGEzYmFmYTYyNTk2MmY0NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWIxMDYzYzRkZWE2OGEzODE2NjExMGJhZDJkMzM4YjRkNzJlMDJkMzdiZTA4MTVhNzg0NTFlOTkzMzJkNmRmZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWU0ZWU4ZmFlNTUxMTU3MzYxYjg1OTVkM2IyZjhlMWY2NDNjZmI3MGJhMGU2NDg5YmZhMDM0ODJjNzFiYTVlOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDk5OWRmNTAyOTA5Y2FiNDAxOTdjZjUzOWI4MDEyMTAyNmEzODdiZGY3NGYzODk2ZjBiYWMzMDM5NGViMDc4ZCJ9"
+          "resource": "repo://src/app/(frontend)/%5B%5B...inicio%5D%5D/page.tsx#L74-L81",
+          "version": "repo-lines-v1:sha256:e459c735ccd04cfc29284194669ea6b321671970b2873972743e7d050004d08b:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzQwNTA1MWFiODFiNzU4OGUwNWE2OGQ5NjY3ZDJmMzE1ZjAxNzYzY2UxNTFkZDlhZjdjYjQ3MTcwODU2YzdhMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWIxMDYzYzRkZWE2OGEzODE2NjExMGJhZDJkMzM4YjRkNzJlMDJkMzdiZTA4MTVhNzg0NTFlOTkzMzJkNmRmZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzExODIyNzQwNmE4YzljZjdjODk0YjJlNTU4M2UzNGNhYTZmZjc2ZmRmYTZhZjI4NjlhZThjYjE3Njk0NjM3MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDk5OWRmNTAyOTA5Y2FiNDAxOTdjZjUzOWI4MDEyMTAyNmEzODdiZGY3NGYzODk2ZjBiYWMzMDM5NGViMDc4ZCJ9"
         }
       ]
     },
@@ -287,7 +287,7 @@
       "statement": "The home page is an optional catch-all route with no static params, kept as ISR with an 86400-second revalidate, and onlyIndex answers 404 for any longer address.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/%5B%5B...inicio%5D%5D/page.tsx#L36-L41",
+          "resource": "repo://src/app/(frontend)/%5B%5B...inicio%5D%5D/page.tsx#L37-L42",
           "version": "repo-lines-v1:sha256:e9b9b271c7ff2fefe0bd491e561a943ee73370fc0a0d7db927d661eb0c269c60:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTE0NGIzYzE1ZWVhNmEzNWI2Mzk1YzcwM2ZlMmNjNGVmMjM4YjI0OTJhMjBhZmYxODM0YTU1MjI3MjkzYWQ3MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmUyZGYzYjE2Mzc3ZWMxOTYxZjE2ZmFlZmYzMmI3YmRmMzQwY2VmOWQ1ODQ5MjQxMjEzZDc0ZjQ1ZmRjZjAxZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmYxNjlkZWM0OTYyNzI2NzQyNjljNmY2MDg2MDBkYzU3NzQ4OWMwMDEyOGQ5MDUwMmVjZjFiYjQ3ZTEzOTRmZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzk4NzcyNDhmMGE2YmNkOTFmMmEwYzJhNjgzMjA3YTQwZDZkY2ExZTA3OTRjZGIyMmExZmUxZTA3ODk2NGY0MiJ9"
         },
         {
@@ -301,8 +301,8 @@
       "statement": "The home page passes the cached loadLiveState read straight to LiveStrip and Author, with no query-string simulation of a live stream.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/%5B%5B...inicio%5D%5D/page.tsx#L51-L99",
-          "version": "repo-lines-v1:sha256:7deab0c72dc9507d83fd84e23b7e7d0d49f9ce2470dbc885f637b5be277217d0:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5N2Q3NzhlNmZmMjA0NDY5MDJlOWMzZGNkZWNkY2MxNzc0MmM3ODNkZWQ0ZjYxMjE1YmU0ODRhNmQ1Y2Y5M2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5N2NmMjAyMDBmYWRhODA2YTgyZWZlYWMwODc2N2E1YWZjMWRjYzFlYWVlMTQwMTE5NWE3ODA0ODY1MWU3ZWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+          "resource": "repo://src/app/(frontend)/%5B%5B...inicio%5D%5D/page.tsx#L52-L102",
+          "version": "repo-lines-v1:sha256:5cb8a3af5a88385075fef965cdeffd8959dcc9b9bc234f377b1f7e9952f875f8:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5N2Q3NzhlNmZmMjA0NDY5MDJlOWMzZGNkZWNkY2MxNzc0MmM3ODNkZWQ0ZjYxMjE1YmU0ODRhNmQ1Y2Y5M2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5N2NmMjAyMDBmYWRhODA2YTgyZWZlYWMwODc2N2E1YWZjMWRjYzFlYWVlMTQwMTE5NWE3ODA0ODY1MWU3ZWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -431,7 +431,7 @@
       "statement": "The hero text comes before the deal of cards in the HTML; Deal shows Torrente-Arcano in the Templo Celeste dealing one linked card per home section, the cards being the lineup when a cast checklist is published, the open tools and the world when there are zones, with the temple as the high-priority image and a render-blocking expect link to the stage.",
       "evidence": [
         {
-          "resource": "repo://src/app/(frontend)/%5B%5B...inicio%5D%5D/page.tsx#L66-L70",
+          "resource": "repo://src/app/(frontend)/%5B%5B...inicio%5D%5D/page.tsx#L67-L71",
           "version": "repo-lines-v1:sha256:94cff41f000fbcdfb3353e1e5d26a6cc7e00c4b9494aa475c760fc7fc17f5a17:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTU4NGUxMTk3MjE5Yzk0NWRkZDE0YzJmYTgyMTFkZGUzZmVjMWRiNDRjMGZiYzYxOTg1NWM2MDNjMjBjYjk0ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzA2NDhmNzdmZDVhOWM2M2IzY2RkMGFmNDlkYWExMjk5MjIwYjc1NDFlODhjYTE3ZWZlMWE2YTExNGI5ZmYyYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDZjNTA3MTMyNGY2ZjRhMDVlM2U2ZTk2M2Q1NTdhZTdhYWUyZjQxMzcxMmE5YTk4ZWU3YTEzNDlhNzQyMGEwNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWU0ZWU4ZmFlNTUxMTU3MzYxYjg1OTVkM2IyZjhlMWY2NDNjZmI3MGJhMGU2NDg5YmZhMDM0ODJjNzFiYTVlOSJ9"
         },
         {
@@ -533,10 +533,28 @@
           "version": "repo-lines-v1:sha256:e5d225334121167bfe3be607e4a4e79bee4645f26fd580272aff0315874529fc:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2OTI2NTU0ZTJjYWQ2NGVkY2RiNGE2ZWE4OWFiYTc5MGVmZjMwNGE4MmZiMGRiMWNhMzgwYTZlMTMxN2YyZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_7d22b3cc7980410db8c32e59ca4d2f5b",
+      "statement": "HomeNews, the home's «Lo último en la web» section after the checklists, shows the three latest news items from different places (latestNews) with the same NewsList as /novedades and a link to /novedades, and renders nothing when there are no news.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/news/HomeNews.tsx#L1-L27",
+          "version": "repo-lines-v1:sha256:04e201362f28ff6a19ae7806147f302c690033404acc77e4b35adfcadca89a88:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlOGQ2MjI0Mjc1NDdlYzA1ZjI2NzEwODU5MDRlZGJiZGU3Yzc4YTljYjFjN2QzYjY2YmQwN2FhMWVhZjgxOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/lib/news/news.ts#L105-L111",
+          "version": "repo-lines-v1:sha256:a1c00335acb8f12f92d18de9535f689a9bdd33808960f4e7ca04bb78aeac4476:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmZhMzRmMzhkMDkzMzMzODUyODI4YTI5N2QyNDJjNGI2NjE2MTc1NTdkNGNlMDA5ODNjNGMwNTM5NGM3NjQ5YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmIwYjQ5NGUyYmY0YWE2ZDE1ZWUyMDQwNzQ1NjllMGU4N2Y2MDVhZGVmM2Y4MjEyZTcyZmUxOWUyZWM5YTIxMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://tests/unit/home-sections.test.tsx#L20-L32",
+          "version": "repo-lines-v1:sha256:87adfaf6d014e00d0941b88b6455a8d0b4f42e7063ad14d7b7c644578b718c6b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExYTBhNTUwMTJkZWIwNDRlYWIxM2FjNWMwYWUzMzczZWViZTczMTY0NzA3NzRmYjQ5ZDE2NzYzNzc3OTRlMzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxODIxZDVjMWI5ZjJiOGNiYTg4YzAzOTdiMjQ2YTYyMWVhOTczZWY3MmRiMTUwNDBhYzczMjBhMmJkMDE5MWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxZWI0ZGQ0MTgzNWUyNjI4NzU1NjdhMGQxZGU2MmQ3ODAxYTJhMjZhNTVjN2Q4ZWI0M2IxODcxMDg3NmQzOWYifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-31T09:00:22.370Z"
+    "at": "2027-01-02T09:00:25.731Z"
   }
 }
