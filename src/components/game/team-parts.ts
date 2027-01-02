@@ -2,6 +2,7 @@
 // juegas?» (guide-who.ts, play-select.ts).
 
 import type { Character } from '@/lib/checklists/progress/character'
+import type { ProgressChange } from '@/lib/checklists/progress/follow'
 import type { QuestMark } from '@/lib/checklists/progress/quest-mark'
 
 export const CHECK =
@@ -48,6 +49,8 @@ export interface Target {
   c: Character
   ids: number[]
   on: boolean
+  /** Ya guardado: cómo dejarlas como estaban, también las que tenía a medias. */
+  undo?: ProgressChange
 }
 
 /** Cómo se dice un cambio en el aviso de abajo: qué, y para quién. */
@@ -62,12 +65,16 @@ export interface TeamMarks {
   did(c: Character, mark: QuestMark): boolean
   /** El cambio que pide ese personaje: marcarla o desmarcarla. */
   flip(c: Character, mark: QuestMark): Target
-  /** Guarda, repinta y lo dice con «Deshacer». Devuelve los que se guardaron. */
+  /**
+   * Guarda, repinta y lo dice con «Deshacer». Devuelve los que se guardaron. `undoing`: son los de un
+   * cambio anterior, y se deshacen con su `undo`.
+   */
   change(
     targets: Target[],
     quest: string,
     who?: (saved: Target[]) => string,
     texts?: ChangeTexts,
+    undoing?: boolean,
   ): Promise<Target[]>
 }
 
