@@ -68,6 +68,8 @@ export const siteShellStrings = {
     title: 'Novedades',
     about: 'Lo último que añadimos a la web.',
     all: 'Ver todas las novedades',
+    /** Lo que lee un lector de pantalla mientras hay algo que no vio. */
+    fresh: ' (hay algo nuevo)',
   },
   /** Las escenas de la cabecera y las franjas del menú del móvil (scenes/). */
   scenes: {

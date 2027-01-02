@@ -22,6 +22,7 @@ import { takeGrown } from '@/components/game/overlay/grown'
 import { setSetting, useOverlaySettings } from '@/components/game/overlay/settings'
 import { applyPremium } from '@/components/theme-picker/picker-ui'
 import { NoticeClose } from '@/components/home/NoticeClose'
+import { newsNoticeScript } from '@/components/news/seen-script'
 import { recalledEmail, rememberEmail } from '@/components/members/entrar/pending-email'
 import { BOARD_WAY_BACK_KEY } from '@/lib/browser-storage/board-keys'
 import { NOTICE_CLOSED_KEY } from '@/lib/browser-storage/keys'
@@ -36,6 +37,7 @@ import { noteRecent, readRecent } from '@/lib/checklists/progress/character-list
 import { pendingLegacy } from '@/lib/checklists/progress/legacy-keys'
 import { migrateSouls } from '@/lib/checklists/progress/souls'
 import { emptyProgress, readProgress, writeProgress } from '@/lib/checklists/progress/store'
+import { seeLatestNews } from '@/lib/news/seen'
 import { readDevice, writeDevice } from '@/lib/offline/device'
 import { readSaved, writeSaved } from '@/lib/planner/client/sync'
 import { readGuest, stashGuest } from '@/lib/progress-sync/guest'
@@ -145,6 +147,14 @@ describe('el progreso', () => {
     expect(storage.getItem('ta-web:compartidas-hasta')).toBe('1798502400000')
     applyPremium(me)
     expect(storage.getItem('ta-web:compartidas-hasta')).toBeNull()
+  })
+
+  it('ta-web:novedades-vistas: el día en la cabecera y el de /novedades', () => {
+    new Function(newsNoticeScript('2026-12-30'))()
+    expect(all()).toEqual({ 'ta-web:novedades-vistas': '2026-12-30 2026-12-30' })
+    document.documentElement.setAttribute('data-news', '2027-01-02')
+    seeLatestNews()
+    expect(all()).toEqual({ 'ta-web:novedades-vistas': '2027-01-02 2026-12-30' })
   })
 
   it('ta-web:progress-queue', () => {

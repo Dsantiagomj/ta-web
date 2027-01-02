@@ -22,7 +22,7 @@ export function Strip({
   at: number
   /** El de lo que abre. */
   id: string
-  label: string
+  label: ReactNode
   place: SceneArt
   /** El sitio en un teléfono, si no es el mismo dibujo. */
   phone?: SceneArt

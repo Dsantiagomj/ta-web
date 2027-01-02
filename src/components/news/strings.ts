@@ -24,6 +24,8 @@ export const newsStrings = {
   month: (month: string) => `En ${month}`,
   monthOfYear: (month: string, year: number) => `${month} de ${year}`,
   small: 'También',
+  /** Lo nuevo desde la última visita (seen-script.ts). */
+  seen: { mark: 'Nuevo', until: 'Hasta aquí, lo nuevo desde tu última visita' },
   /** Su sección en la portada (HomeNews.tsx). */
   home: { title: 'Lo último en la web', all: 'Ver todas las novedades' },
 }
