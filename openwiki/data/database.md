@@ -34,6 +34,8 @@ sources:
     resource: repo://src/lib/db/script-guard.ts
   - id: openwiki-source-a41c2d29d2458115330bad58
     resource: repo://src/lib/db/wait-for-database.ts
+  - id: openwiki-source-423668cfd0c110809baf0410
+    resource: repo://src/lib/legal-texts/news-seen.ts
   - id: openwiki-source-9f9ab7fadda78af95d1b90c7
     resource: repo://src/lib/legal-texts/publish.ts
   - id: openwiki-source-457fabaadd14c1a96558af3a
@@ -210,6 +212,8 @@ sources:
     resource: repo://src/migrations/20261230_150000_legal_texts_support.ts
   - id: openwiki-source-7d2360a0366e191c9549a638
     resource: repo://src/migrations/20261230_200000_legal_texts_support_minimum.ts
+  - id: openwiki-source-0af45cd7066eea608842b459
+    resource: repo://src/migrations/20270101_190000_legal_texts_news_seen.ts
   - id: openwiki-source-c306fbe28866186a2df852b4
     resource: repo://src/migrations/index.ts
   - id: openwiki-source-2c42ff828c6d8e213a2f7416
@@ -236,10 +240,10 @@ sources:
     resource: repo://tests/unit/railway-config.test.ts
   - id: openwiki-source-3cc3bac17c893a0f803fb3a1
     resource: repo://tests/unit/wait-for-database.test.ts
-generated: { by: "claude-code", at: "2026-12-31T09:00:22.370Z" }
+generated: { by: "claude-code", at: "2027-01-02T09:00:25.731Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-31T09:00:22.370Z
+    at: 2027-01-02T09:00:25.731Z
 ---
 
 # Database and migrations
@@ -308,7 +312,7 @@ This means E2E and CI exercise the same path as production: an empty database pl
 
 ## Migrations
 
-Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`. Each has a `.ts` file with `up` and `down` (raw SQL through `db.execute(sql\`…\`)`). Payload also writes a `.json` snapshot of the schema next to each new migration, but it only reads the newest one to compute the next diff, so the repository keeps only that one: `pnpm migrate:create` (`scripts/create-migration.ts`) runs `payload migrate:create` and then `pruneMigrationSnapshots` (`scripts/migration-snapshots.ts`) deletes every older snapshot. `tests/unit/migration-snapshots.test.ts` fails with more than one snapshot (two branches that each created a migration: the second drops its own, rebases and creates it again), and `tests/integration/migration-snapshot.test.ts` runs the same Drizzle Kit diff as `migrate:create` between the snapshot and the code's schema and expects it to be empty. There are one hundred and twenty migrations today:
+Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`. Each has a `.ts` file with `up` and `down` (raw SQL through `db.execute(sql\`…\`)`). Payload also writes a `.json` snapshot of the schema next to each new migration, but it only reads the newest one to compute the next diff, so the repository keeps only that one: `pnpm migrate:create` (`scripts/create-migration.ts`) runs `payload migrate:create` and then `pruneMigrationSnapshots` (`scripts/migration-snapshots.ts`) deletes every older snapshot. `tests/unit/migration-snapshots.test.ts` fails with more than one snapshot (two branches that each created a migration: the second drops its own, rebases and creates it again), and `tests/integration/migration-snapshot.test.ts` runs the same Drizzle Kit diff as `migrate:create` between the snapshot and the code's schema and expects it to be empty. There are one hundred and twenty-one migrations today:
 
 - `20261103_030359_initial` creates the `users`, `users_sessions`, `media`, `media_variants`, `media_locales` and Payload system tables (`payload_kv`, `payload_locked_documents`, `payload_preferences`, `payload_migrations` and their relation tables).
 - `20261104_070541_quests` adds the [quests collection](../cms/collections.md): `quests` with a unique index on `dofus_id`, `quests_locales`, `quests_rels` (for `prerequisites`), `quests_start_positions` and `quests_start_positions_locales`, plus a `quests_id` column on `payload_locked_documents_rels`. Its `down` drops all of them. It does not drop the `payload_locked_documents_rels_quests_fk` constraint separately, because `DROP TABLE "quests" CASCADE` already removes it and a second drop would make the rollback fail.
@@ -406,6 +410,7 @@ Migrations live in `src/migrations/` and are listed in `src/migrations/index.ts`
   - `20261229_173000_legal_texts_almanax_row`, `20261229_210000_legal_texts_shared_until` and `20261230_020000_legal_texts_dofus_way`: content only, like the other legal text migrations: the Almanax offering list row, now that the list is no longer Premium, how long the checklists of someone who had Premium were synced, and the opened path of a Dofus guide stored in the browser.
   - `20261230_144422_member_support`: the `member_support_payment` and `member_support_link` tables described below, with their indexes; its `down` drops both.
   - `20261230_150000_legal_texts_support` and `20261230_200000_legal_texts_support_minimum`: content only, like the other legal text migrations: the Ko-fi donations that give Premium in the privacy policy and the terms, then the 4-euro minimum in the terms (see [Ko-fi support](../members/kofi-support.md)).
+  - `20270101_190000_legal_texts_news_seen`: content only, like the other legal text migrations: the `ta-web:novedades-vistas` row (how far this browser has read the news, to mark what is new) in the privacy and cookie policies, after the Dofus path row (see [News page](../pages/news-page.md)).
 
 ### Member account tables
 

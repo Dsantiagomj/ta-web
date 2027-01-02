@@ -18,6 +18,10 @@ sources:
     resource: repo://src/collections/QuestGuides.ts
   - id: openwiki-source-231761ea7db75e92c98c9a96
     resource: repo://src/components/game/QuestHeader.tsx
+  - id: openwiki-source-234bca4e7fd98b4828bebd1f
+    resource: repo://src/components/offline/offline-page.css
+  - id: openwiki-source-8777f84ee94b0b7ac9bb0dfe
+    resource: repo://src/components/offline/offline-strings.ts
   - id: openwiki-source-f750ecb17946912ddcd9d195
     resource: repo://src/components/offline/OfflineFallback.tsx
   - id: openwiki-source-5a91bbec1ec70128e8dbe2d2
@@ -56,10 +60,12 @@ sources:
     resource: repo://src/lib/saved-guides/http.ts
   - id: openwiki-source-8e3281e24ef5c9bb646bbcf3
     resource: repo://src/lib/saved-guides/store.ts
-generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
+  - id: openwiki-source-c50a57513f59b2880d73a4d2
+    resource: repo://tests/e2e/cuentas-guardadas.spec.ts
+generated: { by: "claude-code", at: "2027-01-02T09:00:25.731Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-30T09:00:23.929Z
+    at: 2027-01-02T09:00:25.731Z
 ---
 
 # Saved guides and offline copies
@@ -138,8 +144,10 @@ Signing out or deleting the account (`forgetAccountTraces` in `src/lib/progress-
 
 The fallback page is ISR with a daily revalidate like the indexes, not indexed, and holds no one's data. Its `OfflineFallback` island lists the guide copies recorded in this device's `ta-web:offline` state, sorted by title, because without a network there is no account to ask. Its own copy is stored without the offline strip, since the page already says it.
 
+It is a side page (`main.side`, see [Site header, footer and search](../frontend/site-shell-and-search.md#the-404-and-error-pages)): the text, the list and a «Volver a intentarlo» button that reloads, beside a turned-off zaap (`SideScene` with the `zaap` place, art and glow in `src/components/offline/offline-page.css`, which the page imports). The island follows the browser's `online` and `offline` events while the page is open: when the network comes back the title becomes «Ha vuelto la conexión» with «Ya puedes abrir la página que buscabas.» in a polite live region, the button reads «Abrir la página», and `data-back` on the column lights the zaap up. It ignores `navigator.onLine` on arrival, because a connected Wi-Fi without internet reports true and the worker served this page anyway.
+
 ## Tests
 
 - Unit: `offline-assets`, `offline-copies`, `offline-sw`, `offline-sync`, `saved-guides-ui`, `saved-guides-page`, `content-date`.
 - Integration, against Postgres: `member-saved-guides`, `content-date`.
-- E2E: `cuentas-guardadas`.
+- E2E: `cuentas-guardadas`, including the fallback served without network with its zaap art already cached, and the page announcing the network's return and opening the page that was asked for.

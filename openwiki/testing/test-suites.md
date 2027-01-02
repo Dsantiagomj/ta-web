@@ -22,8 +22,6 @@ sources:
     resource: repo://scripts/seed-e2e.ts
   - id: openwiki-source-92d3ab1ac58352db5a7208ba
     resource: repo://tests/e2e-dev-gate/analitica.spec.ts
-  - id: openwiki-source-32431d29f06d622fcef95733
-    resource: repo://tests/e2e/analitica.spec.ts
   - id: openwiki-source-b7bd22dad74cd163547ea010
     resource: repo://tests/e2e/ancho.spec.ts
   - id: openwiki-source-15d81576125ffd9d62dc8605
@@ -42,8 +40,6 @@ sources:
     resource: repo://tests/e2e/checklist-migracion.spec.ts
   - id: openwiki-source-afa72ff3c5a7f2e5a3f125de
     resource: repo://tests/e2e/checklist-ocre.spec.ts
-  - id: openwiki-source-e16cf85ca0b77da320d49556
-    resource: repo://tests/e2e/checklist-paso.spec.ts
   - id: openwiki-source-6212fdd267ee82835596b325
     resource: repo://tests/e2e/checklist-progreso.spec.ts
   - id: openwiki-source-ae814eafa72f4753869aeeb8
@@ -58,10 +54,6 @@ sources:
     resource: repo://tests/e2e/cloudflare-access.spec.ts
   - id: openwiki-source-a691469d98d0246cdda073e4
     resource: repo://tests/e2e/cloudflare-access.ts
-  - id: openwiki-source-521a6f9330c660134b3f506f
-    resource: repo://tests/e2e/colores-forzados.spec.ts
-  - id: openwiki-source-fac0617efe4abe58dae7ad5d
-    resource: repo://tests/e2e/compartir.spec.ts
   - id: openwiki-source-5ee695624fc63f00c807b515
     resource: repo://tests/e2e/csp.spec.ts
   - id: openwiki-source-372de17f6ced02c0a11189e0
@@ -94,40 +86,28 @@ sources:
     resource: repo://tests/e2e/cuentas-mapa.spec.ts
   - id: openwiki-source-64ba0d3d13170eb61d9608c9
     resource: repo://tests/e2e/cuentas-menu.spec.ts
-  - id: openwiki-source-94b7923d9685dbbf54dd463f
-    resource: repo://tests/e2e/cuentas-metadatos.spec.ts
   - id: openwiki-source-6bff3003f54e260ac87ce891
     resource: repo://tests/e2e/cuentas-metalogros.spec.ts
   - id: openwiki-source-b706e13c9b7247e66909685f
     resource: repo://tests/e2e/cuentas-nombres.spec.ts
-  - id: openwiki-source-31a594321a08e80f5c5f2f51
-    resource: repo://tests/e2e/cuentas-notas.spec.ts
   - id: openwiki-source-fe6eca3ecfc74e0ec5cf01ce
     resource: repo://tests/e2e/cuentas-ofrendas.spec.ts
   - id: openwiki-source-9a9c3c1b4c705e84bda3d7e7
     resource: repo://tests/e2e/cuentas-perfil.spec.ts
   - id: openwiki-source-2d6b8e32d3bb4d56bf5093cc
     resource: repo://tests/e2e/cuentas-personaje.spec.ts
-  - id: openwiki-source-17425ab399fd9cea386720ae
-    resource: repo://tests/e2e/cuentas-planificador.spec.ts
   - id: openwiki-source-943b7f93275d1a45a0fa519c
     resource: repo://tests/e2e/cuentas-portada.spec.ts
   - id: openwiki-source-626b7f33ddb20ce798a54c04
     resource: repo://tests/e2e/cuentas-privacidad.spec.ts
   - id: openwiki-source-f91ec81d775830fbae059291
     resource: repo://tests/e2e/cuentas-sala.spec.ts
-  - id: openwiki-source-be4cb2e4be1e5ab0132fd48f
-    resource: repo://tests/e2e/cuentas-sesion.spec.ts
-  - id: openwiki-source-cc8de129cc22529dbe506ad9
-    resource: repo://tests/e2e/enlaces-externos.spec.ts
   - id: openwiki-source-1e3a164e16d65dcf047233d9
     resource: repo://tests/e2e/fixtures/cuentas-premium.ts
   - id: openwiki-source-292e3a6b24d79c0e1e6ab5b5
     resource: repo://tests/e2e/fixtures/cuentas-server.ts
   - id: openwiki-source-cc34e3775e7f111efb5c2741
     resource: repo://tests/e2e/flaky-reporter.ts
-  - id: openwiki-source-4416cc7317c4d82e3e3b5a9d
-    resource: repo://tests/e2e/fondo-zona.spec.ts
   - id: openwiki-source-29d77f6ec30639b62aac4359
     resource: repo://tests/e2e/fonts.spec.ts
   - id: openwiki-source-4af9177ef2ad1493cff018f5
@@ -138,22 +118,20 @@ sources:
     resource: repo://tests/e2e/guias-dofus.spec.ts
   - id: openwiki-source-f2beaf80b1decf5de1f10e4c
     resource: repo://tests/e2e/hojas-de-estilo.spec.ts
-  - id: openwiki-source-56e69ff855b72fe8f7271241
-    resource: repo://tests/e2e/impresion.spec.ts
-  - id: openwiki-source-8bcbc659355faf213b5d4f98
-    resource: repo://tests/e2e/kofi.spec.ts
   - id: openwiki-source-f282069309be3e71d0f9abfa
     resource: repo://tests/e2e/layout-lint.ts
-  - id: openwiki-source-e93314dd57b554043afd97ed
-    resource: repo://tests/e2e/logro-sin-misiones.spec.ts
   - id: openwiki-source-9484de14d1905b6558564507
     resource: repo://tests/e2e/maquetacion.spec.ts
   - id: openwiki-source-0d3ca97f277fd81c10735a75
     resource: repo://tests/e2e/movimiento.spec.ts
   - id: openwiki-source-8678a106da2f0cdc8cdcbe91
     resource: repo://tests/e2e/needs-layout.ts
+  - id: openwiki-source-741f4a20c77cb539b17b58f1
+    resource: repo://tests/e2e/novedades.spec.ts
   - id: openwiki-source-025383f616fe74d5a699ccea
     resource: repo://tests/e2e/pagina-404.spec.ts
+  - id: openwiki-source-ef4a447ce11f4de8f5d83d33
+    resource: repo://tests/e2e/paginas.spec.ts
   - id: openwiki-source-b64702b83579d77dfa9a4750
     resource: repo://tests/e2e/panel-a11y.spec.ts
   - id: openwiki-source-917df3566f10f5610ff758b4
@@ -174,8 +152,6 @@ sources:
     resource: repo://tests/e2e/panel-plantilla.spec.ts
   - id: openwiki-source-993f89ea470e9a6cd87d8250
     resource: repo://tests/e2e/panel-refrescos.spec.ts
-  - id: openwiki-source-3cddcdd131fbde803c1285b0
-    resource: repo://tests/e2e/panel-tabla.spec.ts
   - id: openwiki-source-ea417dee8b5fd3c2b35d3972
     resource: repo://tests/e2e/panel.spec.ts
   - id: openwiki-source-cf5b98e1bd3f88dc420e4679
@@ -210,8 +186,6 @@ sources:
     resource: repo://tests/e2e/smoke-panel.spec.ts
   - id: openwiki-source-a493eb920ff6a7f8859a6c69
     resource: repo://tests/e2e/smoke.spec.ts
-  - id: openwiki-source-44e10325cb132cfb3088b93a
-    resource: repo://tests/e2e/tabla.spec.ts
   - id: openwiki-source-9c65b52c433aba335735dff5
     resource: repo://tests/e2e/temas.spec.ts
   - id: openwiki-source-ffbd2a66dcd49833dd7094eb
@@ -470,6 +444,8 @@ sources:
     resource: repo://tests/unit/inline-css.test.ts
   - id: openwiki-source-7b961fe237cfc0a28f12a46d
     resource: repo://tests/unit/item-picker-model.test.ts
+  - id: openwiki-source-fa116a65b4372e5ed4e7b701
+    resource: repo://tests/unit/legal-page.test.tsx
   - id: openwiki-source-76b373a8d442ad4c95cdc9d3
     resource: repo://tests/unit/lost-letters.test.ts
   - id: openwiki-source-c27b276344b04dcf9b8e5864
@@ -484,6 +460,8 @@ sources:
     resource: repo://tests/unit/member-entitlements.test.ts
   - id: openwiki-source-8a3a47413ad6f3cf5533f321
     resource: repo://tests/unit/member-flags.test.ts
+  - id: openwiki-source-23c863bf699b3defbd3a8007
+    resource: repo://tests/unit/member-group-join.test.tsx
   - id: openwiki-source-5bed12481037f3afc5e951c6
     resource: repo://tests/unit/member-group.test.ts
   - id: openwiki-source-0459752c34878b3a1bcd0a74
@@ -492,10 +470,14 @@ sources:
     resource: repo://tests/unit/metalogros-anchor.test.ts
   - id: openwiki-source-ba586d7ff18fe69fca7e3c65
     resource: repo://tests/unit/need-notes.test.ts
+  - id: openwiki-source-eddcee4227f155d67646a349
+    resource: repo://tests/unit/news-seen.test.tsx
   - id: openwiki-source-67452f235b82747d7c619026
     resource: repo://tests/unit/offline-sw.test.ts
   - id: openwiki-source-ad1aae41bcb391b9cf3a47d9
     resource: repo://tests/unit/overlay-search.test.tsx
+  - id: openwiki-source-9442adba24f85ce68f819990
+    resource: repo://tests/unit/page-outline.test.ts
   - id: openwiki-source-c37468b2cd395ca6f92ba8f6
     resource: repo://tests/unit/panel-writing-kit.test.tsx
   - id: openwiki-source-db40b679c6b9755b69868403
@@ -568,10 +550,10 @@ sources:
     resource: repo://vitest.coverage.mts
   - id: openwiki-source-57da85ca1bb457973a5594ff
     resource: repo://vitest.integration.config.mts
-generated: { by: "claude-code", at: "2026-12-31T09:00:22.370Z" }
+generated: { by: "claude-code", at: "2027-01-02T09:00:25.731Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-31T09:00:22.370Z
+    at: 2027-01-02T09:00:25.731Z
 ---
 
 # Test suites
@@ -630,6 +612,7 @@ The repo works test-first (AGENTS.md: strict TDD). There are six suites. All of 
 - 2026-12-28 and 2026-12-29: the Almanax (`almanax` for the Paris day, the calendar and the bonus groups; `almanax-search` for the search, the free example and the iCalendar file; `almanax-plan`, `almanax-http`, `almanax-page`, `almanax-finder`, `almanax-planner` and `dofusdude-almanax`; see [Almanax page](../pages/almanax.md#tests)); the checklist reset (`checklist-reset` for `resetAll`, whose removal marks keep a merged copy from bringing anything back, and `checklist-reset-ui` for this checklist by default, everything behind its checkbox, cancel and backups); «Encima del juego» additions (`overlay-search` for the guide window's search, its keyboard and «Anterior» back to the previous guide; `guide-overlay` for going on to the next quest; `souls-overlay`, `checklist-souls-region` and `checklist-regions-route` for the Ocre list over the game and the Premium «Por región» view served uncached by `/api/regiones/<slug>`); `shared-read` (concurrent cache misses read once, a failure fails for every waiter, a read started before a publish is not handed to later callers); `warm-up` (the Railway warm-up pages, never outside Railway and never past its limit); `release-gate` and `ci-workflow` (the release gate and the reduced CI on `main`).
 - 2026-12-29 and 2026-12-30: the quest guide's route (`guide-route`, `guide-route-view`, `quest-route` and `guide-worlds`), the world map (`world-map-camera`, `home-world`), the achievement map (`achievement-map`, `achievement-map-stops`, `achievement-chain` and `achievement-progress`), the account's room and team (`account-room-map`, `account-room-party`, `team-pick`, `checklists-team`, `checklist-apart` and `progress-sync-when-apart`), the header scenes (`header-scenes`, `header-almanax`), the checklists index (`checklist-lineup`, `checklist-routes`, `checklists-finder`, `checklists-windows-ui` and `checklists-progress-ui`), the metalogros index (`metalogros-island`, `metalogros-levels`, `metalogros-load`), `inline-css` (`inlineCss`), `contrast` (`contrastRatio` and `contrastedColor`), `shared-until` (`sharedUntil`) and `changelog-prs` (`mergedPullRequests` searching from the oldest `main` commit's day).
 - 2026-12-31: Ko-fi donations (`support-kofi`: the 4-euro minimum and other currencies, 30 days that stack, reading a Ko-fi notice and finding the member code in its message; `kofi-support`: the Suscripción section and its end date in Spain's time), `hidden-has-css` (no stylesheet hides rows by watching `hidden` from the whole page, the rule that froze Safari), and the Metalogros zones: `metalogros-hide` («Ocultar los hechos»), `metalogros-cities` and `metalogros-city-progress` (the alignment achievements' quests per city), `achievement-cities` and `achievement-cities-view` (the city quests read from Torre's text and an achievement page with one path per city), `class-quests` and `metalogros-class` (the class quest picker) and `city-memory` (the city chosen during the visit).
+- 2027-01-01: the news page and header (`news`: the latest day large over its place scene, the path by month and the latest news in the header and on the home page; `news-seen`: the two days kept in `ta-web:novedades-vistas`, the dot and the «Nuevo» marks), the legal texts (`legal-page`: the tabs, the JSON-LD breadcrumb and «En esta página» with its scroll script; `page-outline`: the heading anchors), the group invitation's island and seat (`member-group-card`, `member-group-join`), the 404 and error scenes (`not-found-page`, `error-pages`), the redesigned `/buscar` (`search-page`) and the news strip in the header and phone menu (`site-shell`).
 
 ## Integration
 
@@ -672,6 +655,7 @@ Real Payload (`getPayload`) against a real Postgres with the committed migration
 - 2026-12-28 and 2026-12-29: `almanax-queries.test.ts` (days by date with Torre's corrected item name and their bonus group; the page's range from today to the end of the calendar plus spare days and the last known date) and `refresh-almanax.test.ts` (each day created with its offering linked, a repeat writing nothing, only a changed day rewritten and none deleted, a day whose item is missing skipped and counted, no writes through the API).
 - 2026-12-30: `guide-route.test.ts` (`readGuideRoute`: each stop with its subarea, world and NPC, an NPC Torre hid left out, no route for a guide that does not pass through two places, every place of a step and where the quest starts), `member-adventures.test.ts` (`GET /api/cuenta/aventuras`: the percentage and step for Premium without any cache, refused for free and lapsed accounts, 404 for another account's character, 401 signed out, 429 at the shared limit; `readAdventures` reads only that character's progress) and `member-team-checklists.test.ts` (`GET /api/equipo/checklists`: 401, 403 without Premium, 400 for bad ids, and where each own character is, never another account's).
 - 2026-12-31: `support-kofi.test.ts` (the Ko-fi webhook against Postgres: code before verified email, a repeated notice and two at once, stacking, the minimum, refusals and their hourly alerts, waiting donations given on sign-in or by the panel, kept 90 days and swept, refunds that pull back stacked periods, a 500 without the donor's data and the data download; see [Premium through Ko-fi donations](../members/kofi-support.md)), and `legal-texts-migration.test.ts` now also covers the Ko-fi texts in the privacy policy and terms, a terms page Torre changed, and the minimum corrected to 4 euros.
+- 2027-01-01: `legal-texts-migration.test.ts` also checks that the «hasta qué día se vieron las novedades» row is added to the privacy policy and the cookies page, nothing else, and only once.
 
 ## Coverage (informative)
 
@@ -684,7 +668,7 @@ Real Payload (`getPayload`) against a real Postgres with the committed migration
 1. `pnpm build` (skipped with `E2E_SKIP_BUILD=1`).
 2. With no `DATABASE_URL` (a blank or whitespace-only value counts as none, as in `pnpm test:lhci`): start `pnpm db:dev` (reusing a running one) and reset `ta_web_e2e` with `scripts/db-e2e-reset.ts`.
 3. `pnpm migrate` on the empty database.
-4. `pnpm seed:e2e`: the test guides from `tests/e2e/seed/guides.ts` ("Seis pies bajo tierra" published with an introduction, three steps and a closing, its zone, achievement, XP range and the NPC with renders; its prerequisite's published guide; an unpublished draft), the achievement data from `tests/e2e/seed/achievements.ts` ("La ocasión hace al ladrón" in the Astrub metalogro with the three seeded guides' quests, a published achievement before it and one in preparation after it, and a metalogro with nothing published), the Dofus guides from `tests/e2e/seed/dofus-guides.ts` (the full "Dofus Ocre" with its egg, prerequisites, Necesitarás, the seeded achievement with its quests, a loose quest with Torre's note, the checklist and the video; "Dofawa" published without achievements; "Jyfus" in preparation; and the index intro) the panel users for the preview and panel tests (several, because each sign-in rewrites the account's sessions and specs running at once would log each other out), the checklists from `tests/e2e/seed/checklists.ts` (a trimmed «Dofus Nebuloso» with three real steps, prerequisites and Necesitarás; «Dofus de los Hielos» published, sharing a quest with it, with a generic row and a quest the game finishes on its own; «Silvestre» in preparation linking to Squarespace, with a draft holding what the import brings), the extra index entries from `tests/e2e/seed/checklists-index.ts` (one in preparation with a legacy link, one without, a draft that never shows, and «Almas del Ocre» in preparation with a souls draft) the poster art from `tests/e2e/seed/checklist-cards.ts` (scenes, an NPC and its framing, and the «???» teaser on), the standalone pages from `tests/e2e/seed/pages.ts` (including an emote with Torre's links to his own site, a page here, one only on Squarespace and one that answers 410, and «Familiares para empezar», a tutorial with a long table) and a slug redirect from `tests/e2e/seed/redirects.ts`, and last ninety Almanax days from `tests/e2e/seed/almanax.ts`. The achievement seed also adds the Alineamiento metalogro with two achievements without quests, and the published guide carries a `contentUpdatedAt` date for «Actualizado el». Before seeding, it empties the database's media folder when the database has no media rows, so leftovers of an earlier run never make Payload rename an upload. Rerunning the seed duplicates nothing. `scripts/seed-e2e.ts` refuses any database that is not local (`isLocalDatabaseUrl`).
+4. `pnpm seed:e2e`: the test guides from `tests/e2e/seed/guides.ts` ("Seis pies bajo tierra" published with an introduction, three steps and a closing, its zone, achievement, XP range and the NPC with renders; its prerequisite's published guide; an unpublished draft), the achievement data from `tests/e2e/seed/achievements.ts` ("La ocasión hace al ladrón" in the Astrub metalogro with the three seeded guides' quests, a published achievement before it and one in preparation after it, and a metalogro with nothing published), the Dofus guides from `tests/e2e/seed/dofus-guides.ts` (the full "Dofus Ocre" with its egg, prerequisites, Necesitarás, the seeded achievement with its quests, a loose quest with Torre's note, the checklist and the video; "Dofawa" published without achievements; "Jyfus" in preparation; and the index intro) the panel users for the preview and panel tests (several, because each sign-in rewrites the account's sessions and specs running at once would log each other out), the checklists from `tests/e2e/seed/checklists.ts` (a trimmed «Dofus Nebuloso» with three real steps, prerequisites and Necesitarás; «Dofus de los Hielos» published, sharing a quest with it, with a generic row and a quest the game finishes on its own; «Silvestre» in preparation linking to Squarespace, with a draft holding what the import brings), the extra index entries from `tests/e2e/seed/checklists-index.ts` (one in preparation with a legacy link, one without, a draft that never shows, and «Almas del Ocre» in preparation with a souls draft) the poster art from `tests/e2e/seed/checklist-cards.ts` (scenes, an NPC and its framing, and the «???» teaser on), the standalone pages from `tests/e2e/seed/pages.ts` (including an emote with Torre's links to his own site, a page here, one only on Squarespace and one that answers 410, the published cookies policy with three numbered sections and the terms, for the footer, the legal tabs and «En esta página», and «Familiares para empezar», a tutorial with a long table) and a slug redirect from `tests/e2e/seed/redirects.ts`, and last ninety Almanax days from `tests/e2e/seed/almanax.ts`. The achievement seed also adds the Alineamiento metalogro with two achievements without quests, and the published guide carries a `contentUpdatedAt` date for «Actualizado el». Before seeding, it empties the database's media folder when the database has no media rows, so leftovers of an earlier run never make Payload rename an upload. Rerunning the seed duplicates nothing. `scripts/seed-e2e.ts` refuses any database that is not local (`isLocalDatabaseUrl`).
 5. `scripts/clear-data-cache.ts` empties Next's data cache and the stored ISR pages, so nothing cached by an earlier run hides the fresh database.
 6. `pnpm start --port 3100` (`E2E_PORT`), a port of its own so a running `pnpm dev` on 3000 is never reused by mistake.
 7. `analyticsWebServer`: a second `pnpm start` on the same database and a copy of the same build (`scripts/copy-build.ts` copies `.next` to `.next-analytics` without its caches and stored pages, and the server runs with `NEXT_DIST_DIR=.next-analytics`, because stored ISR pages keep the environment they were generated with), on `E2E_ANALYTICS_PORT` (default `E2E_PORT` + 2), with Umami pointed at a fake host, for `analitica.spec.ts`. It starts after the main server, which builds, migrates and seeds. See [Analytics with Umami](../operations/analytics.md#how-the-tests-keep-it-off).
@@ -743,6 +727,7 @@ Specs:
 - New specs (2026-12-28 and 2026-12-29): `tests/e2e/seed/almanax.ts` seeds ninety Almanax days from yesterday, so the tests pass whatever the Paris day, with offerings taken from the seeded guides' items. `cuentas-almanax` (signed out, the header's access leads to the bonus finder, which searches, filters and downloads; the signed-out JavaScript fits the indexes' budget and the calendar answers once reached) and `cuentas-ofrendas` (the offerings list summing the picked days for one character, one server or 40, and the same list over the game); `checklist-progreso` and `cuentas-progreso` add the reset (another checklist's progress kept by default, everything with its checkbox, including what the account holds that this browser never pulled, and a backup bringing it back); `cuentas-compacto` adds the guide window going on to the next quest and its search; `cuentas-almas` the Ocre list over the game. `/almanax` also joined `cache-paginas`, `ancho`, `maquetacion` and the header and footer link lists.
 - New specs (2026-12-30): `guia-ruta` (the quest guide's route map beside the steps on desktop with the camera following the step being read, «Ver toda la ruta» and «Seguir mi paso», the whole route between the first and second step on narrow screens, still with reduced motion, and the same checkbox and camera without JavaScript); `cuentas-portada` (the home's tools cycling until «Pausar», a hero card opening its tool, the sample «Encima del juego» window, the class picked signed out and the links with Premium, axe and no overflow); `cuentas-mapa` (the account map: an example signed out with one link to Premium, where each team member is on the map and in their checklist window, eight characters and how many are left); `cuentas-sala` (the character room: no head or name cut with many characters, empty without characters, clicking one plays with them across tabs, the room following the page theme, and the welcome's text and character uncut).
 - New specs (2026-12-31): `cuentas-apoyo` (the code in «Suscripción» copies to the clipboard; a Ko-fi notice for 3.99 euros with that code leaves the account free, the same 4-euro notice sent twice makes it Premium once, and the section then says until when; `/premium` says «desde 4 euros» and «Conseguir Premium» leads to `/entrar` with `next=/cuenta/suscripcion`). `cuentas-metalogros` adds marking an achievement whole from its zone and «Ocultar los hechos», which the achievement page remembers with its own «Ocultar las hechas» switch on. See [Premium through Ko-fi donations](../members/kofi-support.md).
+- Specs extended on 2027-01-01: `paginas` (the legal tabs in the footer's order and the outline marking the section being read), `cabecera` (the news speaker opens the latest news and passes axe; the search shows its name from 1400px and its shortcut from 1440px), `novedades` (the latest day large and the others on the path, each with its anchor), `buscar` (the short prompt with the indexes when there is no text), `cuentas-guardadas` (the zaap art saved for offline and «Ha vuelto la conexión» opening the page that was asked for), `cuentas-grupo` (both members on the island, the guest in the free seat), `cuentas-cabecera` («Entrar» ends at the page margin from 1200px) and `ancho` (the news page and the 404 scene reaching the window edge).
 
 ## Dev environment
 

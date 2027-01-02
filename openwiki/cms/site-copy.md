@@ -85,7 +85,7 @@ sources:
 generated: { by: "claude-code", at: "2026-12-30T09:00:23.929Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-31T09:00:22.370Z
+    at: 2027-01-02T09:00:25.731Z
 ---
 
 # Site settings, index texts and navigation

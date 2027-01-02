@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:e998aba27af1c9da19ff573071f2e07873c4f68297fba6babc4f5ebc38d4ddad",
+  "pageVersion": "sha256:8f68326749dc93e195ab1ccb9f31ffb975250bee6c841bd9bb6ab7e4f5ce7419",
   "claims": [
     {
       "id": "claim_6299139e25f242d498d2e198fe5b22d6",
@@ -352,11 +352,11 @@
     },
     {
       "id": "claim_8fb1bafedb394705b3b29696d05c52fa",
-      "statement": "GuideRichText turns [x,y] into coordinates chips except inside links or code, keeps only http, https, mailto and same-site links, clamps heading levels to a minimum, and gives priority only to the first uploaded image when asked.",
+      "statement": "GuideRichText turns [x,y] into coordinates chips except inside links or code, keeps only http, https, mailto and same-site links, clamps heading levels to a minimum while keeping the id a page outline gave the heading, and gives priority only to the first uploaded image when asked.",
       "evidence": [
         {
-          "resource": "repo://src/components/game/GuideRichText.tsx#L31-L173",
-          "version": "repo-lines-v1:sha256:d43b4145f2a475e4454fc85eb0e14e3e4e266c06d63d387e5311cafced01f1ca:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmNzdjYTA3MDAzNTU4Mzc1NDZiOWYxMTc5NmUzNjM2Y2E3MWZlZmRmMjI4OWYzMDIzNzA3YjI1MzhhODdkMTBiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2NzQ2MDdiOGY0MzgwZjAyMTNjMzMzNzM0MmEyZTk1MWNlMWMzMjhiNzQzM2ZmNTBkYzZiOWNkZDZkYWVhZDU2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/components/game/GuideRichText.tsx#L31-L175",
+          "version": "repo-lines-v1:sha256:163e382dcd94121a0b7f654aabf34d2b481f91e3d4a1741fc016dc2363485537:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmNzdjYTA3MDAzNTU4Mzc1NDZiOWYxMTc5NmUzNjM2Y2E3MWZlZmRmMjI4OWYzMDIzNzA3YjI1MzhhODdkMTBiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2NzQ2MDdiOGY0MzgwZjAyMTNjMzMzNzM0MmEyZTk1MWNlMWMzMjhiNzQzM2ZmNTBkYzZiOWNkZDZkYWVhZDU2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
           "resource": "repo://src/lib/guides/rich-links.ts#L7-L19",
@@ -682,7 +682,7 @@
       "evidence": [
         {
           "resource": "repo://src/components/site/site.css#L1-L21",
-          "version": "repo-lines-v1:sha256:5b458d5bbd0b20b084c05afd4ec4473249e5ce7f6376346c2e9cfe01e10e2696:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxMTQ0MWUyODc5MWY4N2UxYjE4MmY2NGM2MDYyMGUzODZhYzNkMDk1ODBmNGY2MGIxOTM1ZDUzNmQ2NTRkNTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4NjFmZWRkNTIzY2ZjZTdiMWUxZWUwOWE1YzVhYzk2MjJiZDBjMjkwNTYzMjBlMDcyYWU4OTVkZmIxOTZhMWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5YmMxNDk2NDM1Mjc1NGNhODRmYzRmMDlhZTNkNmIxNTA3NWI0NWVhZGE4YTkyOGI3MDEzNmExZTRkZjI4NDQifQ"
+          "version": "repo-lines-v1:sha256:2d74a15878ae8092972ca221fd0981532e5f879ec7f3579db6b4efdd0110d7dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxMTQ0MWUyODc5MWY4N2UxYjE4MmY2NGM2MDYyMGUzODZhYzNkMDk1ODBmNGY2MGIxOTM1ZDUzNmQ2NTRkNTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmOTdjYzA4M2IxMDg2ZmY3MTA4NmI4Nzg3ZTA0ZWUzNWQwZDdlNWYwZDIyYjZjOWVkZDI4ZDIxZGQ4OGM2MGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5YmMxNDk2NDM1Mjc1NGNhODRmYzRmMDlhZTNkNmIxNTA3NWI0NWVhZGE4YTkyOGI3MDEzNmExZTRkZjI4NDQifQ"
         },
         {
           "resource": "repo://src/components/ui/Callout.tsx#L1-L5",
@@ -1219,6 +1219,6 @@
   ],
   "verification": {
     "by": "openwiki/0.4.3",
-    "at": "2026-12-31T09:00:22.370Z"
+    "at": "2027-01-02T09:00:25.731Z"
   }
 }

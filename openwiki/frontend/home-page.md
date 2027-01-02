@@ -1,7 +1,7 @@
 ---
 type: feature
 title: Home page
-description: The home page at / - the hero with Torrente-Arcano dealing a card per section, the search drawn as a card deck that loads its engine and index on first focus, the sections (checklists lineup, tools, Premium, world map, guide tour, sign up, author) brought to life by one lazy island, Torre's Twitch live state and notice, the art, and the JavaScript budget.
+description: The home page at / - the hero with Torrente-Arcano dealing a card per section, the search drawn as a card deck that loads its engine and index on first focus, the sections (checklists lineup, latest news, tools, Premium, world map, guide tour, sign up, author) brought to life by one lazy island, Torre's Twitch live state and notice, the art, and the JavaScript budget.
 tags: [frontend, home, search, islands, performance, images]
 sources:
   - id: openwiki-source-08041eccd454d12ff003046d
@@ -50,6 +50,8 @@ sources:
     resource: repo://src/components/home/world/World.tsx
   - id: openwiki-source-64b9d874ee66892c6e820e69
     resource: repo://src/components/home/world/zones.ts
+  - id: openwiki-source-7b334d78ef746e2428cddfd0
+    resource: repo://src/components/news/HomeNews.tsx
   - id: openwiki-source-39afe86b52965c905da37bef
     resource: repo://src/components/site/nav.ts
   - id: openwiki-source-6b6e580c1a038dee5598f21f
@@ -64,6 +66,8 @@ sources:
     resource: repo://src/lib/achievements/world.ts
   - id: openwiki-source-4546b5f9c31ca4295866e12f
     resource: repo://src/lib/browser-storage/keys.ts
+  - id: openwiki-source-f60a3980c95a7ee2cca57d17
+    resource: repo://src/lib/news/news.ts
   - id: openwiki-source-74617dd61aed35536e30e4de
     resource: repo://src/lib/search/read-index.ts
   - id: openwiki-source-8c168032ac363c3936a309f8
@@ -86,14 +90,16 @@ sources:
     resource: repo://tests/unit/home-notice.test.ts
   - id: openwiki-source-7e849917dbb1911c0d611883
     resource: repo://tests/unit/home-scene-art.test.ts
+  - id: openwiki-source-f5bb52b30eff93118a46d132
+    resource: repo://tests/unit/home-sections.test.tsx
   - id: openwiki-source-08af922f839b8aad64c664d3
     resource: repo://tests/unit/home-world.test.ts
   - id: openwiki-source-a2796d58a6f59336ef40d234
     resource: repo://tests/unit/site-live.test.ts
-generated: { by: "claude-code", at: "2026-12-31T09:00:22.370Z" }
+generated: { by: "claude-code", at: "2027-01-02T09:00:25.731Z" }
 verified:
   - by: openwiki/0.4.3
-    at: 2026-12-31T09:00:22.370Z
+    at: 2027-01-02T09:00:25.731Z
 ---
 
 # Home page
@@ -111,6 +117,7 @@ In order:
 | Live strip | `LiveStrip` | Only while Torre is live: the first thing under the header, a thin band from edge to edge that is one link to his Twitch channel. Torre's face (`TORRE_AVATAR`, 40px, decorative) with a `--color-live` ring, «Torre está en directo» after a `--color-live` dot, the stream title on one line with an ellipsis, and a `--color-twitch` pill with the Twitch icon and «Ver directo» in white (`--color-twitch-hi` on hover). The band is `--color-bg` tinted with Twitch violet at 22 percent on the left, fading out by 70 percent. Under 40rem it is one line: a 32px face, the headline and «Ver», without the title or the icon. It slides down on load and the dot sends out a ring every 1.8s, both only without reduced motion. Nothing when he is not live |
 | Hero | `Hero`, `Deal` | The name and what it is (one word per line on purpose, so its height does not change when the font arrives; `data-layout-lint-ignore`), a lead sentence, Torre's notice when there is one, Torre asking which quest you are doing as the search field's label, the search, «Muy leídas ahora» and, after the text in the HTML, the deal of cards (below) |
 | Checklists | `Lineup` | The checklists as a cast: a tablist of six fixed characters (`lineup/cast.ts`), each with a place behind it and the sheet of its published checklist (a road, its steps or its souls, from `src/lib/checklists/lineup.ts`), and a link to `/checklists`. Nothing when none of the cast's checklists is published |
+| Latest news | `HomeNews` | «Lo último en la web»: the three latest news items from `src/lib/news/news.json`, each from a different place (`latestNews`), drawn with the same list as `/novedades` (`NewsList`, its images lazy), and a link to all of them. Its styles (`news-list.css`, `news-home.css`) come in through `home.css`. Nothing when there are no news (see [News page](../pages/news-page.md)) |
 | Tools | `Tools` | A stage with vertical tabs, one per tool open here (`openTools`): the planner, the games, the notice board, «Encima del juego», the soul trades and the import, each with its scene, landscape, NPC and a call to action. The games always show; the board and the trades only when their routes are on; the rest only while the planner is open, so the section is never empty. The overlay tab plays a sample window (`overlay-ui.ts`) and the games tab a «guess the monster» pixel reveal (`guess-ui.ts`) |
 | Premium | `Perks` | «Juega con Premium»: a free versus Premium comparison slider, the feature list and buttons to try the themes, with other copy for members who already have Premium (`when-basic`, `when-premium`). Only while the planner is open. A theme tried without Premium is not saved and goes back when the visitor leaves |
 | Every guide on the world map | `World` | The guides over the game's world map: a tablist of twelve hand-picked zones (`world/zones.ts`, each with its camera view in `views.ts`), a card per zone with up to three guides and a link to its place in `/metalogros`, a link to the Dofus guides only while that menu section is live, and a link to every guide. Nothing without zones (`src/lib/achievements/world.ts` builds them from the metalogros view) |
@@ -179,7 +186,7 @@ Lighthouse CI measures `/`.
 
 - `tests/unit/home-hero.test.tsx`: the hero (the `h1` and the name one word per line, the question as the field's label, the combobox, the card backs), the deal (the text before the stage, the render-blocking `expect` link, one card per thing on the page, every tool card's target, closed accounts, nothing to deal, the back button, the phone rows, the temple's priority, the mage's breath under 5 seconds), «Muy leídas ahora», the live strip, `HeroOptions` with one group and several, the lazy import, Torre's texts and Torre's notice.
 - `tests/unit/home-notice.test.ts`: when the notice shows (active, inside its dates, with text), the «Ver más» default and rejected links, a new text giving a new id, the hiding rule, and the panel's link and end-date validation.
-- `tests/unit/home-sections.test.tsx`: the world, the guide tour, sign up, the lineup, the tools, Premium, the author and the texts Torre edits.
+- `tests/unit/home-sections.test.tsx`: «Lo último en la web» (three items without a repeated place, the link to `/novedades`, every image lazy), the world, the guide tour, sign up, the lineup, the tools, Premium, the author and the texts Torre edits.
 - `tests/unit/home-world.test.ts` checks the zones' order and names, an unpublished zone left out, a camera view for every zone, and «Muy leídas ahora» (order and titles, no zone name, four different quests); `tests/unit/home-scene-art.test.ts` checks that each scene file matches its declared size.
 - `tests/unit/site-live.test.ts`: the worker's answer (not live, live with or without a title, a non-boolean `live`), the read (non-2xx, broken JSON, a network error, a timeout, no URL with `off`), and the worker URL.
 - `tests/integration/site-counts.test.ts`: the counts as a visitor.
