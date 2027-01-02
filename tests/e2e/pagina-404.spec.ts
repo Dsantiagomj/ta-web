@@ -85,7 +85,10 @@ test('«Buscar» es el botón principal y no trae más JavaScript que una guía'
   request,
 }) => {
   await page.goto(PATH)
-  await expectFilledButton(page.locator('main').getByRole('button', { name: 'Buscar' }))
+  // Va dentro de la barra, que ya redondea por fuera: su radio es el de dentro.
+  await expectFilledButton(page.locator('main').getByRole('button', { name: 'Buscar' }), {
+    radius: 0.5,
+  })
   await expect(page.getByRole('link', { name: 'Volver a la portada' })).toHaveAttribute(
     'data-variant',
     'secondary',

@@ -18,10 +18,14 @@ const reset = () => {}
 describe('error.tsx del sitio', () => {
   const markup = renderToStaticMarkup(<FrontendError error={error} reset={reset} />)
 
+  it('lleva al lado la escena del Mensajero gripado, solo decoración', () => {
+    expect(markup).toMatch(/<div class="side__scene" aria-hidden="true">.*Bzzt… ¡Cruiiic!/)
+    // Las imágenes las pone la hoja: este código lo carga cada página.
+    expect(markup).not.toContain('<img')
+  })
+
   it('lleva el título de página, la frase y no enseña el error', () => {
-    expect(markup).toMatch(
-      /<h1[^>]*class="[^"]*font-title[^"]*uppercase[^"]*"[^>]*>Algo ha fallado<\/h1>/,
-    )
+    expect(markup).toMatch(/<h1[^>]*class="side__t"[^>]*>Algo ha fallado<\/h1>/)
     expect(markup).toContain('La página no se ha podido cargar.')
     expect(markup).not.toContain('fallo')
   })
