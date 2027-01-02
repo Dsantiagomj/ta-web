@@ -1,7 +1,8 @@
-// Textos del botón de cuenta de la cabecera (DESIGN.md, Header account button). Los carga
-// AccountSlot en todas las páginas: los del menú abierto van en account-menu-strings.ts.
+import { signInLabel } from './account-entry-strings'
+
+// Textos del botón de cuenta y del formulario de registro.
 export const accountStrings = {
-  signIn: 'Entrar',
+  signIn: signInLabel,
   /** El nombre accesible del botón de un miembro y de su menú: «Tu cuenta: Mariana». */
   label: (name: string) => `Tu cuenta: ${name}`,
   /** Lo que el punto del avatar dice en el nombre del botón. */

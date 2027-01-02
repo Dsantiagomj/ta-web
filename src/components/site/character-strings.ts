@@ -1,6 +1,5 @@
 // «Personaje activo» del menú de la cuenta y lo que dice al cambiar (PREM-1; DESIGN.md, Character
-// switcher). Aparte de account-strings.ts: ese lo carga AccountSlot en todas las páginas, y esto
-// solo hace falta en el menú, que se baja con sesión.
+// switcher). Solo hace falta en el menú, que se baja con sesión.
 export const characterStrings = {
   title: 'Personaje activo',
   change: 'Cambiar',
