@@ -49,7 +49,7 @@ export interface Target {
   c: Character
   ids: number[]
   on: boolean
-  /** Ya guardado: cómo dejarlas como estaban, también las que tenía a medias. */
+  /** Lo pone `change` al hacerlo: cómo dejarlas como estaban, también las que tenía a medias. */
   undo?: ProgressChange
 }
 

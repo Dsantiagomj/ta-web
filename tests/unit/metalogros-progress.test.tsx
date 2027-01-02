@@ -362,7 +362,7 @@ describe('con todo el equipo', () => {
     expect(stored()).toEqual([1, 2])
   })
 
-  it.each(['al repetir', 'con «Deshacer»'])(
+  it.each(['al repetir', 'al repetir sin esperar', 'con «Deshacer»'])(
     '%s, lo que cada uno tenía a medias sigue a medias',
     async (how) => {
       done(1)
@@ -376,10 +376,12 @@ describe('con todo el equipo', () => {
       await start()
       await vi.waitFor(() => expect(pressed('astrub', 1)).toBe('false'))
       circle('astrub', 1)!.click()
-      await vi.waitFor(() => expect(toast()?.textContent).toContain('«Uno» completo'))
+      if (how !== 'al repetir sin esperar') {
+        await vi.waitFor(() => expect(toast()?.textContent).toContain('«Uno» completo'))
+      }
       expect(readProgress(localStorage).quests[2]!.o).toBe('done')
 
-      if (how === 'al repetir') circle('astrub', 1)!.click()
+      if (how !== 'con «Deshacer»') circle('astrub', 1)!.click()
       else toast()!.querySelector<HTMLButtonElement>('.toast__act')!.click()
       await vi.waitFor(() => expect(sent).toHaveLength(2))
       expect(values).toEqual([{ o: 9 }])
