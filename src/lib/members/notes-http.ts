@@ -15,7 +15,7 @@ import { readJsonBody } from '@/lib/http/json'
 import { reply } from '@/lib/http/reply'
 
 import { MAX_NOTES_PER_ACCOUNT, isStepKey, parseNoteText, readNotes, writeNote } from './notes'
-import { SHARED_LIMIT } from './rate-limit'
+import { SHARED_LIMIT, SHARED_READS } from './rate-limit'
 import { memberRoute, type RouteDeps } from './route'
 
 export type NotesDeps = RouteDeps & {
@@ -28,7 +28,7 @@ export type NotesDeps = RouteDeps & {
 /** 500 caracteres de 4 bytes y las comillas del JSON caben en 8 KiB. */
 const MAX_BODY_BYTES = 8 * 1024
 const PUT_KEYS = ['guide', 'step', 'text']
-const READ = { limit: SHARED_LIMIT }
+const READ = { limit: SHARED_READS }
 const WRITE = { origin: true, limit: SHARED_LIMIT }
 
 export function handleNotesGet(request: Request, deps: NotesDeps = {}): Promise<Response> {

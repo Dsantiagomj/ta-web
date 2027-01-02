@@ -9,9 +9,9 @@ import type { PosterProgressModel } from '@/lib/checklists/poster-progress'
 import { handleAdventuresGet, readAdventures } from '@/lib/members/adventures'
 import { createMemberAuth } from '@/lib/members/auth'
 import { createProfile, ensureDefaultProfile } from '@/lib/members/profiles'
-import { SHARED_LIMIT } from '@/lib/members/rate-limit'
-import { member, memberEntitlement, memberProgress, memberRateLimit } from '@/lib/members/schema'
+import { member, memberEntitlement, memberProgress } from '@/lib/members/schema'
 
+import { spendReads } from './fixtures/member-reads'
 import { startPayload } from './payload'
 
 // GET /api/cuenta/aventuras contra un Postgres de verdad, con sesiones reales. Lo que más importa:
@@ -111,14 +111,6 @@ beforeAll(async () => {
 })
 afterAll(async () => {
   await db().delete(member).where(inArray(member.id, created))
-  await db()
-    .delete(memberRateLimit)
-    .where(
-      inArray(
-        memberRateLimit.key,
-        created.map((id) => `progress:${id}`),
-      ),
-    )
   await payload.destroy()
 })
 
@@ -169,16 +161,9 @@ describe('GET /api/cuenta/aventuras', () => {
     expect((await get(new Headers(), query, { MEMBERS_ENABLED: '' })).status).toBe(404)
   })
 
-  it('con el límite compartido agotado responde 429', async () => {
+  it('con las lecturas agotadas responde 429', async () => {
     const { headers, id, profile } = await newMember('premium')
-    await db()
-      .insert(memberRateLimit)
-      .values({
-        id: randomUUID(),
-        key: `progress:${id}`,
-        count: SHARED_LIMIT.max,
-        lastRequest: NOW + 59_000,
-      })
+    await spendReads(id, NOW)
     expect((await get(headers, `?profile=${profile}`)).status).toBe(429)
   })
 })

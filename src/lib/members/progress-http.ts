@@ -24,7 +24,7 @@ import {
   sweepExpiredImports,
   undoImport,
 } from './progress-imports'
-import { SHARED_LIMIT } from './rate-limit'
+import { SHARED_LIMIT, SHARED_READS } from './rate-limit'
 import { memberRoute, type RouteDeps } from './route'
 import { memberImportOffer } from './schema'
 import { sweepSessions } from './session-cleanup'
@@ -34,7 +34,7 @@ export type ProgressDeps = RouteDeps
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-const READ = { limit: SHARED_LIMIT }
+const READ = { limit: SHARED_READS }
 const WRITE = { origin: true, limit: SHARED_LIMIT }
 
 /** La limpieza de lo vencido de todas las cuentas: sin esperarla, como mucho una vez por hora. */

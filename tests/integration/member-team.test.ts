@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 
-import { eq, inArray } from '@payloadcms/db-postgres/drizzle'
+import { inArray } from '@payloadcms/db-postgres/drizzle'
 import { testUtils } from 'better-auth/plugins'
 import type { Payload } from 'payload'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -8,11 +8,11 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { GET } from '@/app/(frontend)/api/equipo/route'
 import { createMemberAuth } from '@/lib/members/auth'
 import { createProfile, ensureDefaultProfile } from '@/lib/members/profiles'
-import { SHARED_LIMIT } from '@/lib/members/rate-limit'
 import type { ProgressDeps } from '@/lib/members/progress-http'
-import { member, memberEntitlement, memberProgress, memberRateLimit } from '@/lib/members/schema'
+import { member, memberEntitlement, memberProgress } from '@/lib/members/schema'
 import { handleTeamGet } from '@/lib/members/team-http'
 
+import { spendReads } from './fixtures/member-reads'
 import { startPayload } from './payload'
 
 // PREM-9. GET /api/equipo contra un Postgres de verdad, con sesiones reales (plugin de pruebas
@@ -87,11 +87,6 @@ afterEach(() => {
 afterAll(async () => {
   if (created.length === 0) return
   await payload.db.drizzle.delete(member).where(inArray(member.id, created))
-  for (const id of created) {
-    await payload.db.drizzle
-      .delete(memberRateLimit)
-      .where(eq(memberRateLimit.key, `progress:${id}`))
-  }
 })
 
 describe('GET /api/equipo', () => {
@@ -201,14 +196,9 @@ describe('GET /api/equipo', () => {
     expect(body.profiles).toEqual([{ id: myProfile.id, done: [] }])
   })
 
-  it('con el límite compartido agotado responde 429 con Retry-After', async () => {
+  it('con las lecturas agotadas responde 429 con Retry-After', async () => {
     const { headers, id } = await newMember(true)
-    await payload.db.drizzle.insert(memberRateLimit).values({
-      id: randomUUID(),
-      key: `progress:${id}`,
-      count: SHARED_LIMIT.max,
-      lastRequest: NOW + 59_000,
-    })
+    await spendReads(id, NOW)
     const response = await get(headers)
     expect(response.status).toBe(429)
     expect(response.headers.get('cache-control')).toBe('private, no-store')

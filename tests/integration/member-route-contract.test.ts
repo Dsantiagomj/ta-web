@@ -55,6 +55,7 @@ import {
   handleGroupsGet,
   readChecklistInfo,
 } from '@/lib/members/groups-http'
+import { clearMemoryLimits } from '@/lib/members/memory-limit'
 import { handleNotesGet, handleNotesPut } from '@/lib/members/notes-http'
 import { handleProfilePatch, handleProfilePost } from '@/lib/members/profiles-http'
 import {
@@ -99,6 +100,7 @@ import {
   handleTradeSummary,
 } from '@/lib/trades/http'
 
+import { spendReads } from './fixtures/member-reads'
 import { startPayload } from './payload'
 
 const { captureException } = vi.hoisted(() => ({ captureException: vi.fn() }))
@@ -154,7 +156,7 @@ type Route = {
   handler: Handler
   method?: string
   /** La clave del contador del miembro que mira esta ruta, sin su id. */
-  limit?: { key: string; max: number; windowMs: number }
+  limit?: { key: string; max: number; windowMs: number; inMemory?: true }
   /** Los demás contadores que gasta la misma petición. */
   others?: string[]
   steps: Step[]
@@ -174,6 +176,8 @@ type Route = {
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE
 const PROGRESS = { key: 'progress', max: 120, windowMs: MINUTE }
+/** Lo que se lee se cuenta en la memoria del proceso, sin fila en la base. */
+const READ = { key: 'member-reads', max: 120, windowMs: MINUTE, inMemory: true } as const
 const SAVED = { key: 'saved-guides', max: 60, windowMs: MINUTE }
 const EDITS = { key: 'comment-edits', max: 30, windowMs: MINUTE }
 const BOARD_EDITS = { key: 'board-edits', max: 60, windowMs: MINUTE }
@@ -227,7 +231,7 @@ const ROUTES: Route[] = [
   {
     name: 'GET /api/progress',
     handler: route(handleProgressGet),
-    limit: PROGRESS,
+    limit: READ,
     query: ['', '?since=ayer'],
     steps: [OFF, ['query', 400, 'invalid_since'], SESSION, LIMIT],
     clean: [200],
@@ -265,7 +269,7 @@ const ROUTES: Route[] = [
   {
     name: 'GET /api/progress/imports',
     handler: route(handleImportsGet),
-    limit: PROGRESS,
+    limit: READ,
     steps: [OFF, SESSION, LIMIT],
     clean: [200],
   },
@@ -358,7 +362,7 @@ const ROUTES: Route[] = [
   {
     name: 'GET /api/notas',
     handler: route(handleNotesGet),
-    limit: PROGRESS,
+    limit: READ,
     query: [`?guide=${GUIDE}`, ''],
     steps: [OFF, ['query', 400, 'invalid_guide'], SESSION, LIMIT],
     clean: [200],
@@ -382,7 +386,7 @@ const ROUTES: Route[] = [
   {
     name: 'GET /api/cuenta/aventuras',
     handler: route((request, deps) => handleAdventuresGet(request, async () => [], deps)),
-    limit: PROGRESS,
+    limit: READ,
     query: [`?profile=${MISSING}`, '?profile=lin'],
     steps: [OFF, ['query', 400, 'invalid_profile'], SESSION, LIMIT],
     clean: [404],
@@ -390,7 +394,7 @@ const ROUTES: Route[] = [
   {
     name: 'GET /api/equipo',
     handler: route(handleTeamGet),
-    limit: PROGRESS,
+    limit: READ,
     query: ['?q=1', ''],
     steps: [OFF, SESSION, LIMIT, ['free', 403, 'premium_required'], ['query', 400, 'bad_request']],
     clean: [200],
@@ -403,7 +407,7 @@ const ROUTES: Route[] = [
         { models: () => Promise.resolve([]), routes: () => Promise.resolve({}) },
         deps,
       ),
-    limit: PROGRESS,
+    limit: READ,
     query: [`?p=${MISSING}`, '?p=x'],
     steps: [OFF, BAD_QUERY, SESSION, LIMIT, ['free', 403, 'premium_required']],
     clean: [200],
@@ -411,7 +415,7 @@ const ROUTES: Route[] = [
   {
     name: 'GET /api/grupos',
     handler: route(handleGroupsGet),
-    limit: PROGRESS,
+    limit: READ,
     query: [`?checklist=1&profile=${MISSING}`, ''],
     steps: [OFF, SESSION, LIMIT, ['query', 400, 'bad_request']],
     clean: [404, 'not_found'],
@@ -475,7 +479,8 @@ const ROUTES: Route[] = [
         ...(deps as object),
         render: async () => '<div data-sl-view="region"></div>',
       }),
-    steps: [OFF, SESSION, ['free', 403, 'premium_required']],
+    limit: READ,
+    steps: [OFF, SESSION, LIMIT, ['free', 403, 'premium_required']],
     clean: [200],
   },
   {
@@ -893,14 +898,17 @@ const ROUTES: Route[] = [
 
 const named = (name: string) => ROUTES.find((target) => target.name === name)!
 
-/** Cada contador de cada ruta. */
+/** Cada contador de la base de cada ruta. */
 type Limited = Route & { limit: NonNullable<Route['limit']> }
 const WITH_CODE = {
   ...named('POST /api/cuenta/exportar'),
   body: { code: '123456', challenge: 'x' },
 }
+const isLimited = (target: Route): target is Limited => target.limit !== undefined
+/** Las que se cuentan en la memoria del proceso. */
+const COUNTED_READS = ROUTES.filter(isLimited).filter(({ limit }) => limit.inMemory)
 const LIMITED: Limited[] = [
-  ...ROUTES.filter((target): target is Limited => target.limit !== undefined),
+  ...ROUTES.filter(isLimited).filter(({ limit }) => !limit.inMemory),
   {
     ...named('POST /api/cuenta/codigo'),
     limit: { key: 'account-code-send-day', max: 10, windowMs: 24 * HOUR },
@@ -1011,10 +1019,12 @@ async function call(
   extra: Record<string, unknown> = {},
 ): Promise<Response> {
   if (target.limit) {
-    const { key, windowMs } = target.limit
+    const { key, windowMs, inMemory } = target.limit
     const memberId = memberWith(defects)
+    clearMemoryLimits()
     await clearCounters(memberId, [key])
-    if (defects.has('limit')) {
+    if (defects.has('limit') && inMemory) await spendReads(memberId, NOW)
+    else if (defects.has('limit')) {
       await payload.db.drizzle.insert(memberRateLimit).values({
         id: randomUUID(),
         key: `${key}:${memberId}`,
@@ -1184,6 +1194,19 @@ describe('los contadores', () => {
     }
     expect((await at(NOW + limit.windowMs)).status).not.toBe(429)
     expect((await counters(me))[limit.key]).toBe(1)
+  })
+
+  it.each(COUNTED_READS)('$name: $limit.key en memoria, sin fila en la base', async (target) => {
+    const { limit } = target
+    const at = (now: number) => request(target, CLEAN, { now: () => now })
+
+    clearMemoryLimits()
+    await spendReads(members.premium, NOW)
+    for (const now of [NOW + 2, NOW + limit.windowMs - 1]) {
+      expect(await shown(await at(now))).toEqual(refusal(target, 429, 'rate_limited'))
+    }
+    expect((await at(NOW + limit.windowMs)).status).not.toBe(429)
+    expect(await counters(members.premium)).toEqual({})
   })
 
   it('todos se borran con la cuenta', () => {

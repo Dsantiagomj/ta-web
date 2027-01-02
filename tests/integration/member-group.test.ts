@@ -24,7 +24,6 @@ import {
   type GroupsDeps,
 } from '@/lib/members/groups-http'
 import { createProfile } from '@/lib/members/profiles'
-import { SHARED_LIMIT } from '@/lib/members/rate-limit'
 import {
   member,
   memberEntitlement,
@@ -35,6 +34,7 @@ import {
   memberRateLimit,
 } from '@/lib/members/schema'
 
+import { spendReads } from './fixtures/member-reads'
 import { startPayload } from './payload'
 
 // PREM-7. Los grupos de checklist por sus manejadores contra un Postgres de verdad, con sesiones
@@ -236,14 +236,9 @@ describe('las guardas de /api/grupos', () => {
     expect((await create(new Headers(), randomUUID())).status).toBe(401)
   })
 
-  it('con el límite compartido agotado responde 429 con Retry-After', async () => {
+  it('con las lecturas agotadas responde 429 con Retry-After', async () => {
     const m = await newMember(true)
-    await payload.db.drizzle.insert(memberRateLimit).values({
-      id: randomUUID(),
-      key: `progress:${m.id}`,
-      count: SHARED_LIMIT.max,
-      lastRequest: NOW + 59_000,
-    })
+    await spendReads(m.id, NOW)
     const response = await get(m.headers, m.profile)
     expect(response.status).toBe(429)
     expect(response.headers.get('cache-control')).toBe('private, no-store')

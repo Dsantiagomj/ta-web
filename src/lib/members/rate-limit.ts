@@ -4,6 +4,7 @@ import { sql } from '@payloadcms/db-postgres/drizzle'
 
 import { reply } from '@/lib/http/reply'
 
+import { takeInMemory } from './memory-limit'
 import { memberRateLimit } from './schema'
 import type { Drizzle } from './viewer'
 
@@ -41,8 +42,11 @@ export async function takeLimit(
 export const rateLimited = (windowMs: number): Response =>
   reply(429, { error: 'rate_limited' }, { 'Retry-After': String(Math.ceil(windowMs / 1000)) })
 
-/** Un contador de cada miembro. Su fila en la base es `<key>:<miembro>`. */
-export type MemberLimit = RateLimit & { key: string }
+/**
+ * Un contador de cada miembro. Su fila en la base es `<key>:<miembro>`; con `inMemory`, se cuenta
+ * en la memoria del proceso (./memory-limit.ts) y no tiene fila.
+ */
+export type MemberLimit = RateLimit & { key: string; inMemory?: true }
 
 /** Cuenta un uso del miembro: `null` si cabe, o el 429. */
 export async function overLimit(
@@ -51,12 +55,24 @@ export async function overLimit(
   limit: MemberLimit,
   now: number,
 ): Promise<Response | null> {
-  const fits = await takeLimit(db, `${limit.key}:${memberId}`, limit, now)
+  const key = `${limit.key}:${memberId}`
+  const fits = limit.inMemory ? takeInMemory(key, limit, now) : await takeLimit(db, key, limit, now)
   return fits ? null : rateLimited(limit.windowMs)
 }
 
 /**
- * Las peticiones de un miembro al progreso, los personajes, las notas, los grupos y el equipo,
- * todas juntas. Better Auth nunca usa esa clave.
+ * Lo que un miembro escribe en el progreso, los personajes, las notas y los grupos, todo junto.
+ * Better Auth nunca usa esa clave.
  */
 export const SHARED_LIMIT = { key: 'progress', max: 120, windowMs: 60_000 } as const
+
+/**
+ * Lo que lee de ahí, del equipo, de sus aventuras y de la vista por región, todo junto. Leer el
+ * progreso es lo que más se pide: en la base, contarlo costaba una escritura por lectura.
+ */
+export const SHARED_READS = {
+  key: 'member-reads',
+  max: 120,
+  windowMs: 60_000,
+  inMemory: true,
+} as const

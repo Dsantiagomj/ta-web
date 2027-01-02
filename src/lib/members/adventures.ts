@@ -10,7 +10,7 @@ import { fromEntries } from '@/lib/progress-sync/entries'
 
 import { profileOf } from './profiles'
 import { readEntries } from './progress'
-import { SHARED_LIMIT } from './rate-limit'
+import { SHARED_READS } from './rate-limit'
 import { memberRoute, type RouteDeps } from './route'
 import type { Drizzle, Viewer } from './viewer'
 
@@ -93,7 +93,7 @@ export function handleAdventuresGet(
   return memberRoute(
     request,
     deps,
-    { limit: SHARED_LIMIT, invalid },
+    { limit: SHARED_READS, invalid },
     async ({ db, memberId, viewer }) => {
       const profile = await profileOf(memberId, asked, db)
       if (!profile) return reply(404)
