@@ -2,6 +2,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
+import type { SearchEntry } from '@/components/site/nav'
 import { heroResults, siteEntries } from '@/components/site/search'
 import { SearchList } from '@/components/site/SearchList'
 import { SearchPage } from '@/components/site/SearchPage'
@@ -23,6 +24,8 @@ const index: SearchIndex = {
     ['pagina', 'Emotes', '/emotes', null],
   ],
 }
+
+const sections: SearchEntry[] = [{ type: 'seccion', name: 'Dofus', href: '/guias-dofus' }]
 
 function render(node: React.ReactNode) {
   const holder = document.createElement('div')
@@ -70,7 +73,7 @@ describe('searchPageView', () => {
 
 describe('SearchPage', () => {
   it('un formulario que vuelve a /buscar con el texto buscado', () => {
-    const page = render(<SearchPage view={searchPageView(index, 'ocre')} />)
+    const page = render(<SearchPage view={searchPageView(index, 'ocre')} index={sections} />)
     expect(page.querySelectorAll('h1')).toHaveLength(1)
     const form = page.querySelector('form')!
     expect(form.getAttribute('action')).toBe('/buscar')
@@ -82,7 +85,7 @@ describe('SearchPage', () => {
   })
 
   it('los resultados en sus grupos, con lo que encaja marcado', () => {
-    const page = render(<SearchPage view={searchPageView(index, 'ocre')} />)
+    const page = render(<SearchPage view={searchPageView(index, 'ocre')} index={sections} />)
     const headings = [...page.querySelectorAll('h2')].map((h) => h.textContent)
     expect(headings).toEqual(['Misiones', 'Logros', 'Dofus'])
     const hrefs = [...page.querySelectorAll('section a')].map((a) => a.getAttribute('href'))
@@ -91,12 +94,29 @@ describe('SearchPage', () => {
     expect(page.querySelector('[role="status"]')?.textContent).toMatch(/1 misión/)
   })
 
-  it('sin texto o con una letra: un aviso corto y el campo, sin lista', () => {
-    for (const query of ['', 'o']) {
-      const page = render(<SearchPage view={searchPageView(null, query)} />)
+  it('sin nada que enseñar, lo dice y ofrece los índices', () => {
+    for (const [query, status] of [
+      ['', 'Escribe el nombre de lo que buscas y pulsa «Buscar», o entra por aquí:'],
+      ['o', 'Escribe al menos dos letras para buscar, o entra por aquí:'],
+      ['zzz', 'Nada con «zzz». Revisa cómo está escrito o entra por aquí:'],
+    ] as const) {
+      const page = render(<SearchPage view={searchPageView(index, query)} index={sections} />)
       expect(page.querySelector('input[name="q"]')).not.toBeNull()
       expect(page.querySelector('section')).toBeNull()
-      expect(page.querySelector('[role="status"]')?.textContent).not.toBe('')
+      expect(page.querySelector('[role="status"]')?.textContent).toBe(status)
+      const links = [...page.querySelectorAll('nav a')]
+      expect(links.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
+        ['Dofus', '/guias-dofus'],
+      ])
+    }
+  })
+
+  it('sin índices que ofrecer, no manda a ninguno', () => {
+    for (const query of ['', 'o', 'zzz']) {
+      const page = render(<SearchPage view={searchPageView(index, query)} index={[]} />)
+      expect(page.querySelector('nav')).toBeNull()
+      expect(page.querySelector('[role="status"]')?.textContent).toMatch(/[^:]\.$/)
+      expect(page.textContent).not.toContain('por aquí')
     }
   })
 })

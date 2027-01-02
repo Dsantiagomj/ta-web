@@ -20,7 +20,7 @@ This file has what every interface change needs. The rest is in `docs/agents/des
 | Themes, a color, an icon well | `docs/agents/design/color.md` | Themes, Color, Shared colors, Footer brand colors, Section accents, Item hues, City lists, Icon wells |
 | Fonts, sizes, weights | `docs/agents/design/typography.md` | Typography |
 | The emblem, share cards, particles, zone backgrounds, any image | `docs/agents/design/brand-imagery.md` | Brand, Share card, Ambience, Zone background, Imagery |
-| Header, menus, search, footer, Ko-fi, 404 and errors, `/novedades`, site pages, loading | `docs/agents/design/shell.md` | Layout: Header, Search, Footer, Ko-fi, Not found page, Error pages, News page, Site page, Loading, List pages |
+| Header, menus, search, footer, Ko-fi, 404 and errors, `/novedades`, site pages, loading | `docs/agents/design/shell.md` | Layout: Header, Search, Footer, Ko-fi, Side scene, Not found page, Error pages, News page, Site page, Loading, List pages |
 | The home page | `docs/agents/design/home.md` | Layout: Home |
 | `/checklists` and every checklist | `docs/agents/design/checklists.md` | Layout: Checklists index, Dofus checklist, Souls checklist |
 | A quest guide, its blocks, compact mode, the game overlay, notes, comments | `docs/agents/design/guide-page.md` | Layout: Quest guide; Updated date, Quest guide components (Quest header, Steps, Quest route, Quest inside a Dofus path, Table block, Item chip…), Compact mode, Game overlay, Quest notes, Quest comments |

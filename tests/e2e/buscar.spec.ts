@@ -58,19 +58,28 @@ test.describe('/buscar', () => {
     await expect(page.locator('main a[href^="/juegos/"]')).not.toHaveCount(0)
     await page.goto('/buscar?q=zzzz')
     await expect(page.getByRole('status')).toHaveText(
-      'No encontramos nada con «zzzz». Prueba con otra palabra.',
+      'Nada con «zzzz». Revisa cómo está escrito o entra por aquí:',
     )
+    await expect(
+      page.locator('main nav').getByRole('link', { name: 'Checklists' }),
+    ).toHaveAttribute('href', '/checklists')
   })
 
-  test('sin texto o con una letra: un aviso corto y el campo, sin lista', async ({ page }) => {
+  test('sin texto o con una letra: un aviso corto, el campo y los índices, sin lista', async ({
+    page,
+  }) => {
     await page.goto('/buscar')
-    await expect(page.getByRole('heading', { level: 1, name: 'Buscar' })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { level: 1, name: '¿Qué estás buscando?' }),
+    ).toBeVisible()
     await expect(page.getByRole('status')).toHaveText(
-      'Escribe el nombre de lo que buscas y pulsa «Buscar».',
+      'Escribe el nombre de lo que buscas y pulsa «Buscar», o entra por aquí:',
     )
     await expect(page.locator('main section')).toHaveCount(0)
     await page.goto('/buscar?q=e')
-    await expect(page.getByRole('status')).toHaveText('Escribe al menos dos letras para buscar.')
+    await expect(page.getByRole('status')).toHaveText(
+      'Escribe al menos dos letras para buscar, o entra por aquí:',
+    )
     await expect(page.locator('main section')).toHaveCount(0)
   })
 

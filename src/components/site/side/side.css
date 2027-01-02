@@ -1,0 +1,310 @@
+/* Las páginas de paso con una escena al lado (docs/agents/design/shell.md, Side scene): la 404, el
+   error y la de sin conexión. El texto sobre el fondo de la página y, al otro lado, un sitio del
+   juego cortado en diagonal; en el teléfono, arriba. Va en site.css, que traen todas: cualquiera
+   puede acabar en una de ellas. */
+
+.side {
+  /* Lo que sube el corte del pie, que tapa el borde de abajo de la escena. */
+  --cut: 4vw;
+  position: relative;
+  display: grid;
+  margin-bottom: calc(var(--cut) * -1);
+}
+
+:is(.side, .srch) ~ footer {
+  position: relative;
+  z-index: 1;
+}
+
+.side__col {
+  display: grid;
+  gap: 1.25rem;
+  align-content: center;
+  min-width: 0;
+  padding: 1.5rem var(--frame-pad) calc(3rem + var(--cut));
+}
+
+.side__col > * {
+  min-width: 0;
+}
+
+.side__t {
+  color: var(--color-ink);
+  font: 700 var(--text-4xl) / 1.02 var(--font-title);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.side__t:focus {
+  outline: none;
+}
+
+.side__l {
+  margin-top: -0.5rem;
+  color: var(--color-ink-2);
+  font-size: 1.125rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.side__go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* ---------- la escena ---------- */
+.side__scene {
+  position: relative;
+  order: -1;
+  height: max(15rem, 46vw);
+  overflow: hidden;
+  isolation: isolate;
+  container-type: size;
+  background: #0b0b0d;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), 0 100%);
+}
+
+/* El sitio entero: --W es su ancho y --ratio su proporción; --fx y --fy, su punto importante, y
+   --sx y --sy, dónde cae en la escena. Las cuentas nunca dejan ver un borde (como entrar.css). */
+.side__w {
+  --W: max(100cqw, 100cqh * var(--ratio) * var(--zoom));
+  --H: calc(var(--W) / var(--ratio));
+  position: absolute;
+  top: min(0px, max(100cqh - var(--H), var(--sy) - var(--H) * var(--fy)));
+  left: min(0px, max(100cqw - var(--W), var(--sx) - var(--W) * var(--fx)));
+  width: var(--W);
+  height: var(--H);
+  background-size: 100% 100%;
+}
+
+/* --x y --y son los pies de quien habla, --h su alto y --ar su proporción. */
+.side__w--cave {
+  --ratio: 1.6216;
+  --zoom: 1.2;
+  --fx: 0.44;
+  --fy: 0.8;
+  --sx: 60cqw;
+  --sy: 90cqh;
+  --x: 0.44;
+  --y: 0.8;
+  --h: 0.44;
+  --ar: 334 / 720;
+  background-image: url('/img/paginas/cueva-800.avif');
+}
+
+.side__w--machine {
+  --ratio: 1.6076;
+  --zoom: 1.5;
+  --fx: 0.36;
+  --fy: 0.8;
+  --sx: 60cqw;
+  --sy: 72cqh;
+  --x: 0.33;
+  --y: 0.95;
+  --h: 0.42;
+  --ar: 378 / 720;
+  --shade: linear-gradient(rgb(0 0 0 / 0.28), rgb(0 0 0 / 0.28));
+  background-image: var(--shade), url('/img/paginas/maquina-800.avif');
+}
+
+[data-mode='light'] .side__w--machine {
+  --shade: linear-gradient(transparent, transparent);
+}
+
+.side__who {
+  position: absolute;
+  bottom: calc((1 - var(--y)) * 100%);
+  left: calc(var(--x) * 100%);
+  z-index: 3;
+  height: calc(var(--H) * var(--h));
+  aspect-ratio: var(--ar);
+  background: center / contain no-repeat;
+  translate: -50% 4%;
+  transform-origin: 50% 96%;
+  animation: side-breathe 3.2s var(--ease-in-out) infinite alternate;
+}
+
+.side__w--cave .side__who {
+  background-image: url('/img/paginas/viajera.webp');
+}
+
+.side__w--machine .side__who {
+  background-image: url('/img/paginas/gripado.webp');
+}
+
+.side__say {
+  position: absolute;
+  bottom: calc(var(--H) * (1 - var(--y) + var(--h) * 0.98) + 0.75rem);
+  left: calc(var(--x) * 100%);
+  z-index: 4;
+  width: max-content;
+  max-width: min(18rem, 62cqw);
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--radius-md);
+  background: #fff8e4;
+  box-shadow: 0 0.375rem 1.25rem rgb(0 0 0 / 0.35);
+  color: #2a2118;
+  font: 600 0.9375rem/1.35 var(--font-ui);
+  text-align: center;
+  text-wrap: balance;
+  translate: -50% 0;
+  animation: side-say var(--duration-slow) 0.35s var(--ease-out) backwards;
+}
+
+.side__say::after {
+  content: '';
+  position: absolute;
+  bottom: -0.6875rem;
+  left: calc(50% - 0.375rem);
+  width: 0.875rem;
+  height: 0.75rem;
+  background: inherit;
+  clip-path: polygon(0 0, 100% 0, 30% 100%);
+}
+
+/* La hoguera de la cueva. */
+.side__w--cave::before {
+  content: '';
+  position: absolute;
+  top: 42%;
+  left: 61%;
+  width: 34%;
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, rgb(255 200 90 / 0.55), transparent);
+  mix-blend-mode: screen;
+  translate: -50% -50%;
+  animation: side-glow 1.7s ease-in-out infinite alternate;
+}
+
+/* El vapor de las tuberías. */
+.side__w--machine::before,
+.side__w--machine::after {
+  content: '';
+  position: absolute;
+  top: 47%;
+  left: 56%;
+  width: 5%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgb(245 250 252 / 0.9);
+  opacity: 0;
+  filter: blur(calc(var(--W) * 0.006));
+  animation: side-steam 2.8s ease-out infinite;
+}
+
+.side__w--machine::after {
+  top: 52%;
+  left: 48.5%;
+  animation-delay: 1.3s;
+}
+
+/* Al volver a intentarlo, el mensajero da un respingo. */
+.side:has(button:active) .side__w--machine .side__who {
+  animation: side-shake 0.5s linear infinite;
+}
+
+@keyframes side-breathe {
+  to {
+    transform: scale(1.008, 0.985);
+  }
+}
+
+@keyframes side-say {
+  from {
+    opacity: 0;
+    transform: translateY(0.375rem) scale(0.94);
+  }
+}
+
+@keyframes side-glow {
+  from {
+    opacity: 0.5;
+  }
+}
+
+@keyframes side-steam {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  20% {
+    opacity: 0.85;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(30%, -260%) scale(2.6);
+  }
+}
+
+@keyframes side-shake {
+  15%,
+  45%,
+  75% {
+    transform: translateX(-0.375rem) rotate(-2deg);
+  }
+
+  30%,
+  60%,
+  90% {
+    transform: translateX(0.375rem) rotate(2deg);
+  }
+}
+
+@media (min-width: 50rem) {
+  .side__w--cave {
+    background-image: url('/img/paginas/cueva-1200.avif');
+  }
+
+  .side__w--machine {
+    background-image: var(--shade), url('/img/paginas/maquina-1270.avif');
+  }
+}
+
+@media (min-width: 64rem) {
+  .side {
+    --col: calc(var(--frame-pad) + 27rem);
+    --bite: 4rem;
+    min-height: max(38rem, 100svh - 9rem);
+  }
+
+  .side__col {
+    width: var(--col);
+    padding: 2.5rem 0 calc(2.5rem + var(--cut)) var(--frame-pad);
+  }
+
+  .side__scene {
+    position: absolute;
+    inset: 0 0 0 calc(var(--col) + 1.5rem);
+    order: 0;
+    height: auto;
+    clip-path: polygon(var(--bite) 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .side__say {
+    padding: 0.75rem 1.125rem;
+    font-size: 1.125rem;
+  }
+
+  .side__w--cave {
+    --zoom: 1.04;
+    --fy: 0.6;
+    --sx: 50cqw;
+    --sy: 62cqh;
+  }
+
+  .side__w--machine {
+    --zoom: 1.02;
+    --fx: 0.4;
+    --sx: 46cqw;
+  }
+}
+
+@media (min-width: 80rem) {
+  .side {
+    --col: calc(var(--frame-pad) + 31rem);
+    --bite: 7rem;
+  }
+}

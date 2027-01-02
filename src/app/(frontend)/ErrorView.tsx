@@ -21,9 +21,10 @@ const network = () => (navigator.onLine ? 'online' : hasOfflineGuides() ? 'saved
 const networkOnServer = () => 'online' as const
 
 /**
- * Lo que enseña error.tsx, como la 404: el título de página, una frase y sus botones. Sin
- * dependencias más allá de las clases del botón y de lo guardado sin conexión: error.tsx es una
- * isla de cliente que Next carga en cada página, así que pesa lo mínimo.
+ * Lo que enseña error.tsx, como la 404: el título de página, una frase, sus botones y una
+ * escena al lado. Sin dependencias más allá de las clases del botón y de lo guardado sin
+ * conexión: error.tsx es una isla de cliente que Next carga en cada página, así que pesa lo
+ * mínimo.
  *
  * El foco va al título al montarse, para que el lector de pantalla anuncie el error (SA-22). Sin
  * red lo dice y no ofrece la portada, que no abriría; a quien tiene guías guardadas en este
@@ -37,33 +38,35 @@ export function ErrorView({ reset }: { reset: () => void }) {
   useEffect(() => title.current?.focus(), [])
 
   return (
-    <main id="contenido" className="flex flex-col gap-4 px-(--frame-pad) py-16">
-      <h1 ref={title} tabIndex={-1} className="font-title text-4xl text-ink uppercase outline-none">
-        {state === 'online' ? s.title : s.offlineTitle}
-      </h1>
-      <p className="max-w-[60ch] text-lg text-ink-2">{lead}</p>
-      <p className="flex flex-wrap gap-3">
-        <button type="button" data-variant="primary" className={buttonClass({})} onClick={reset}>
-          {s.retry}
-        </button>
-        {/* Enlaces normales: la página se carga entera, con la transición entre páginas. */}
-        {state === 'saved' && (
-          // eslint-disable-next-line @next/next/no-html-link-for-pages -- carga entera a propósito (DESIGN.md, Motion)
-          <a
-            data-variant="secondary"
-            className={buttonClass({ variant: 'secondary' })}
-            href="/guardadas"
-          >
-            {s.saved}
-          </a>
-        )}
-        {state === 'online' && (
-          // eslint-disable-next-line @next/next/no-html-link-for-pages -- carga entera a propósito (DESIGN.md, Motion)
-          <a data-variant="secondary" className={buttonClass({ variant: 'secondary' })} href="/">
-            {s.home}
-          </a>
-        )}
-      </p>
+    <main id="contenido" className="side">
+      <div className="side__col">
+        <h1 ref={title} tabIndex={-1} className="side__t">
+          {state === 'online' ? s.title : s.offlineTitle}
+        </h1>
+        <p className="side__l">{lead}</p>
+        <p className="side__go">
+          <button type="button" data-variant="primary" className={buttonClass({})} onClick={reset}>
+            {s.retry}
+          </button>
+          {/* Un enlace normal: la página se carga entera, con la transición entre páginas. */}
+          {state !== 'offline' && (
+            <a
+              data-variant="secondary"
+              className={buttonClass({ variant: 'secondary' })}
+              href={state === 'saved' ? '/guardadas' : '/'}
+            >
+              {state === 'saved' ? s.saved : s.home}
+            </a>
+          )}
+        </p>
+      </div>
+      {/* Lo que pinta SideScene, escrito aquí: el componente pesaría en cada página. */}
+      <div className="side__scene" aria-hidden="true">
+        <div className="side__w side__w--machine">
+          <i className="side__who" />
+          <p className="side__say">{s.voice}</p>
+        </div>
+      </div>
     </main>
   )
 }

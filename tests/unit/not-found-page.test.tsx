@@ -19,6 +19,13 @@ async function render(sections = SECTIONS) {
 }
 
 describe('la página 404', () => {
+  it('lleva al lado a la aventurera perdida, solo decoración', async () => {
+    const scene = (await render()).querySelector('.side__scene')
+    expect(scene?.getAttribute('aria-hidden')).toBe('true')
+    expect(scene?.textContent).toBe('Las coordenadas que me dieron no eran correctas.')
+    expect(scene?.querySelector('img')).toBeNull()
+  })
+
   it('busca en todo el sitio con un formulario que envía ?q= a /buscar', async () => {
     const page = await render()
     const form = page.querySelector('form[role="search"]')
@@ -45,6 +52,14 @@ describe('la página 404', () => {
       ['Almanax', '/almanax'],
       ['Volver a la portada', '/'],
     ])
+  })
+
+  // Next la manda con todas las páginas: React precargaría en todas una imagen sin carga diferida.
+  it('ninguna de sus imágenes se precarga', async () => {
+    const page = await render()
+    const images = [...page.querySelectorAll('img')]
+    expect(images.length).toBeGreaterThan(0)
+    expect(images.filter((img) => img.getAttribute('loading') !== 'lazy')).toEqual([])
   })
 
   it('sigue a «Navegación»: el orden y los nombres de Torre, sin las que aún no tienen página', async () => {

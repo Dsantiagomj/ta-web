@@ -16,7 +16,8 @@ import { FRAME_MAX, frame, gutter, readingColumn } from './frame.ts'
 
 // Cada página con la caja que lleva su contenido: su borde izquierdo y el derecho son los
 // del marco.
-// `toEdge`: por la derecha llega al borde de la ventana (el mapa de los metalogros).
+// `toEdge`: por la derecha llega al borde de la ventana (el mapa de los metalogros, la
+// escena de la 404).
 const pages: { name: string; path: string; box: string; toEdge?: boolean }[] = [
   { name: 'la portada', path: '/', box: '.home-wrap' },
   { name: 'una guía de misión', path: `/${seedGuide.slug}`, box: 'main.quest' },
@@ -30,7 +31,7 @@ const pages: { name: string; path: string; box: string; toEdge?: boolean }[] = [
   { name: 'los juegos', path: '/juegos', box: 'main.jg' },
   { name: 'el Almanax', path: '/almanax', box: '.ax-months' },
   { name: 'una checklist', path: `/${seedChecklists.nebuloso.slug}`, box: 'main.ck' },
-  { name: 'la página 404', path: '/no-existe-esta-pagina', box: 'main' },
+  { name: 'la página 404', path: '/no-existe-esta-pagina', box: '.side__col', toEdge: true },
 ]
 
 /** Los bordes de la caja de contenido: sin el relleno, que es el margen lateral. */
