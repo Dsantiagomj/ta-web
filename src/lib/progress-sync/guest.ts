@@ -37,17 +37,30 @@ export function stashGuest(storage: SyncStorage): boolean {
   if (readText(storage, PROGRESS_KEY) === undefined) return false
   const local = readProgress(storage)
   if (toEntries(local).length === 0) return true
-  const before = readText(storage, GUEST_KEY)
-  if (before === undefined) return false
-  const stash = before === null ? local : mergeProgress(parseProgress(before), local)
-  if (writeKey(storage, guestKey, stash) !== 'ok') return false
+  const undo = keepGuest(storage, local)
+  if (!undo) return false
   const bare = ({ migrated }: Progress) => ({ ...emptyProgress(), migrated })
   if (updateProgress(storage, bare, { other: true })) return true
   // Sin el progreso vacío, lo apartado seguiría también en el navegador: se deshace. Si tampoco se
   // puede, es una copia: el progreso del navegador sigue intacto.
-  if (before === null) removeKey(storage, GUEST_KEY)
-  else writeText(storage, GUEST_KEY, before)
+  undo()
   return false
+}
+
+/**
+ * Aparta `left`, lo que el miembro dejó fuera de la cuenta, al pasar a otro personaje (switch.ts). No
+ * toca el progreso del navegador. Devuelve cómo deshacerlo, o `null` si el navegador no deja.
+ */
+export function keepGuest(storage: SyncStorage, left: Progress): (() => void) | null {
+  const before = readText(storage, GUEST_KEY)
+  if (before === undefined) return null
+  if (toEntries(left).length === 0) return () => {}
+  const stash = before === null ? left : mergeProgress(parseProgress(before), left)
+  if (writeKey(storage, guestKey, stash) !== 'ok') return null
+  return () => {
+    if (before === null) removeKey(storage, GUEST_KEY)
+    else writeText(storage, GUEST_KEY, before)
+  }
 }
 
 /** Devuelve lo apartado al progreso del navegador. Solo tras borrar lo de la cuenta. */

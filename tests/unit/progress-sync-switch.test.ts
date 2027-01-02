@@ -12,9 +12,11 @@ import { followProgress, onProgressChange } from '@/lib/checklists/progress/foll
 import {
   PROGRESS_KEY,
   emptyProgress,
+  forget,
   readProgress,
   writeProgress,
 } from '@/lib/checklists/progress/store'
+import { GUEST_KEY, readGuest } from '@/lib/progress-sync/guest'
 import { QUEUE_KEY, STATE_KEY, readQueue, readState, writeState } from '@/lib/progress-sync/queue'
 import { beforeSignOut } from '@/lib/progress-sync/signout'
 import { activeSync, resetProgressSync, startProgressSync } from '@/lib/progress-sync/start'
@@ -512,15 +514,114 @@ describe('cambiar de personaje', () => {
   })
 })
 
-it('conserva lo que no se importó sin enviarlo ni cambiar de personaje', async () => {
-  await linWithUnsent()
-  const storage = window.localStorage
-  const state = { ...readState(storage), leftOut: true }
-  storage.setItem(STATE_KEY, JSON.stringify(state))
-  const before = readProgress(storage)
-  expect(await switchCharacter('kiwi')).toBe('leftOut')
-  expect(readProgress(storage)).toEqual(before)
-  expect(readState(storage)).toEqual(state)
-  expect(readCharacters(storage)?.active).toBe('lin')
-  expect(calls).toEqual([])
+describe('con progreso que se dejó fuera de la cuenta (leftOut)', () => {
+  /** Lin, con lo suyo en la cuenta (1 y 2) y dos marcas que no se importaron (50 y 51). */
+  async function linLeftOut() {
+    await linWithUnsent()
+    const storage = window.localStorage
+    const p = readProgress(storage)
+    p.quests['50'] = { o: 'done', at: 40 }
+    p.quests['51'] = { o: 3, by: { c: 7, s: 'a' }, at: 41 }
+    storage.setItem(PROGRESS_KEY, JSON.stringify(p))
+    writeState(storage, { ...readState(storage), leftOut: true })
+    const fetch = vi.mocked(
+      globalThis.fetch as (url: string, init?: RequestInit) => Promise<Response>,
+    )
+    const answer = fetch.getMockImplementation()!
+    fetch.mockImplementation(async (url: string, init?: RequestInit) =>
+      init?.method !== 'POST' && url.includes('profile=lin')
+        ? json({
+            now: 9_000,
+            entries: [
+              { kind: 'quest', key: '1', at: 100, value: { o: 'done' } },
+              { kind: 'quest', key: '2', at: 200, value: { o: 'done' } },
+            ],
+          })
+        : answer(url, init),
+    )
+    return storage
+  }
+
+  it('cambia, lo aparta sin enviarlo y vuelve al cerrar sesión', async () => {
+    const storage = await linLeftOut()
+    expect(await switchCharacter('kiwi')).toBe('ok')
+    expect(Object.keys(readProgress(storage).quests)).toEqual(['77'])
+    expect(readState(storage)).toMatchObject({ profile: 'kiwi' })
+    expect(readState(storage).leftOut).toBeUndefined()
+    // Solo lo que no está en la cuenta: lo de Lin no se queda en el navegador.
+    expect(readGuest(storage)?.quests).toEqual({
+      '50': { o: 'done', at: 40 },
+      '51': { o: 3, by: { c: 7, s: 'a' }, at: 41 },
+    })
+    const sent = calls.flatMap((call) => call.body?.entries ?? []) as { key: string }[]
+    expect(sent.map(({ key }) => key)).toEqual(['2'])
+
+    expect(await beforeSignOut()).toBe(true)
+    expect(Object.keys(readProgress(storage).quests)).toEqual(['50', '51'])
+    expect(readProgress(storage).migrated).toEqual({ silvestre: 50 })
+  })
+
+  it('se junta con lo que ya estaba apartado', async () => {
+    const storage = await linLeftOut()
+    const old = emptyProgress()
+    old.quests['60'] = { o: 'done', at: 5 }
+    storage.setItem(GUEST_KEY, JSON.stringify(old))
+    expect(await switchCharacter('kiwi')).toBe('ok')
+    expect(Object.keys(readGuest(storage)!.quests)).toEqual(['50', '51', '60'])
+  })
+
+  it('lo de la cuenta que ya se juntó en este navegador no se aparta', async () => {
+    const storage = await linLeftOut()
+    const fetch = vi.mocked(
+      globalThis.fetch as (url: string, init?: RequestInit) => Promise<Response>,
+    )
+    const answer = fetch.getMockImplementation()!
+    // La cuenta guarda la 70 aparte, de una checklist; aquí ya es de todas (join.ts).
+    fetch.mockImplementation(async (url: string, init?: RequestInit) => {
+      const response = await answer(url, init)
+      if (init?.method === 'POST' || !url.includes('profile=lin')) return response
+      const body = (await response.json()) as { now: number; entries: unknown[] }
+      const apart = { kind: 'quest', key: '7:70', at: 60, value: { o: 'done', by: { c: 7 } } }
+      return json({ ...body, entries: [...body.entries, apart] })
+    })
+    const p = readProgress(storage)
+    p.quests['70'] = { o: 'done', by: { c: 7 }, at: 60 }
+    forget(p, 'quests', ['7:70'], 61)
+    storage.setItem(PROGRESS_KEY, JSON.stringify(p))
+    expect(await switchCharacter('kiwi')).toBe('ok')
+    const guest = readGuest(storage)!
+    expect(Object.keys(guest.quests)).toEqual(['50', '51'])
+    expect(guest.gone).toBeUndefined()
+  })
+
+  it.each(['profile=lin', 'profile=kiwi'])('si falla %s, no cambia ni aparta nada', async (url) => {
+    const storage = await linLeftOut()
+    const fetch = vi.mocked(
+      globalThis.fetch as (url: string, init?: RequestInit) => Promise<Response>,
+    )
+    const answer = fetch.getMockImplementation()!
+    fetch.mockImplementation(async (to: string, init?: RequestInit) =>
+      init?.method !== 'POST' && to.includes(url) ? json({}, 503) : answer(to, init),
+    )
+    const before = storage.getItem(PROGRESS_KEY)
+    expect(await switchCharacter('kiwi')).toBe('failed')
+    expect(storage.getItem(PROGRESS_KEY)).toBe(before)
+    expect(readState(storage)).toMatchObject({ profile: 'lin', leftOut: true })
+    expect(readGuest(storage)).toBeNull()
+  })
+
+  it.each([GUEST_KEY, PROGRESS_KEY])('si no cabe %s, se queda en Lin con todo', async (name) => {
+    const storage = await linLeftOut()
+    const setItem = storage.setItem.bind(storage)
+    const before = storage.getItem(PROGRESS_KEY)
+    const spy = vi.spyOn(storage, 'setItem').mockImplementation((key: string, value: string) => {
+      if (key === name) throw new DOMException('lleno', 'QuotaExceededError')
+      setItem(key, value)
+    })
+    onTestFinished(() => spy.mockRestore())
+    expect(await switchCharacter('kiwi')).toBe('full')
+    expect(storage.getItem(PROGRESS_KEY)).toBe(before)
+    expect(readState(storage)).toMatchObject({ profile: 'lin', leftOut: true })
+    expect(storage.getItem(GUEST_KEY)).toBeNull()
+  })
 })
