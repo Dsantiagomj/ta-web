@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest'
 
 import { KofiSupport } from '@/components/members/suscripcion/KofiSupport'
 import { PlanCard } from '@/components/members/suscripcion/PlanCard'
+import { supportTiers } from '@/components/members/suscripcion/support-strings'
 import { PremiumPage } from '@/components/premium/PremiumPage'
-import { SUPPORT_TIERS } from '@/lib/support/rules'
 
 // Cómo se consigue Premium con una donación en Ko-fi, en «Suscripción» y en /premium. Con las
 // donaciones apagadas las dos páginas siguen como antes («Muy pronto»): plan-card y premium-page.
@@ -86,10 +86,10 @@ describe('/premium con donaciones', () => {
     const card = host.querySelector('.pr__soon')
     expect(card?.querySelector('h2')?.textContent).toBe('Cómo tener Premium')
     expect(card?.textContent).toContain('30 días desde 4 euros')
-    // Los importes, los mismos que da el servidor.
-    const amounts = card!.textContent!.matchAll(/desde (\d+)/g)
-    expect([...amounts].map(([, euros]) => Number(euros) * 100)).toEqual(
-      SUPPORT_TIERS.map(({ cents }) => cents),
+    // Los importes y su tiempo, los mismos que da el servidor.
+    const tiers = card!.textContent!.matchAll(/(\d+ (?:días|meses)) desde (\d+)/g)
+    expect([...tiers].map(([, time, euros]) => [`${euros} €`, time])).toEqual(
+      supportTiers.map(({ amount, time }) => [amount, time]),
     )
     expect(hrefs(card!)).toEqual(['/cuenta/suscripcion'])
     expect(host.textContent).toContain('¿Premium se renueva solo?')
