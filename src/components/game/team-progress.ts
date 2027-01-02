@@ -98,8 +98,6 @@ export function teamProgress(
 
   // ---------- escribir ----------
   interface Write {
-    /** El cambio, con su `undo`: cómo dejar las misiones como estaban. */
-    target: Target
     /** Si falla, vuelve a como estaba en pantalla; lo del activo no llegó a cambiar. */
     revert(): void
     send(): Outcome | Promise<Outcome>
@@ -117,11 +115,8 @@ export function teamProgress(
       const before = live.progress
       const saved = live.update(change)
       const marked = live.progress
+      target.undo = (p, now) => restoreQuests(p, { ids: quests, before, marked }, now)
       return {
-        target: {
-          ...target,
-          undo: (p, now) => restoreQuests(p, { ids: quests, before, marked }, now),
-        },
         revert: () => {},
         send: () => (saved ? 'ok' : 'failed'),
       }
@@ -131,8 +126,8 @@ export function teamProgress(
     const marked = change(before, now)
     const undo: ProgressChange = (p, at) => restoreQuests(p, { ids: quests, before, marked }, at)
     team.set(c.id, marked)
+    target.undo = undo
     return {
-      target: { ...target, undo },
       revert: () => team.set(c.id, undo(progressOf(c), now)),
       send: () => post(c.id, changedEntries(before, marked)),
     }
@@ -165,7 +160,7 @@ export function teamProgress(
     }
     const saved: Target[] = []
     writes.forEach((write, index) => {
-      if (outcomes[index] === 'ok') saved.push(write.target)
+      if (outcomes[index] === 'ok') saved.push(targets[index]!)
       else write.revert()
     })
     paint()
