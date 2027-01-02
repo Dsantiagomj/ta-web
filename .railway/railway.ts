@@ -249,7 +249,7 @@ export default defineRailway((ctx) => {
 })
 
 /** La hora de la copia diaria (UTC). También es la agenda del monitor de Sentry. */
-const DB_BACKUP_CRON = '30 5 * * *'
+export const DB_BACKUP_CRON = '30 5 * * *'
 
 /**
  * La imagen de db-backup: la oficial de Postgres 17 (el pg_dump de la versión de la base) con
