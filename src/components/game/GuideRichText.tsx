@@ -119,11 +119,13 @@ function converters(priorityImage: boolean, minHeading: HeadingLevel): JSXConver
         <CityList city={node.city}>{nodesToJSX({ nodes: node.children })}</CityList>
       ),
       // El único h1 de la página es el título de la guía; dentro de un paso, los títulos
-      // del texto quedan por debajo del h3 del paso.
+      // del texto quedan por debajo del h3 del paso. El ancla, solo en las páginas con «En esta
+      // página» (src/lib/pages/outline.ts).
       heading: ({ node, nodesToJSX }) => {
         const level = Math.min(6, Math.max(minHeading, Number(node.tag.slice(1))))
         const Tag = `h${level}` as `h${HeadingLevel}`
-        return <Tag>{nodesToJSX({ nodes: node.children })}</Tag>
+        const { id } = node as { id?: string }
+        return <Tag id={id}>{nodesToJSX({ nodes: node.children })}</Tag>
       },
       // Una imagen subida dentro del texto se pinta como las del bloque Imagen.
       upload: ({ node }) => {
