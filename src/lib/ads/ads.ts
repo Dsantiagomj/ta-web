@@ -58,6 +58,34 @@ export function servesAds(pathname: string): boolean {
   return !NO_ADS_PATHS.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))
 }
 
+// La primera versión estable con medición es la 2.0.0. No cuentan las candidatas.
+export function measureAds(version: string | undefined): boolean {
+  return /^\d+\.\d+\.\d+$/.test(version ?? '') && Number(version?.split('.')[0]) >= 2
+}
+
+// La carga puede adelantarse a la hidratación. Guardamos las señales en el documento y
+// avisamos también a AdMeasurement si ya está montado. El cargador no espera a la medición.
+// El script de flower-ads solo inyecta el de Seedtag: contamos la carga del segundo.
+const observeAds = `
+if(typeof w.taTrack==='function'&&(!me||v[0]&&(v[0].signedIn===false||v[0].premium===false))){
+  try {
+    var signals=w.__taAdSignals={};
+    function signal(name){
+      if(name in signals)return;
+      signals[name]=true;
+      w.dispatchEvent(new w.Event('ta:ad-signal'));
+    }
+    d.addEventListener('load',function(event){
+      var el=event.target;
+      if(el.tagName!=='SCRIPT')return;
+      if(el.src.startsWith('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'))signal('adsense_loaded');
+      if(el.src.startsWith('https://t.seedtag.com/t/'))signal('seedtag_loaded');
+    },true);
+    signal('ready');
+  }catch(e){}
+}
+`
+
 /**
  * Script inline del <head> que carga las redes de anuncios del panel. Las páginas son ISR (el
  * mismo HTML para todos), así que el servidor no distingue a un miembro premium: el navegador
@@ -90,8 +118,10 @@ export function servesAds(pathname: string): boolean {
 export function adsScript({
   members,
   networks,
+  measure = false,
 }: {
   members: boolean
+  measure?: boolean
   networks: Pick<AdNetwork, 'src' | 'crossOrigin' | 'waitsForConsent'>[]
 }): string {
   const config = JSON.stringify({
@@ -107,5 +137,5 @@ export function adsScript({
     t: ME_TIMEOUT_MS,
     w: TCF_WAIT_MS,
   }).replace(/</g, '\\u003c')
-  return `(function(c){var w=window,d=document,h=d.documentElement,me=null;if(c.m&&new RegExp(c.h).test(d.cookie)){me=fetch('/api/me',{cache:'no-store',credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});w[c.k]=me}if(w.top!==w)return;var p;try{p=decodeURIComponent(w.location.pathname)}catch(e){return}if(p.indexOf('%')>=0)return;p=p.toLowerCase().replace(/\\/{2,}/g,'/');for(var i=0;i<c.x.length;i++){if(p===c.x[i]||p.indexOf(c.x[i]+'/')===0)return}var first=[],later=[];for(i=0;i<c.n.length;i++)(c.n[i].c?later:first).push(c.n[i]);function add(n,done){var e=d.createElement('script');e.async=true;e.src=n.s;if(n.x)e.crossOrigin='anonymous';if(done)e.onload=done;d.head.appendChild(e)}function consented(){var waited=0,done=0;(function check(){if(typeof w.__tcfapi==='function'){try{w.__tcfapi('addEventListener',2,function(tc,ok){if(done||!ok||!tc)return;if(tc.gdprApplies===false||tc.eventStatus==='tcloaded'||tc.eventStatus==='useractioncomplete'){done=1;for(var j=0;j<later.length;j++)add(later[j])}})}catch(e){}}else if(waited<c.w){waited+=100;w.setTimeout(check,100)}})()}function watch(){var t=0,last='';function measure(){t=0;var b=0,v=w.innerHeight,l=d.querySelectorAll('ins.adsbygoogle[data-anchor-status]');for(var i=0;i<l.length;i++){var r=l[i].getBoundingClientRect();if(r.height>0&&r.top>v/2&&r.bottom>=v-1)b=Math.max(b,Math.ceil(v-r.top))}var q=b+'px';if(q!==last){last=q;h.style.setProperty('--ads-bottom',q)}}function queue(){if(!t)t=w.requestAnimationFrame(measure)}new w.MutationObserver(queue).observe(h,{subtree:true,childList:true,attributes:true,attributeFilter:['style','data-anchor-status']});w.addEventListener('resize',queue)}var answer=me&&Promise.race([me,new Promise(function(r){w.setTimeout(function(){r(null)},c.t)})]);var loaded=new Promise(function(r){if(d.readyState==='complete')r();else w.addEventListener('load',function(){r()})});Promise.all([answer,loaded]).then(function(v){if(v[0]&&v[0].premium===true)return;var pending=first.length;function one(){pending--;if(!pending&&later.length)consented()}for(var j=0;j<first.length;j++)add(first[j],one);watch()})})(${config});`
+  return `(function(c){var w=window,d=document,h=d.documentElement,me=null;if(c.m&&new RegExp(c.h).test(d.cookie)){me=fetch('/api/me',{cache:'no-store',credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});w[c.k]=me}if(w.top!==w)return;var p;try{p=decodeURIComponent(w.location.pathname)}catch(e){return}if(p.indexOf('%')>=0)return;p=p.toLowerCase().replace(/\\/{2,}/g,'/');for(var i=0;i<c.x.length;i++){if(p===c.x[i]||p.indexOf(c.x[i]+'/')===0)return}var first=[],later=[];for(i=0;i<c.n.length;i++)(c.n[i].c?later:first).push(c.n[i]);function add(n,done){var e=d.createElement('script');e.async=true;e.src=n.s;if(n.x)e.crossOrigin='anonymous';if(done)e.onload=done;d.head.appendChild(e)}function consented(){var waited=0,done=0;(function check(){if(typeof w.__tcfapi==='function'){try{w.__tcfapi('addEventListener',2,function(tc,ok){if(done||!ok||!tc)return;if(tc.gdprApplies===false||tc.eventStatus==='tcloaded'||tc.eventStatus==='useractioncomplete'){done=1;for(var j=0;j<later.length;j++)add(later[j])}})}catch(e){}}else if(waited<c.w){waited+=100;w.setTimeout(check,100)}})()}function watch(){var t=0,last='';function measure(){t=0;var b=0,v=w.innerHeight,l=d.querySelectorAll('ins.adsbygoogle[data-anchor-status]');for(var i=0;i<l.length;i++){var r=l[i].getBoundingClientRect();if(r.height>0&&r.top>v/2&&r.bottom>=v-1)b=Math.max(b,Math.ceil(v-r.top))}var q=b+'px';if(q!==last){last=q;h.style.setProperty('--ads-bottom',q)}}function queue(){if(!t)t=w.requestAnimationFrame(measure)}new w.MutationObserver(queue).observe(h,{subtree:true,childList:true,attributes:true,attributeFilter:['style','data-anchor-status']});w.addEventListener('resize',queue)}var answer=me&&Promise.race([me,new Promise(function(r){w.setTimeout(function(){r(null)},c.t)})]);var loaded=new Promise(function(r){if(d.readyState==='complete')r();else w.addEventListener('load',function(){r()})});Promise.all([answer,loaded]).then(function(v){if(v[0]&&v[0].premium===true)return;${measure ? observeAds : ''}var pending=first.length;function one(){pending--;if(!pending&&later.length)consented()}for(var j=0;j<first.length;j++)add(first[j],one);watch()})})(${config});`
 }
