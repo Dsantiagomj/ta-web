@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { codeIn, readKofi } from '@/lib/support/kofi'
-import { reachesMinimum, supportEnd } from '@/lib/support/rules'
+import { supportDays, supportEnd } from '@/lib/support/rules'
 
 const DAY = 24 * 60 * 60 * 1000
 const at = (iso: string) => new Date(iso)
@@ -19,17 +19,34 @@ const donation = {
   kofi_transaction_id: 't1',
 }
 
-describe('el mínimo de un apoyo', () => {
+describe('los días que da un importe', () => {
   it.each([
-    [400, 'EUR', true],
-    [2000, 'EUR', true],
-    [399, 'EUR', false],
-  ])('%i centavos de %s: %s', (cents, currency, expected) => {
-    expect(reachesMinimum(cents, currency)).toBe(expected)
+    [0, 0],
+    [399, 0],
+    [400, 30],
+    [799, 30],
+    // Lo que sobra cuenta: una donación de 8 euros da lo mismo que dos de 4.
+    [800, 60],
+    [999, 60],
+    [1000, 90],
+    [1400, 120],
+    [1799, 120],
+    [1800, 180],
+    [3199, 270],
+    [3200, 365],
+    [6400, 730],
+  ])('%i céntimos: %i días', (cents, days) => {
+    expect(supportDays(cents, 'EUR')).toBe(days)
+  })
+
+  it('más dinero nunca da menos días', () => {
+    for (let cents = 0; cents < 10_000; cents += 1) {
+      expect(supportDays(cents + 1, 'EUR')!).toBeGreaterThanOrEqual(supportDays(cents, 'EUR')!)
+    }
   })
 
   it.each(['USD', 'GBP'])('en otra moneda no se decide solo: %s', (currency) => {
-    expect(reachesMinimum(500, currency)).toBeNull()
+    expect(supportDays(500, currency)).toBeNull()
   })
 })
 
@@ -37,17 +54,17 @@ describe('hasta cuándo dura un apoyo', () => {
   const now = at('2027-01-10T00:00:00Z')
 
   it('30 días desde que se da', () => {
-    expect(supportEnd(null, now)).toEqual(new Date(now.getTime() + 30 * DAY))
+    expect(supportEnd(null, now, 30)).toEqual(new Date(now.getTime() + 30 * DAY))
   })
 
   it('con un fin que ya pasó (un cobro en su margen) cuenta desde ahora', () => {
     const ended = new Date(now.getTime() - 2 * DAY)
-    expect(supportEnd(ended, now)).toEqual(new Date(now.getTime() + 30 * DAY))
+    expect(supportEnd(ended, now, 30)).toEqual(new Date(now.getTime() + 30 * DAY))
   })
 
   it('se suma al final del Premium que ya tiene', () => {
     const current = at('2027-03-01T00:00:00Z')
-    expect(supportEnd(current, now)).toEqual(new Date(current.getTime() + 30 * DAY))
+    expect(supportEnd(current, now, 90)).toEqual(new Date(current.getTime() + 90 * DAY))
   })
 })
 

@@ -15,6 +15,7 @@ import {
   type MemberSummary,
 } from '@/lib/members/member-list'
 import { waitingPayments, type WaitingPayment } from '@/lib/support/panel'
+import { SUPPORT_TIERS, supportDays } from '@/lib/support/rules'
 
 import {
   assignPaymentAction,
@@ -114,36 +115,54 @@ function Waiting({ payments, state }: { payments: WaitingPayment[]; state: ListS
       <div className="ta-accounts__body">
         <p>{w.intro}</p>
         <ul className="ta-accounts__rights">
-          {payments.map((payment) => (
-            <li key={payment.id}>
-              <span>
-                <strong>{payment.name ?? w.noName}</strong>,{' '}
-                {[t.sources[payment.source], amountText(payment)].filter(Boolean).join(', ')},{' '}
-                {w.paidOn(formatDay(payment.paidAt))}
-                <br />
-                <small>{w.ref(payment.ref)}</small>
-              </span>
-              <form action={assignPaymentAction}>
-                <StateFields state={state} />
-                <input type="hidden" name="paymentId" value={payment.id} />
-                <div className="field-type text">
-                  <label className="field-label" htmlFor={`ta-support-${payment.id}`}>
-                    {w.emailLabel}
-                  </label>
-                  <input
-                    id={`ta-support-${payment.id}`}
-                    name="email"
-                    type="email"
-                    required
-                    autoComplete="off"
-                  />
-                </div>
-                <button type="submit" className="btn btn--style-primary btn--size-small">
-                  {w.assign}
-                </button>
-              </form>
-            </li>
-          ))}
+          {payments.map((payment) => {
+            // En otra moneda lo elige quien lo da.
+            const days = supportDays(payment.amountCents, payment.currency)
+            return (
+              <li key={payment.id}>
+                <span>
+                  <strong>{payment.name ?? w.noName}</strong>,{' '}
+                  {[t.sources[payment.source], amountText(payment)].filter(Boolean).join(', ')},{' '}
+                  {w.paidOn(formatDay(payment.paidAt))}
+                  <br />
+                  <small>{w.ref(payment.ref)}</small>
+                </span>
+                <form action={assignPaymentAction}>
+                  <StateFields state={state} />
+                  <input type="hidden" name="paymentId" value={payment.id} />
+                  <div className="field-type text">
+                    <label className="field-label" htmlFor={`ta-support-${payment.id}`}>
+                      {w.emailLabel}
+                    </label>
+                    <input
+                      id={`ta-support-${payment.id}`}
+                      name="email"
+                      type="email"
+                      required
+                      autoComplete="off"
+                    />
+                  </div>
+                  {days === null && (
+                    <div className="field-type">
+                      <label className="field-label" htmlFor={`ta-support-days-${payment.id}`}>
+                        {w.daysLabel}
+                      </label>
+                      <select id={`ta-support-days-${payment.id}`} name="days">
+                        {SUPPORT_TIERS.map((tier) => (
+                          <option key={tier.days} value={tier.days}>
+                            {w.daysOption(tier.cents, tier.days)}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                  <button type="submit" className="btn btn--style-primary btn--size-small">
+                    {days === null ? w.assignChosen : w.assign(days)}
+                  </button>
+                </form>
+              </li>
+            )
+          })}
         </ul>
       </div>
     </details>

@@ -1,4 +1,4 @@
-// POST /api/apoyos/kofi: Ko-fi avisa de cada pago y aquí se convierte en 30 días de Premium. El
+// POST /api/apoyos/kofi: Ko-fi avisa de cada pago y aquí se convierte en días de Premium. El
 // cuerpo lleva el token de la cuenta de Torre; con otro no se lee nada más. Un aviso repetido
 // contesta 200 sin hacer nada, y un fallo de la base, 500: Ko-fi puede volver a mandarlo.
 import { createHash, timingSafeEqual } from 'node:crypto'
@@ -15,7 +15,7 @@ import { alertSentry } from '@/lib/monitoring/alert'
 import { kofiToken } from './config'
 import { codeIn, readKofi } from './kofi'
 import { emailKey, memberOfCode, memberOfEmail, receivePayment } from './payments'
-import { DAY_MS, KOFI_KEEP_DAYS, reachesMinimum } from './rules'
+import { DAY_MS, KOFI_KEEP_DAYS, supportDays } from './rules'
 
 const MAX_BODY_BYTES = 64 * 1024
 
@@ -83,14 +83,14 @@ export async function handleKofiWebhook(
     })
     return reply(400)
   }
-  const reaches = reachesMinimum(notice.amountCents, notice.currency)
-  if (reaches === false) return reply(200)
+  const days = supportDays(notice.amountCents, notice.currency)
+  if (days === 0) return reply(200)
 
   try {
     const db = deps.db ?? (await memberDb())
     const code = codeIn(notice.message)
     // En otra moneda decide el panel: ni se busca la cuenta ni se guarda de quién es.
-    const memberId = reaches
+    const memberId = days
       ? ((code && (await memberOfCode(db, code))) ??
         (notice.email && (await memberOfEmail(db, notice.email))))
       : null
@@ -99,7 +99,7 @@ export async function handleKofiWebhook(
       {
         source: 'kofi',
         ref: notice.ref,
-        payerKey: reaches && notice.email ? emailKey(env, notice.email) : null,
+        payerKey: days && notice.email ? emailKey(env, notice.email) : null,
         payerName: notice.name,
         amountCents: notice.amountCents,
         currency: notice.currency,

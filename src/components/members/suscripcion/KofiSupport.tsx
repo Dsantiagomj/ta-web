@@ -3,7 +3,7 @@ import { SocialIcon } from '@/components/site/icons'
 import { NEW_TAB, NewTabNote } from '@/components/site/NewTab'
 
 import { CopyCode } from './CopyCode'
-import { supportStrings as s } from './support-strings'
+import { supportStrings as s, supportTiers } from './support-strings'
 
 /**
  * Cómo se consigue Premium: una donación en Ko-fi con el código de la cuenta. La página solo lo
@@ -28,6 +28,13 @@ export function KofiSupport({
           {s.title[plan]}
         </h2>
         <p className="mb-kofi__lead">{endsAt ? s.until(endsAt) : s.lead}</p>
+        <ul className="mb-kofi__tiers">
+          {supportTiers.map(({ amount, time }) => (
+            <li key={amount}>
+              <b>{amount}</b> {time}
+            </li>
+          ))}
+        </ul>
       </div>
       <div className="mb-kofi">
         <p>{s.code}</p>
