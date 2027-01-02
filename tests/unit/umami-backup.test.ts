@@ -13,6 +13,7 @@ import path from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
+import { DB_BACKUP_CRON, DB_BACKUP_SCRIPT } from '../../.railway/railway'
 import {
   UMAMI_BACKUP_CRON,
   UMAMI_BACKUP_IMAGE,
@@ -21,7 +22,7 @@ import {
   UMAMI_BACKUP_VARIABLES,
 } from '../../.railway/umami-backup'
 
-const WEEK = 7 * 24 * 60 * 60
+const DAY = 24 * 60 * 60
 const ENV = {
   DATABASE_URL: 'postgres://u:p@db:5432/railway',
   S3_ENDPOINT: 'https://t3.storageapi.dev',
@@ -51,7 +52,7 @@ function run({
   const note = (name: string) =>
     `printf "${name}" >> "${log}"; for a in "$@"; do printf " [%s]" "$a" >> "${log}"; done; echo >> "${log}"`
   const exit = (failure: Failure) => `exit ${fail.includes(failure) ? 1 : 0}`
-  stub('date', [`case "$*" in *%s*) echo ${now};; *) echo 20270101;; esac`])
+  stub('date', [`echo ${now}`])
   stub('pg_dump', [
     note('pg_dump'),
     'while [ "$#" -gt 0 ]; do [ "$1" = "-f" ] && out="$2"; shift; done',
@@ -61,8 +62,6 @@ function run({
   stub('pg_restore', [note('pg_restore'), exit('corrupt')])
   stub('curl', [
     note('curl'),
-    // El evento va en un archivo (`--data-binary @…`): se anota lo que lleva.
-    `for a in "$@"; do case "$a" in @*) cat "\${a#@}" >> "${log}";; esac; done`,
     `case "$*" in *sentry*) ${exit('sentry')};; esac`,
     // HEAD: lo que el bucket dice que pesa la copia.
     `case "$*" in *" -I "*) printf "HTTP/2 200\\r\\ncontent-length: ${fail.includes('short') ? 3 : 5}\\r\\n\\r\\n"; exit 0;; esac`,
@@ -79,7 +78,7 @@ function run({
     stderr: result.stderr,
     steps: [...raw.matchAll(/^(pg_dump|pg_restore|curl) .*$/gm)].map(([call]) =>
       call.includes('sentry')
-        ? 'aviso'
+        ? /"status":"(\w+)"/.exec(call)?.[1]
         : call.includes('[-T]')
           ? 'subida'
           : call.includes('[-I]')
@@ -90,11 +89,12 @@ function run({
   }
 }
 
-const slot = (raw: string) => /umami-semana-(\d+)\.dump/.exec(raw)?.[1]
+const slot = (raw: string) => /umami-dia-(\d+)\.dump/.exec(raw)?.[1]
 
-describe('la copia semanal de Umami', () => {
-  it('corre los viernes, en una imagen fija con pg_dump y curl', () => {
-    expect(UMAMI_BACKUP_CRON).toBe('0 6 * * 5')
+describe('la copia diaria de Umami', () => {
+  // Las dos tareas comparten el monitor de Sentry, que tiene una sola agenda.
+  it('corre a la hora de db-backup, en una imagen fija con pg_dump y curl', () => {
+    expect(UMAMI_BACKUP_CRON).toBe(DB_BACKUP_CRON)
     expect(UMAMI_BACKUP_IMAGE).toMatch(/^[\w./-]+:[\w.-]+@sha256:[0-9a-f]{64}$/)
     // Va entre comillas simples: dentro no puede haber ninguna.
     expect(UMAMI_BACKUP_SCRIPT).not.toContain("'")
@@ -113,39 +113,37 @@ describe('la copia semanal de Umami', () => {
     const { status, stderr, steps, raw } = run()
 
     expect(status, stderr).toBe(0)
-    expect(steps).toEqual(['pg_dump', 'pg_restore', 'subida', 'comprobación'])
+    expect(steps).toEqual(['in_progress', 'pg_dump', 'pg_restore', 'subida', 'comprobación', 'ok'])
     expect(raw).toContain('[aws:amz:auto:s3]')
     expect(raw).toContain('[key-id:key-secret]')
-    expect(raw).toContain('[https://umami-backups-abc.t3.storageapi.dev/umami-semana-0.dump]')
+    expect(raw).toContain('[https://umami-backups-abc.t3.storageapi.dev/umami-dia-0.dump]')
   })
 
-  it('guarda ocho semanas y luego pisa la más vieja: no hay nada que borrar', () => {
-    const slots = [0, 1, 7, 8].map((week) => slot(run({ now: week * WEEK }).raw))
-
-    expect(slots).toEqual(['0', '1', '7', '0'])
+  // Catorce nombres que se turnan: el día 14 pisa la copia del día 0 y no hay nada que borrar.
+  it.each([
+    [0, '0'],
+    [13, '13'],
+    [14, '0'],
+  ])('guarda catorce días: el día %i usa el nombre %s', (day, name) => {
+    expect(slot(run({ now: day * DAY }).raw)).toBe(name)
   })
 
-  // Nada que no esté bien puede pisar la copia de hace ocho semanas.
+  // Nada que no esté bien puede pisar una copia buena.
   it.each<[string, Failure, string[]]>([
-    ['el volcado', 'dump', ['pg_dump', 'aviso']],
-    ['la lectura de la copia', 'corrupt', ['pg_dump', 'pg_restore', 'aviso']],
-    ['la subida', 'upload', ['pg_dump', 'pg_restore', 'subida', 'aviso']],
-    ['la comprobación', 'short', ['pg_dump', 'pg_restore', 'subida', 'comprobación', 'aviso']],
+    ['el volcado', 'dump', ['pg_dump', 'error']],
+    ['la lectura de la copia', 'corrupt', ['pg_dump', 'pg_restore', 'error']],
+    ['la subida', 'upload', ['pg_dump', 'pg_restore', 'subida', 'error']],
+    ['la comprobación', 'short', ['pg_dump', 'pg_restore', 'subida', 'comprobación', 'error']],
   ])('si falla %s, acaba en error y avisa a Sentry', (_, failure, expected) => {
     const { status, steps, raw } = run({ fail: [failure] })
 
     expect(status).not.toBe(0)
-    expect(steps).toEqual(expected)
-    expect(raw).toContain('[https://o42.ingest.us.sentry.io/api/4567/envelope/?sentry_key=abc123')
-    const event = JSON.parse(raw.split('\n').find((line) => line.includes('"message"')) ?? 'null')
-    // La huella lleva el día: cada semana que falle abre su propio aviso.
-    expect(event).toMatchObject({
-      level: 'fatal',
-      environment: 'production',
-      fingerprint: ['umami-backup', '20270101'],
-    })
-    expect(event.event_id).toMatch(/^[0-9a-f]{32}$/)
-    expect(raw.slice(raw.indexOf('envelope'))).not.toContain('key-secret')
+    expect(steps).toEqual(['in_progress', ...expected])
+    // El monitor de db-backup, en su propio entorno y sin tocar la configuración.
+    expect(DB_BACKUP_SCRIPT).toContain('/cron/db-backup/')
+    expect(raw).toContain(
+      '[--data] [{"status":"error","environment":"umami"}] [https://o42.ingest.us.sentry.io/api/4567/cron/db-backup/abc123/]',
+    )
   })
 
   it('sin DSN o con Sentry caído, el fallo sigue siendo un fallo', () => {
