@@ -257,9 +257,19 @@ interface Reach {
   y: MapStop
 }
 
+const within = (one: Standing, { x, y }: Reach): Standing => ({
+  ...one,
+  x: Math.min(x[1], Math.max(x[0], one.x)),
+  y: Math.min(y[1], Math.max(y[0], one.y)),
+})
+
+/** Los mismos, cada uno apartado lo suyo. */
+const shifted = (all: Standing[], by: MapStop[]) =>
+  all.map((one, i) => ({ ...one, x: one.x + by[i]![0], y: one.y + by[i]![1] }))
+
 /** Los aparta poco a poco hasta que nadie tapa a nadie. `across`: cuánto prefiere a lo ancho. */
 function spread(start: Standing[], reach: Reach[], across: number): Standing[] {
-  const all = start.map((one) => ({ ...one }))
+  let all = start.map((one) => ({ ...one }))
   for (let round = 0; round < MOST_ROUNDS; round += 1) {
     let moved = false
     all.forEach((a, i) => {
@@ -278,11 +288,7 @@ function spread(start: Standing[], reach: Reach[], across: number): Standing[] {
         }
       }
     })
-    all.forEach((one, i) => {
-      const { x, y } = reach[i]!
-      one.x = Math.min(x[1], Math.max(x[0], one.x))
-      one.y = Math.min(y[1], Math.max(y[0], one.y))
-    })
+    all = all.map((one, i) => within(one, reach[i]!))
     if (!moved) break
   }
   return all
@@ -321,37 +327,47 @@ function arrange(pins: Omit<MapPin, 'away'>[], subject: Subject, frame: Frame) {
     { width, height: tallest },
   ].map((size) => ({
     ...size,
-    at: placesIn(pins, subject, {
+    // Cuánto cambian de sitio los de verdad respecto a la ventana más pequeña.
+    by: placesIn(pins, subject, {
       ...frame,
       ...(frame.names && { left: size.width * FOG + 64 }),
       ...size,
-    }),
+    }).map(([x, y], i): MapStop => [x - places[i]![0], y - places[i]![1]]),
   }))
   const low = frame.names ? 34 : RIM + 20
   // Se aparta lo mismo en todo su tramo: manda la que deja menos sitio.
   const reachOf = ({ half, above, below }: Standing, i: number): Reach => {
-    const [x, y] = places[i]!
-    const room = views.map(({ width, height, at }) => ({
-      left: half + (frame.names ? width * FOG : RIM) - at[i]![0],
-      right: width - half - RIM - at[i]![0],
-      up: above + RIM - at[i]![1],
-      down: height - below - low - at[i]![1],
+    const room = views.map(({ width, height, by }) => ({
+      left: half + (frame.names ? width * FOG : RIM) - by[i]![0],
+      right: width - half - RIM - by[i]![0],
+      up: above + RIM - by[i]![1],
+      down: height - below - low - by[i]![1],
     }))
     return {
-      x: [
-        x + Math.max(...room.map((one) => one.left)),
-        x + Math.min(...room.map((one) => one.right)),
-      ],
-      y: [y + Math.max(...room.map((one) => one.up)), y + Math.min(...room.map((one) => one.down))],
+      x: [Math.max(...room.map((one) => one.left)), Math.min(...room.map((one) => one.right))],
+      y: [Math.max(...room.map((one) => one.up)), Math.min(...room.map((one) => one.down))],
     }
   }
   let best: { away: MapStop[]; scale: number; left: number } | undefined
   for (const scale of SCALES) {
     const start = pins.map((pin, index) => standing(pin, frame, scale, places[index]!))
     const reach = start.map(reachOf)
-    for (const across of ACROSS) {
-      const all = spread(start, reach, across)
-      const left = clash(all)
+    const inside = start.map((one, i) => within(one, reach[i]!))
+    // Se prueba desde cada ventana y desde dentro del borde: dos que no se pisan en la más pequeña
+    // pueden cruzarse al apartarse, y pisarse en una mayor, donde sus sitios están más separados.
+    const tries = views.flatMap(({ by }) => {
+      const back = by.map(([x, y]): MapStop => [-x, -y])
+      const there = reach.map(({ x, y }, i): Reach => {
+        const [dx, dy] = by[i]!
+        return { x: [x[0] + dx, x[1] + dx], y: [y[0] + dy, y[1] + dy] }
+      })
+      return [start, inside].flatMap((from) =>
+        ACROSS.map((across) => () => shifted(spread(shifted(from, by), there, across), back)),
+      )
+    })
+    for (const attempt of tries) {
+      const all = attempt()
+      const left = views.reduce((sum, { by }) => sum + clash(shifted(all, by)), 0)
       // Encoger solo compensa si despeja de verdad.
       if (best && left >= best.left * (scale < best.scale ? WORTH_IT : 1)) continue
       const away = all.map((one, index): MapStop => [

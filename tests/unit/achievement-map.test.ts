@@ -254,6 +254,54 @@ describe('achievementMap', () => {
     })
   })
 
+  // Azul turquesa, el 2027-01-02: dos lejos uno del otro se cruzaban al meterlos en la ventana, y en
+  // una mayor el nombre de uno caía sobre el del otro.
+  it('tampoco en una ventana mayor que la pequeña de su tramo', () => {
+    const quest = ([x, y]: [number, number], name: string, height: number) =>
+      mission(name, [spot(x, y)], [], {
+        giver: { name, image: image(`/${name}.webp`, 480, height) },
+      })
+    const map = achievementMap(
+      [
+        ...Array.from({ length: 6 }, () => quest([-6, -3], 'Meriana', 557)),
+        quest([27, -30], 'Discípulo de Viti', 592),
+        quest([-69, -88], 'Discípulo de Thomahon', 694),
+        quest([-57, 12], 'Discípulo de Foluk', 647),
+        quest([-6, -3], 'Meriana', 557),
+      ],
+      areas,
+    )!
+    expect(map.pins).toHaveLength(4)
+    FRAMES.forEach((frame, index) => {
+      if (!frame.names) return
+      for (const [width, height] of [
+        [frame.width, frame.height],
+        [(frame.width + frame.widest) / 2, frame.tallest],
+        [frame.widest, frame.height],
+        [frame.width, frame.tallest],
+      ] as const) {
+        const view = frameView(map, { ...frame, width, height, left: width * 0.13 + 64 })
+        const names = map.pins.map(({ name, at: [x, y], away }) => {
+          const label = placeLabel(name)
+          const top = view.y + y * view.scale + away[index]![1] + 29
+          return {
+            x: view.x + x * view.scale + away[index]![0],
+            half: label.width / 2,
+            top,
+            bottom: top + label.lines * 15.5,
+          }
+        })
+        names.forEach((a, i) => {
+          for (const b of names.slice(i + 1)) {
+            const apart =
+              Math.abs(a.x - b.x) >= a.half + b.half || a.top >= b.bottom || b.top >= a.bottom
+            expect(apart, `${width} × ${height}`).toBe(true)
+          }
+        })
+      }
+    })
+  })
+
   it('cuatro o más seguidas del mismo sitio van en un tramo; menos, una a una', () => {
     const alone = [1, 2, 3].map((n) => mission(`Sola ${n}`, [spot(7, -19)], [], { giver: hupe }))
     const long = (path: number) =>
