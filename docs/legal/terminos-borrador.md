@@ -8,7 +8,7 @@ Premium and payments are on hold since 2026-12-11, so this version covers the si
 
 **Approved by the owner on 2026-12-30:** the section «Premium por donar en Ko-fi», without a number so the ones after it keep theirs. The migration `20261230_150000_legal_texts_support` publishes it with the release that carries the donations. The same day the owner corrected the minimum to 4 euros (it was 3,99 dollars or euros); `20261230_200000_legal_texts_support_minimum` publishes that.
 
-**Waiting for the owner (2027-01-02):** the days by amount in that section. `20270102_170000_legal_texts_support_tiers` publishes them.
+**Approved by the owner on 2027-01-02:** the days by amount in that section. `20270102_170000_legal_texts_support_tiers` publishes them.
 
 ## Note for Torre
 

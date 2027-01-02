@@ -21,6 +21,24 @@
   ],
   "days": [
     {
+      "date": "2027-01-02",
+      "versions": ["v1.40.2"],
+      "items": [],
+      "small": [
+        {
+          "text": "Una donación mayor en Ko-fi da más tiempo de Premium: 3 meses desde 10 euros, 6 meses desde 19 y 12 meses desde 36."
+        },
+        {
+          "text": "Cambiar de personaje ya no se bloquea si dejaste progreso sin importar.",
+          "premium": true
+        },
+        {
+          "text": "Si desmarcas una misión con un personaje, ya no vuelve a salir hecha en tu equipo.",
+          "premium": true
+        }
+      ]
+    },
+    {
       "date": "2026-12-30",
       "versions": ["v1.40.0"],
       "items": [
