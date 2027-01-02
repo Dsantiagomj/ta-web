@@ -29,7 +29,7 @@ export const premiumStrings = {
   // Con las donaciones encendidas, en lugar de «Muy pronto».
   how: {
     title: 'Cómo tener Premium',
-    text: 'Una donación a Torre en Ko-fi te da Premium: 30 días desde 4 euros, 3 meses desde 10, 6 meses desde 18 y 12 meses desde 32.',
+    text: 'Una donación a Torre en Ko-fi te da Premium: 30 días desde 4 euros, 3 meses desde 10, 6 meses desde 19 y 12 meses desde 36.',
     cta: 'Conseguir Premium',
   },
   // Mientras dura el regalo de Navidad; su línea, con la fecha, es de src/lib/members/gift.ts.

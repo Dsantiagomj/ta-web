@@ -15,7 +15,7 @@ export const SUPPORT_TIERS_TERMS: LegalTexts = {
             'Qué da Premium. Una donación en Ko-fi de 4 euros o más da 30 días de Premium. Las cuotas de una membresía de Ko-fi cuentan igual. Las donaciones más pequeñas se agradecen igual, pero no dan Premium ni se suman entre sí.',
           find: 'Una donación en Ko-fi de 4 euros o más da 30 días de Premium.',
           replace:
-            'Una donación en Ko-fi da Premium según su importe: 30 días desde 4 euros, 3 meses (90 días) desde 10, 6 meses (180 días) desde 18 y 12 meses (365 días) desde 32. Si lo que sobra llega a otro de esos importes, también suma: 14 euros dan 120 días.',
+            'Una donación en Ko-fi da Premium según su importe: 30 días desde 4 euros, 3 meses (90 días) desde 10, 6 meses (180 días) desde 19 y 12 meses (365 días) desde 36. Si lo que sobra llega a otro de esos importes, también suma: 14 euros dan 120 días.',
         },
         {
           section: 'Premium por donar en Ko-fi',

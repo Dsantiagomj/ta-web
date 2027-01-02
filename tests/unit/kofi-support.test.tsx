@@ -37,8 +37,8 @@ describe('KofiSupport', () => {
     expect([...host.querySelectorAll('li')].map((li) => li.textContent)).toEqual([
       '4 € 30 días',
       '10 € 3 meses',
-      '18 € 6 meses',
-      '32 € 12 meses',
+      '19 € 6 meses',
+      '36 € 12 meses',
     ])
     expect(host.querySelector('code')?.textContent).toBe('TA-ABCD2345')
     expect(host.querySelector('button')?.getAttribute('aria-label')).toBe('Copiar el código')
