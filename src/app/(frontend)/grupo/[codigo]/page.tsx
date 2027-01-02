@@ -60,7 +60,7 @@ export default async function GrupoPage({ params }: Props) {
     : { signedIn: false }
 
   return (
-    <main id="contenido">
+    <main id="contenido" className="side">
       <InvitationCard code={codigo} checklist={checklist} invitation={invitation} viewer={viewer} />
     </main>
   )

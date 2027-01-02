@@ -120,4 +120,35 @@ describe('InvitationCard', () => {
   it('una cara sin cabeza enseña la inicial del personaje', () => {
     expect(render('open', { signedIn: false })).toMatch(/title="Kiwi">K</)
   })
+
+  // La isla: quienes ya están, de cuerpo entero, y el sitio de quien mira.
+  const scene = (html: string) => html.slice(html.indexOf('side__scene'))
+  const bodies = (html: string) => scene(html).match(/cuerpos\/[\w-]+\.avif/g) ?? []
+  const people = (html: string) => scene(html).match(/class="gp-in/g)?.length ?? 0
+
+  it('en la isla están los del grupo y queda un sitio libre', () => {
+    const html = render('open', signedIn)
+    expect(bodies(html)).toEqual(['cuerpos/ocra-mujer.avif'])
+    // Lin, la sombra de Kiwi, que no tiene clase, y el sitio libre.
+    expect(people(html)).toBe(3)
+    expect(html).toContain('id="gp-seat"')
+  })
+
+  it('lleno o en pausa no hay sitio libre; caducado, la isla está vacía', () => {
+    const crowd = Array.from({ length: 8 }, (_, i) => ({ name: `P${i}`, head: faces[0]!.head }))
+    const full = render('full', signedIn, { faces: crowd, count: 8 })
+    expect(bodies(full)).toHaveLength(8)
+    expect(new Set(scene(full).match(/--x:[\d.]+;--y:[\d.]+/g)).size).toBe(8)
+    for (const html of [full, render('paused', signedIn), render('expired', signedIn)]) {
+      expect(html).not.toContain('gp-seat')
+    }
+    expect(people(render('expired', signedIn))).toBe(0)
+  })
+
+  it('ya dentro, su personaje está en el sitio de delante y una sola vez', () => {
+    const html = render('member', signedIn, { joinedAs: 'Lin' })
+    expect(bodies(html)).toEqual(['cuerpos/ocra-mujer.avif'])
+    expect(people(html)).toBe(2)
+    expect(scene(html)).toMatch(/--x:0\.525;--y:0\.645[^>]*><img[^>]*ocra-mujer/)
+  })
 })
