@@ -1,17 +1,17 @@
-import { DB_BACKUP_IMAGE } from './railway'
+import { DB_BACKUP_CRON, DB_BACKUP_IMAGE } from './railway'
 
 /**
- * La copia semanal de la base de Umami. Umami vive en su propio proyecto de Railway, que
+ * La copia diaria de la base de Umami. Umami vive en su propio proyecto de Railway, que
  * `.railway/railway.ts` no declara: el servicio `umami-backup` se crea y se cambia a mano con
  * estos valores. Cómo: docs/legacy/infra.md («Umami backups»).
  */
 
 /**
- * Los viernes a las 06:00 UTC, un día antes de la auditoría semanal, que mira si llegó. Si la
- * tarea ni arranca no hay otro aviso: el plan de Sentry trae un solo monitor de crons y lo usa
- * `db-backup`.
+ * La misma hora que `db-backup`, porque comparten el monitor de crons de Sentry: el plan
+ * gratuito trae uno solo, y su agenda vale para todos sus entornos. Umami avisa en el entorno
+ * `umami`. Si se mueve una, se mueve la otra, o Sentry da esta por perdida cada día.
  */
-export const UMAMI_BACKUP_CRON = '0 6 * * 5'
+export const UMAMI_BACKUP_CRON = DB_BACKUP_CRON
 
 /** La imagen ya revisada de `db-backup`. Su pg_dump 17 vuelca el Postgres 16 de Umami. */
 export const UMAMI_BACKUP_IMAGE = DB_BACKUP_IMAGE
@@ -31,27 +31,27 @@ export const UMAMI_BACKUP_VARIABLES = {
  *
  * - Lee la copia entera (`pg_restore` a /dev/null) antes de subirla: una copia rota no pisa a
  *   otra buena.
- * - Ocho nombres que se turnan, uno por semana: se guardan ocho semanas sin borrar nada.
+ * - Catorce nombres que se turnan, uno por día: se guardan catorce días sin borrar nada.
  * - Tras subir, compara el tamaño que tiene en el bucket con el del archivo.
- * - Si algo falla, manda un error a Sentry y acaba en error.
+ * - Avisa a Sentry al empezar y al acabar (`ok` o `error`). Va por el monitor de crons y no
+ *   como un error normal: la cuota de errores se agota y Sentry los descarta. No manda la
+ *   configuración del monitor, que es la de `db-backup`.
  */
 export const UMAMI_BACKUP_SCRIPT = [
   'set -eu',
   'f=/tmp/umami.dump',
-  // Un evento en el endpoint de ingesta del DSN (https://<clave>@<host>/<proyecto>). La huella
-  // lleva el día: si no, el fallo de otra semana caería en un aviso ya abierto, sin correo.
-  'notify() { [ -n "${SENTRY_DSN:-}" ] || return 0; k=${SENTRY_DSN#*://}; k=${k%%@*}; h=${SENTRY_DSN#*@}; ' +
-    'id=$(od -An -N16 -tx1 /dev/urandom | tr -d " \\n"); ' +
-    'printf "%s\\n" "{\\"event_id\\":\\"$id\\"}" "{\\"type\\":\\"event\\"}" ' +
-    '"{\\"event_id\\":\\"$id\\",\\"message\\":\\"La copia semanal de Umami ha fallado\\",\\"level\\":\\"fatal\\",\\"platform\\":\\"other\\",\\"environment\\":\\"production\\",\\"fingerprint\\":[\\"umami-backup\\",\\"$(date -u +%Y%m%d)\\"]}" > "$f.event"; ' +
-    'curl -fsS -m 30 --retry 3 -o /dev/null -X POST -H "Content-Type: application/x-sentry-envelope" --data-binary "@$f.event" ' +
-    '"https://${h%%/*}/api/${h##*/}/envelope/?sentry_key=$k&sentry_version=7" || echo "No se pudo avisar a Sentry" >&2; }',
-  'finish() { rc=$?; [ "$rc" -eq 0 ] || notify; exit "$rc"; }',
+  // El endpoint de check-ins sale del DSN (https://<clave>@<host>/<proyecto>).
+  'checkin() { [ -n "${SENTRY_DSN:-}" ] || return 0; k=${SENTRY_DSN#*://}; k=${k%%@*}; h=${SENTRY_DSN#*@}; ' +
+    'curl -fsS -m 30 --retry 3 -o /dev/null -X POST -H "Content-Type: application/json" ' +
+    '--data "{\\"status\\":\\"$1\\",\\"environment\\":\\"umami\\"}" ' +
+    '"https://${h%%/*}/api/${h##*/}/cron/db-backup/$k/" || echo "No se pudo avisar a Sentry" >&2; }',
+  'finish() { rc=$?; if [ "$rc" -eq 0 ]; then checkin ok; else checkin error; fi; exit "$rc"; }',
   'trap finish EXIT',
+  'checkin in_progress',
   'pg_dump "$DATABASE_URL" -Fc --no-owner --no-privileges -f "$f"',
   'pg_restore -f /dev/null "$f"',
   'size=$(($(wc -c < "$f")))',
-  'name=umami-semana-$(($(date +%s) / 604800 % 8)).dump',
+  'name=umami-dia-$(($(date +%s) / 86400 % 14)).dump',
   'url="${S3_ENDPOINT%%://*}://$S3_BUCKET.${S3_ENDPOINT#*://}/$name"',
   's3() { curl -fsS --connect-timeout 30 --retry 5 --retry-all-errors --aws-sigv4 "aws:amz:$S3_REGION:s3" --user "$S3_ACCESS_KEY_ID:$S3_SECRET_ACCESS_KEY" "$@"; }',
   's3 -m 900 -o /dev/null -T "$f" "$url"',
