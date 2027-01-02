@@ -62,6 +62,7 @@ export function guideWho(
 ): GuideWho {
   /** Lo que marcó el último toque del botón del equipo: volver a tocarlo solo deshace eso. */
   let batch: Target[] = []
+  let saving: Promise<Target[]> = Promise.resolve([])
   let shown = ''
   /** En qué orden sale la fila: primero a quien le falta. No se mueve al marcar. */
   let order: string[] = []
@@ -92,7 +93,7 @@ export function guideWho(
 
   const names = (list: Character[]) => list.map((c) => c.name)
 
-  const change = (at: Now, targets: Target[]) =>
+  const change = (at: Now, targets: Target[], undoing = false) =>
     team.change(
       targets,
       at.quest,
@@ -102,6 +103,7 @@ export function guideWho(
           at.mates.length,
         ),
       at.progress ? achievementDoneStrings : undefined,
+      undoing,
     )
 
   // ---------- el botón de «hecha», con todo el equipo ----------
@@ -111,18 +113,22 @@ export function guideWho(
     if (at.missing.length > 0) {
       const targets = at.missing.map((c) => team.flip(c, at.mark))
       batch = targets
-      void change(at, targets).then((saved) => {
+      saving = change(at, targets)
+      void saving.then((saved) => {
         if (batch === targets) batch = saved
         paint()
       })
       return
     }
     if (batch.length === 0) return void showToast(at.s.undoEach)
-    const undo = batch
     batch = []
-    void change(
-      at,
-      undo.map((t) => ({ ...t, on: false })),
+    // Cómo estaba cada uno se sabe al guardarse: un segundo toque muy rápido espera a eso.
+    void saving.then((saved) =>
+      change(
+        at,
+        saved.map((t) => ({ ...t, on: false })),
+        true,
+      ),
     )
   }
 
