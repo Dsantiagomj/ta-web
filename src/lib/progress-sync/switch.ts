@@ -7,15 +7,19 @@
 import { localStore } from '@/lib/browser-storage/storage'
 import { readCharacters, writeCharacters } from '@/lib/checklists/progress/character'
 import { noteRecent } from '@/lib/checklists/progress/character-list'
+import { joinAll } from '@/lib/checklists/progress/join'
+import { mergeProgress } from '@/lib/checklists/progress/merge'
 import {
   commitProgress,
   onProgressWrite,
   parseProgress,
   readProgress,
   updateProgress,
+  type Progress,
 } from '@/lib/checklists/progress/store'
 
 import { changedEntries, fromEntries, type SyncEntry } from './entries'
+import { keepGuest } from './guest'
 import { clearQueue, readQueue, readState, writeState, type SyncStorage } from './queue'
 import { activeSync, relaunchSync, whileChanging } from './start'
 import { createPageSync, localCapturedAt, progressText, sendAll } from './sync'
@@ -28,7 +32,6 @@ export type SwitchOutcome =
   | 'same'
   /** Lo pendiente del personaje que se deja no salió (sin red, servidor caído): nada cambió. */
   | 'unsaved'
-  | 'leftOut'
   /** No se pudo traer el nuevo, o no es de esta cuenta: nada cambió. */
   | 'failed'
   /**
@@ -45,6 +48,19 @@ export interface SwitchDeps {
   fetch?: FetchLike
 }
 
+/**
+ * Lo de `local` que la cuenta no tiene, con lo migrado. Lo que cada checklist guardó aparte pudo
+ * juntarse ya en este navegador y no en la cuenta (join.ts): eso sí lo tiene.
+ */
+function notIn(local: Progress, entries: SyncEntry[]): Progress {
+  const account = fromEntries(entries)
+  const left = [account, joinAll(account)].reduce(
+    (rest, known) => fromEntries(changedEntries(known, mergeProgress(known, rest))),
+    local,
+  )
+  return { ...left, migrated: local.migrated }
+}
+
 export const switchCharacter = (id: string, deps: SwitchDeps = {}): Promise<SwitchOutcome> =>
   whileChanging(change(id, deps))
 
@@ -58,9 +74,8 @@ async function change(id: string, deps: SwitchDeps): Promise<SwitchOutcome> {
   if (state.pending || !running) return 'busy'
   const characters = readCharacters(storage)
   if (!characters?.list.some((c) => c.id === id)) return 'failed'
-  if ((state.profile ?? characters.active) === id) return 'same'
-  // Solo al cerrar sesión se decide qué hacer con las marcas que no se importaron.
-  if (state.leftOut) return 'leftOut'
+  const leaving = state.profile ?? characters.active
+  if (leaving === id) return 'same'
 
   // Desde aquí lo que se marque en esta pestaña ya no entra en la cola por su cuenta:
   // `sendAll` recoge lo marcado y lo envía al personaje que se deja.
@@ -88,6 +103,12 @@ async function change(id: string, deps: SwitchDeps): Promise<SwitchOutcome> {
     resume()
     return 'unsaved'
   }
+  // Con algo que no se importó, hace falta saber qué tiene la cuenta para apartar solo lo demás.
+  const known = state.leftOut && (await pullEntries(fetcher, undefined, leaving))
+  if (known && known.status !== 'ok') {
+    resume()
+    return 'failed'
+  }
   const pulled = await pullEntries(fetcher, undefined, id)
   // Algo marcado (o encolado por otra pestaña) mientras se traía: aún no ha salido.
   if (
@@ -106,7 +127,11 @@ async function change(id: string, deps: SwitchDeps): Promise<SwitchOutcome> {
     // a él mandaría esas marcas a su nombre.
     const before = readProgress(storage)
     const next = fromEntries(pulled.entries)
+    // Lo que no se importó se aparta (guest.ts): vuelve al cerrar sesión, y /cuenta/personaje lo ofrece.
+    const release = known ? keepGuest(storage, notIn(before, known.entries)) : () => {}
+    if (!release) return false
     if (!updateProgress(storage, ({ migrated }) => ({ ...next, migrated }), { other: true })) {
+      release()
       return false
     }
     const capturedAt = localCapturedAt(storage)
@@ -121,6 +146,7 @@ async function change(id: string, deps: SwitchDeps): Promise<SwitchOutcome> {
     // Lo mismo al revés: lo del nuevo se quedaría a nombre del que estaba. Vuelve lo de antes.
     if (!bound) {
       updateProgress(storage, () => before, { other: true })
+      release()
       return false
     }
     clearQueue(storage)
