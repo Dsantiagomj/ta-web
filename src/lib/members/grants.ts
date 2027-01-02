@@ -9,7 +9,7 @@ import { isAdminUser } from '@/collections/editorial-access'
 import { DAY_MS, SUPPORT_DAYS, supportEnd } from '@/lib/support/rules'
 
 import type { EntitlementSource } from './entitlements'
-import { member, memberEntitlement } from './schema'
+import { member, memberEntitlement, memberSupportPayment } from './schema'
 
 type Drizzle = Awaited<ReturnType<typeof getPayload>>['db']['drizzle']
 
@@ -100,11 +100,21 @@ export async function revokeEntitlement(
       .update(memberEntitlement)
       .set({ status: 'revoked', updatedAt: now })
       .where(and(eq(memberEntitlement.id, entitlementId), ne(memberEntitlement.status, 'revoked')))
-      .returning({ end: memberEntitlement.currentPeriodEnd })
+      .returning({ end: memberEntitlement.currentPeriodEnd, ref: memberEntitlement.providerRef })
     const end = revoked?.end
     if (row.source !== 'kofi' || !end || end <= now) return
+    const payments = await tx
+      .select({ ref: memberSupportPayment.ref, days: memberSupportPayment.days })
+      .from(memberSupportPayment)
+      .where(eq(memberSupportPayment.memberId, row.memberId))
+    const daysOf = (ref: string | null) =>
+      payments.find((payment) => payment.ref === ref)?.days ?? SUPPORT_DAYS
     const later = await tx
-      .select({ id: memberEntitlement.id, end: memberEntitlement.currentPeriodEnd })
+      .select({
+        id: memberEntitlement.id,
+        end: memberEntitlement.currentPeriodEnd,
+        ref: memberEntitlement.providerRef,
+      })
       .from(memberEntitlement)
       .where(
         and(
@@ -118,11 +128,11 @@ export async function revokeEntitlement(
     // Solo los que se sumaron a este, uno tras otro. Uno que se sumó a otro Premium no perdió nada.
     let previous = end
     for (const next of later) {
-      if (next.end?.getTime() !== supportEnd(previous, now).getTime()) break
+      if (next.end?.getTime() !== supportEnd(previous, now, daysOf(next.ref)).getTime()) break
       await tx
         .update(memberEntitlement)
         .set({
-          currentPeriodEnd: new Date(next.end.getTime() - SUPPORT_DAYS * DAY_MS),
+          currentPeriodEnd: new Date(next.end.getTime() - daysOf(revoked.ref) * DAY_MS),
           updatedAt: now,
         })
         .where(eq(memberEntitlement.id, next.id))

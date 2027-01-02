@@ -154,6 +154,20 @@ describe('POST /api/apoyos/kofi', () => {
     expect((await rightsOf(id)).map(({ end }) => end)).toEqual([after(30), after(60)])
   })
 
+  it.each([
+    ['9.99', 60],
+    ['10.00', 90],
+    ['18.00', 180],
+    ['32.00', 365],
+    ['36.00', 395],
+  ])('con %s euros da %i días, y los apunta en el pago', async (amount, days) => {
+    const { id, email } = await newMember()
+    const data = notice({ email, amount })
+    await send(data)
+    expect((await rightsOf(id)).map(({ end }) => end)).toEqual([after(days)])
+    expect(await paymentOf(data.kofi_transaction_id as string)).toMatchObject({ days })
+  })
+
   it('se suma al final del Premium que ya tenía', async () => {
     const { id, email } = await newMember()
     await db()
@@ -269,6 +283,24 @@ describe('un apoyo sin cuenta', () => {
     expect(await rightsOf(id)).toHaveLength(1)
   })
 
+  it('de un pago en otra moneda, el panel elige cuánto da; uno en euros da lo suyo', async () => {
+    const { id, email } = await newMember()
+    const [pounds, euros] = [
+      notice({ currency: 'GBP', amount: '9.00' }),
+      notice({ amount: '18.00' }),
+    ]
+    const assign = async (data: typeof pounds, days?: number) => {
+      const { id: paymentId } = (await paymentOf(data.kofi_transaction_id as string))!
+      return assignPayment(db(), ADMIN, { paymentId, email, now: NOW, days })
+    }
+    await send(pounds)
+    await send(euros)
+    await expect(assign(pounds, 3650)).rejects.toMatchObject({ code: 'invalid' })
+    await assign(pounds, 90)
+    await assign(euros, 30)
+    expect((await rightsOf(id)).map(({ end }) => end)).toEqual([after(90), after(270)])
+  })
+
   it('el panel solo lo usa un administrador, y con una cuenta que exista', async () => {
     await expect(waitingPayments(db(), { role: 'editor' })).rejects.toBeInstanceOf(GrantError)
     const data = notice()
@@ -328,6 +360,25 @@ describe('al quitar un apoyo devuelto', () => {
 
     const left = (await rightsOf(id)).filter(({ status }) => status === 'active')
     expect(left.map(({ end }) => end)).toEqual([after(30), after(60)])
+  })
+
+  it('se van los días que dio cada uno, también los de antes, que no los apuntaban', async () => {
+    const { id, email } = await newMember()
+    const sent = ['4.00', '32.00', '10.00'].map((amount) => notice({ email, amount }))
+    for (const data of sent) await send(data)
+    await db()
+      .update(memberSupportPayment)
+      .set({ days: null })
+      .where(eq(memberSupportPayment.ref, sent[0]!.kofi_transaction_id as string))
+    const [first, second] = await rightsOf(id)
+    const left = async () =>
+      (await rightsOf(id)).filter(({ status }) => status === 'active').map(({ end }) => end)
+    expect(await left()).toEqual([after(30), after(395), after(485)])
+
+    await revokeEntitlement(db(), ADMIN, { entitlementId: second!.id, now: after(1) })
+    expect(await left()).toEqual([after(30), after(120)])
+    await revokeEntitlement(db(), ADMIN, { entitlementId: first!.id, now: after(1) })
+    expect(await left()).toEqual([after(90)])
   })
 
   it('uno que se sumó a un Premium del panel, y no a él, conserva sus días', async () => {

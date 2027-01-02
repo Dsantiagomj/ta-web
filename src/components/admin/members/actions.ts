@@ -60,7 +60,11 @@ export async function grantPremiumAction(data: FormData): Promise<void> {
 
 export async function assignPaymentAction(data: FormData): Promise<void> {
   await run(data, 'granted', (db, user) =>
-    assignPayment(db, user, { paymentId: text(data, 'paymentId'), email: text(data, 'email') }),
+    assignPayment(db, user, {
+      paymentId: text(data, 'paymentId'),
+      email: text(data, 'email'),
+      days: data.has('days') ? Number(text(data, 'days')) : undefined,
+    }),
   )
 }
 

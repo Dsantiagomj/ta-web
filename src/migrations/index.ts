@@ -113,6 +113,8 @@ import * as migration_20261229_210000_legal_texts_shared_until from './20261229_
 import * as migration_20261230_144422_member_support from './20261230_144422_member_support';
 import * as migration_20261230_150000_legal_texts_support from './20261230_150000_legal_texts_support';
 import * as migration_20261230_200000_legal_texts_support_minimum from './20261230_200000_legal_texts_support_minimum';
+import * as migration_20270102_161944_member_support_days from './20270102_161944_member_support_days';
+import * as migration_20270102_170000_legal_texts_support_tiers from './20270102_170000_legal_texts_support_tiers';
 
 export const migrations = [
   {
@@ -688,6 +690,16 @@ export const migrations = [
   {
     up: migration_20261230_200000_legal_texts_support_minimum.up,
     down: migration_20261230_200000_legal_texts_support_minimum.down,
-    name: '20261230_200000_legal_texts_support_minimum'
+    name: '20261230_200000_legal_texts_support_minimum',
+  },
+  {
+    up: migration_20270102_161944_member_support_days.up,
+    down: migration_20270102_161944_member_support_days.down,
+    name: '20270102_161944_member_support_days',
+  },
+  {
+    up: migration_20270102_170000_legal_texts_support_tiers.up,
+    down: migration_20270102_170000_legal_texts_support_tiers.down,
+    name: '20270102_170000_legal_texts_support_tiers'
   },
 ];

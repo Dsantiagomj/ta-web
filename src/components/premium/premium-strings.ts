@@ -29,7 +29,7 @@ export const premiumStrings = {
   // Con las donaciones encendidas, en lugar de «Muy pronto».
   how: {
     title: 'Cómo tener Premium',
-    text: 'Una donación a Torre en Ko-fi, desde 4 euros, te da 30 días de Premium.',
+    text: 'Una donación a Torre en Ko-fi te da Premium: 30 días desde 4 euros, 3 meses desde 10, 6 meses desde 18 y 12 meses desde 32.',
     cta: 'Conseguir Premium',
   },
   // Mientras dura el regalo de Navidad; su línea, con la fecha, es de src/lib/members/gift.ts.
@@ -185,7 +185,7 @@ export const premiumStrings = {
     },
     renews: {
       q: '¿Premium se renueva solo?',
-      a: 'No. Cada donación suma 30 días y, cuando se acaban, tu cuenta vuelve a ser gratis. Si donas otra vez antes, los días se suman a los que te quedan.',
+      a: 'No. Cuando se acaba el tiempo de tu donación, tu cuenta vuelve a ser gratis. Si donas otra vez antes, se suma al que te queda.',
     },
     items: [
       {

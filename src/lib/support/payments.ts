@@ -20,11 +20,14 @@ import { sweeper } from '@/lib/members/sweeper'
 import type { Drizzle } from '@/lib/members/viewer'
 
 import { CODE_ALPHABET } from './kofi'
-import { SUPPORT_PLAN, supportEnd } from './rules'
+import { SUPPORT_DAYS, SUPPORT_PLAN, supportDays, supportEnd } from './rules'
 
 type Tx = Parameters<Parameters<Drizzle['transaction']>[0]>[0]
 type Env = Record<string, string | undefined>
-type Waiting = Pick<typeof memberSupportPayment.$inferSelect, 'id' | 'source' | 'ref'>
+type Waiting = Pick<
+  typeof memberSupportPayment.$inferSelect,
+  'id' | 'source' | 'ref' | 'amountCents' | 'currency'
+>
 
 export type NewPayment = {
   source: 'kofi'
@@ -55,11 +58,21 @@ async function lockMember(tx: Tx, memberId: string): Promise<boolean> {
   return found !== undefined
 }
 
-/** Da un pago a un miembro ya retenido. `false` si otro lo dio antes o ya pasó su plazo. */
-async function give(tx: Tx, memberId: string, payment: Waiting, now: Date): Promise<boolean> {
+/**
+ * Da un pago a un miembro ya retenido. `false` si otro lo dio antes o ya pasó su plazo. `chosen`: los
+ * días de uno en otra moneda, que los elige el panel; los de uno en euros los dice su importe.
+ */
+async function give(
+  tx: Tx,
+  memberId: string,
+  payment: Waiting,
+  now: Date,
+  chosen = SUPPORT_DAYS,
+): Promise<boolean> {
+  const days = supportDays(payment.amountCents, payment.currency) ?? chosen
   const taken = await tx
     .update(memberSupportPayment)
-    .set({ memberId, payerName: null })
+    .set({ memberId, payerName: null, days })
     .where(
       and(
         eq(memberSupportPayment.id, payment.id),
@@ -82,7 +95,7 @@ async function give(tx: Tx, memberId: string, payment: Waiting, now: Date): Prom
     source: payment.source,
     plan: SUPPORT_PLAN,
     status: 'active',
-    currentPeriodEnd: supportEnd(premiumEndsAt(rights, now), now),
+    currentPeriodEnd: supportEnd(premiumEndsAt(rights, now), now, days),
     providerRef: payment.ref,
   })
   return true
@@ -148,7 +161,12 @@ export async function claimSupport(
 /** Da un pago concreto a una cuenta concreta (panel). `false` si ya no espera o no hay cuenta. */
 export async function givePayment(
   db: Drizzle,
-  { paymentId, memberId, now }: { paymentId: string; memberId: string; now: Date },
+  {
+    paymentId,
+    memberId,
+    now,
+    days,
+  }: { paymentId: string; memberId: string; now: Date; days?: number | undefined },
 ): Promise<boolean> {
   return db.transaction(async (tx) => {
     if (!(await lockMember(tx, memberId))) return false
@@ -156,7 +174,7 @@ export async function givePayment(
       .select()
       .from(memberSupportPayment)
       .where(eq(memberSupportPayment.id, paymentId))
-    return payment !== undefined && give(tx, memberId, payment, now)
+    return payment !== undefined && give(tx, memberId, payment, now, days)
   })
 }
 

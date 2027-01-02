@@ -123,6 +123,12 @@ describe('assignPaymentAction', () => {
       { id: 1, role: 'admin' },
       { paymentId: 'p1', email: 'ana@example.com' },
     )
+    await run(assignPaymentAction, form({ ...data, days: '90' }))
+    expect(state.assignPayment).toHaveBeenLastCalledWith(
+      'db',
+      { id: 1, role: 'admin' },
+      { paymentId: 'p1', email: 'ana@example.com', days: 90 },
+    )
     state.assignPayment.mockRejectedValue(new GrantError('not_found', 'x'))
     expect(await run(assignPaymentAction, form(data))).toBe(
       '/admin/miembros?q=ana&notice=not_found',

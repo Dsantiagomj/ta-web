@@ -18,6 +18,7 @@ import { up as upAlmanaxRow } from '@/migrations/20261229_173000_legal_texts_alm
 import { up as upSharedUntil } from '@/migrations/20261229_210000_legal_texts_shared_until'
 import { up as upSupport } from '@/migrations/20261230_150000_legal_texts_support'
 import { up as upSupportMinimum } from '@/migrations/20261230_200000_legal_texts_support_minimum'
+import { up as upSupportTiers } from '@/migrations/20270102_170000_legal_texts_support_tiers'
 import { up as upOverlay } from '@/migrations/20261226_194500_legal_texts_overlay_settings'
 import { ALMANAX_TEXTS } from '@/lib/legal-texts/almanax'
 import { ALMANAX_ROW_TEXTS } from '@/lib/legal-texts/almanax-row'
@@ -33,6 +34,7 @@ import { publishLegalTexts } from '@/lib/legal-texts/publish'
 import { SHARED_UNTIL_TEXTS } from '@/lib/legal-texts/shared-until'
 import { SUPPORT_TERMS, SUPPORT_TEXTS } from '@/lib/legal-texts/support'
 import { SUPPORT_MINIMUM_TERMS } from '@/lib/legal-texts/support-minimum'
+import { SUPPORT_TIERS_TERMS } from '@/lib/legal-texts/support-tiers'
 import { TRADES_TEXTS } from '@/lib/legal-texts/trades'
 import type { Page } from '@/payload-types'
 
@@ -1393,6 +1395,31 @@ describe('las donaciones que dan Premium', () => {
     expect(await everything(...ids)).toBe(others)
     const first = await everything(id)
     await publishLegalTexts({ db: payload.db.drizzle, logger, texts: SUPPORT_MINIMUM_TERMS })
+    expect(await everything(id)).toBe(first)
+    expect(logger.warn).not.toHaveBeenCalled()
+  })
+
+  it('los importes y sus días pasan a los términos y nada más, y solo una vez', async () => {
+    const pages = await createBoth()
+    const { id } = await terms()
+    await publishAllBefore()
+    await upSupport(args())
+    await upSupportMinimum(args())
+    const ids = [pages.privacy.id, pages.cookies.id]
+    const others = await everything(...ids)
+    const before = JSON.stringify(content((await read(id)).body))
+
+    await upSupportTiers(args())
+
+    const [{ paragraphs }] = SUPPORT_TIERS_TERMS.pages as [(typeof SUPPORT_TIERS_TERMS.pages)[0]]
+    const expected = paragraphs.reduce((text, { find, replace }) => {
+      expect(text).toContain(find)
+      return text.replace(find!, replace!)
+    }, before)
+    expect(JSON.stringify(content((await read(id)).body))).toBe(expected)
+    expect(await everything(...ids)).toBe(others)
+    const first = await everything(id)
+    await publishLegalTexts({ db: payload.db.drizzle, logger, texts: SUPPORT_TIERS_TERMS })
     expect(await everything(id)).toBe(first)
     expect(logger.warn).not.toHaveBeenCalled()
   })

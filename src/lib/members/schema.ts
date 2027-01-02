@@ -218,6 +218,8 @@ export const memberSupportPayment = pgTable(
     payerName: text('payer_name'),
     amountCents: integer('amount_cents'),
     currency: text('currency'),
+    // Los días de Premium que dio; vacío si aún no los dio o si fue antes de que dependieran del importe.
+    days: integer('days'),
     paidAt: moment('paid_at').notNull(),
     // Cuándo se borra si nadie lo reclama.
     keepUntil: moment('keep_until').notNull(),
