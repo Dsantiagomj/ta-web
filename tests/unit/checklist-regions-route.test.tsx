@@ -8,6 +8,7 @@ import type { SoulsReadData } from '@/lib/checklists/souls'
 
 const found = vi.hoisted(() => ({ value: null as unknown }))
 vi.mock('@/lib/checklists/published', () => ({ loadChecklist: async () => found.value }))
+vi.mock('@/app/(frontend)/known-slug', () => ({ isKnownSlug: async () => true }))
 vi.mock('@/lib/members/route', () => ({
   memberRoute: (_request: Request, _deps: unknown, _rules: unknown, run: () => Promise<Response>) =>
     run(),

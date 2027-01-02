@@ -8,6 +8,7 @@ import { SITE_URL } from '@/lib/site/origin'
 
 import { titled } from '../../../[slug]/slug-page'
 import { soulsPageView } from '../../../[slug]/SoulsView'
+import { isKnownSlug } from '../../../known-slug'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,6 +16,7 @@ type Context = { params: Promise<{ slug: string }> }
 
 /** La vista por región de la checklist de almas publicada `slug`, o null. */
 async function renderRegions(slug: string): Promise<string | null> {
+  if (!(await isKnownSlug(slug))) return null
   const found = await loadChecklist(slug)
   if (!found || found.checklist.kind !== 'souls') return null
   if (checklistRoute(found.checklist, found.preview, SITE_URL).kind !== 'page') return null
