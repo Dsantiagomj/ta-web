@@ -143,7 +143,7 @@ describe('las cartas del hero', () => {
   it('debajo del hero, un botón vuelve a las cartas; sin cartas, no sale', () => {
     const rest = (back: boolean) => renderToStaticMarkup(<DealRest back={back}>secciones</DealRest>)
     expect(rest(true)).toMatch(
-      /secciones.*<a class="deal-back" href="#cartas">.*Volver a las cartas<\/a>/,
+      /secciones.*<a class="deal-back" href="#cartas">.*Volver a las cartas<\/span><\/a>/,
     )
     expect(deal()).toContain('id="cartas"')
     expect(rest(false)).toBe('<div class="deal-rest">secciones</div>')
