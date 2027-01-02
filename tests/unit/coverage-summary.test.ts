@@ -11,8 +11,8 @@ const file = (lines: [number, number], branches: [number, number] = [0, 0]) => (
 const root = '/repo'
 const summary: CoverageSummary = {
   total: file([72, 200], [9, 20]),
-  '/repo/src/lib/billing/http.ts': file([30, 40], [5, 10]),
-  '/repo/src/lib/billing/types.ts': file([10, 10], [0, 0]),
+  '/repo/src/lib/board/http.ts': file([30, 40], [5, 10]),
+  '/repo/src/lib/board/types.ts': file([10, 10], [0, 0]),
   '/repo/src/lib/zones/fill.ts': file([2, 50], [1, 6]),
   '/repo/src/lib/suelto.ts': file([0, 0]),
   '/repo/src/components/game/Quest.tsx': file([30, 100], [3, 4]),
@@ -34,7 +34,7 @@ describe('coverageMarkdown', () => {
     expect(rows(coverageMarkdown(summary, root, parts))).toEqual([
       '| `src/lib/zones` | 4 % | 17 % | 48 |',
       '| `src/components/game` | 30 % | 75 % | 70 |',
-      '| `src/lib/billing` | 80 % | 50 % | 10 |',
+      '| `src/lib/board` | 80 % | 50 % | 10 |',
     ])
   })
 

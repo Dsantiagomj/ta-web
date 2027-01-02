@@ -16,7 +16,7 @@ const add = (a: Counts, b: Counts): Counts => ({
   total: a.total + b.total,
 })
 
-/** `src/lib/billing/http.ts` es de `src/lib/billing`; `src/blocks/x/y.ts`, de `src/blocks`. */
+/** `src/lib/board/http.ts` es de `src/lib/board`; `src/blocks/x/y.ts`, de `src/blocks`. */
 function folderOf(file: string): string {
   const parts = path.posix.dirname(file).split('/')
   return parts.slice(0, /^src\/(lib|components)\//.test(file) ? 3 : 2).join('/')
