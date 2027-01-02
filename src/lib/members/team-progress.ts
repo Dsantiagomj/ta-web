@@ -3,7 +3,10 @@
 // `POST /api/progress` de siempre, que ya comprueba `canWriteProfile`.
 import { and, asc, desc, eq, inArray, or, sql } from '@payloadcms/db-postgres/drizzle'
 
+import { joinAll } from '@/lib/checklists/progress/join'
 import { isQuestId } from '@/lib/checklists/progress/legacy'
+import { ownEntry, type QuestEntry } from '@/lib/checklists/progress/store'
+import { fromEntries, type SyncEntry } from '@/lib/progress-sync/entries'
 
 import { memberProfile, memberProgress } from './schema'
 import type { Drizzle } from './viewer'
@@ -27,12 +30,17 @@ export function parseTeamQuery(q: string | null): string[] | null {
   return ids.size >= 1 && ids.size <= MAX_TEAM_IDS ? [...ids] : null
 }
 
-export type TeamProfile = { id: string; done: string[] }
+export type TeamProfile = {
+  id: string
+  done: string[]
+  /** Las que no son solo «hecha»: a medias, o con la checklist que las marcó. Para deshacer. */
+  kept?: Record<string, Omit<QuestEntry, 'at'>>
+}
 
 /**
  * Todos los personajes del miembro (el de por defecto primero, luego por alta, como /api/me),
- * cada uno con cuáles de `ids` tiene hechas: fila `quest` sin marca de borrado y con valor
- * `{ o: 'done' }`, la regla de `isQuestDone`. Una sola consulta de progreso para todos.
+ * cada uno con cuáles de `ids` tiene hechas: lo mismo que vería al jugar con él, con lo que cada
+ * checklist guardó aparte ya junto (`joinAll`). Una sola consulta de progreso para todos.
  */
 export async function readTeamProgress(
   db: Drizzle,
@@ -51,6 +59,8 @@ export async function readTeamProgress(
       profileId: memberProgress.profileId,
       key: memberProgress.key,
       value: memberProgress.value,
+      at: memberProgress.at,
+      removed: memberProgress.removed,
     })
     .from(memberProgress)
     .where(
@@ -60,7 +70,7 @@ export async function readTeamProgress(
           profiles.map((profile) => profile.id),
         ),
         eq(memberProgress.kind, 'quest'),
-        eq(memberProgress.removed, false),
+        // Con las marcas de borrado: una quitada después de lo guardado aparte sigue quitada.
         // Lo que un personaje marcó sin Premium y aún no se juntó va con su checklist delante
         // («7:345», apart.ts).
         or(
@@ -71,14 +81,21 @@ export async function readTeamProgress(
     )
     .orderBy(asc(memberProgress.key))
 
-  const done = new Map<string, string[]>()
-  for (const row of rows) {
-    const value = row.value as { o?: unknown } | null
-    if (value?.o !== 'done') continue
-    const id = row.key.slice(row.key.indexOf(':') + 1)
-    const list = done.get(row.profileId)
-    if (!list) done.set(row.profileId, [id])
-    else if (!list.includes(id)) list.push(id)
+  const entries = new Map<string, SyncEntry[]>()
+  for (const { profileId, ...row } of rows) {
+    entries.set(profileId, [...(entries.get(profileId) ?? []), { kind: 'quest', ...row }])
   }
-  return profiles.map((profile) => ({ id: profile.id, done: done.get(profile.id) ?? [] }))
+  return profiles.map(({ id }) => {
+    const { quests } = joinAll(fromEntries(entries.get(id) ?? []))
+    const done: string[] = []
+    const kept: NonNullable<TeamProfile['kept']> = {}
+    for (const quest of ids) {
+      const entry = ownEntry(quests, quest)
+      if (!entry) continue
+      const { o, by } = entry
+      if (o === 'done') done.push(quest)
+      if (o !== 'done' || by) kept[quest] = { o, ...(by && { by }) }
+    }
+    return { id, done, ...(Object.keys(kept).length > 0 && { kept }) }
+  })
 }
