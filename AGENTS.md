@@ -124,7 +124,7 @@ The rules below are the ones every change needs. The rest live in `docs/agents/`
 | Member accounts, sign-in, sessions, devices, member routes, export and deletion | `docs/agents/members.md` and the threat model in `docs/legacy/security.md` | Members and progress: accounts |
 | Checklist progress, the sync, imports of progress, characters, quests done | `docs/agents/members-progress.md` | Members and progress: progress |
 | The notice board, soul trades, conversations, the live channel, comments, games | `docs/agents/members-community.md` | Members and progress: community |
-| Billing, notes, team, groups, saved guides, alerts, planner, soul counts | `docs/agents/members-premium.md` | Members and progress: Premium |
+| Notes, team, groups, saved guides, alerts, planner, soul counts | `docs/agents/members-premium.md` | Members and progress: Premium |
 | Anything a reader sees | `DESIGN.md`, which has its own table | |
 
 A new rule goes in the file of its area. It goes in this file only if every change needs it.

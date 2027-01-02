@@ -69,7 +69,6 @@ Payload custom endpoints, mounted under `/api` by Payload's catch-all route (`se
 - `browser-storage/` (every `localStorage` and `sessionStorage` key name and the only code that touches them, see Members and progress)
 - `checklists/` (the checklist page data, cache and queries; `progress/` holds the browser progress store `ta-web:progress` and its pure engine: quest locks, stop quests, weighted percentage; which character or team is picked, `character.ts`, `character-list.ts`, `server-groups.ts` and `team-pick.ts`; and what keeps each checklist to itself without Premium, `apart.ts`, what puts them together with it, `join.ts`, and until when a visitor shared them, `shared-until.ts`, see `docs/agents/members-progress.md`)
 - `ads/` (the ad networks of «Publicidad»: their validation, the cached read, the client loader, its ad measurement signals and `/ads.txt`, see Ads)
-- `billing/` (the payment adapter: `getBilling`, Paddle and Polar behind one interface, see Members and progress)
 - `board/` (the notice board: flag, rules, limits, places, reads in `store.ts`, transactions in `write.ts`, reports and blocks in `safety.ts`, the panel queue in `moderation.ts`)
 - `trades/` (the soul trades, with the same split as `board/`: offers, messages, settling and cancelling each have their file)
 - `almanax/` (the days of `/almanax`: the day in Paris time, the calendar months, the kind of each bonus, the cached reads, the bonus search and its calendar file, the list of offerings (`plan.ts`), and the public month and year routes; `docs/agents/design/almanax.md`)
