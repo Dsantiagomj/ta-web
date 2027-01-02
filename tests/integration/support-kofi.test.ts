@@ -346,8 +346,36 @@ describe('un apoyo sin cuenta', () => {
   })
 })
 
+describe('uno guardado cuando el mínimo era 3,99', () => {
+  const old = async (email: string) => {
+    const data = notice({ email, amount: '4.00' })
+    await send(data)
+    const ref = data.kofi_transaction_id as string
+    await db()
+      .update(memberSupportPayment)
+      .set({ amountCents: 399 })
+      .where(eq(memberSupportPayment.ref, ref))
+    return ref
+  }
+
+  it('da 30 días al entrar', async () => {
+    const { id, email } = await newMember({ verified: false })
+    await old(email)
+    await db().update(member).set({ emailVerified: true }).where(eq(member.id, id))
+    await claimSupport(db(), id, { env: ENV, now: after(3) })
+    expect((await rightsOf(id)).map(({ end }) => end)).toEqual([after(33)])
+  })
+
+  it('y desde el panel', async () => {
+    const { id, email } = await newMember()
+    const payment = await paymentOf(await old(`nadie-${email}`))
+    await assignPayment(db(), ADMIN, { paymentId: payment!.id, email, now: NOW })
+    expect((await rightsOf(id)).map(({ end }) => end)).toEqual([after(30)])
+  })
+})
+
 describe('al quitar un apoyo devuelto', () => {
-  it('se van sus 30 días, aunque haya otro detrás', async () => {
+  it('se van los días que le quedaban, aunque haya otro detrás', async () => {
     const { id, email } = await newMember()
     await send(notice({ email }))
     await send(notice({ email }))
@@ -359,7 +387,19 @@ describe('al quitar un apoyo devuelto', () => {
     await revokeEntitlement(db(), ADMIN, { entitlementId: first!.id, now: after(10) })
 
     const left = (await rightsOf(id)).filter(({ status }) => status === 'active')
-    expect(left.map(({ end }) => end)).toEqual([after(30), after(60)])
+    expect(left.map(({ end }) => end)).toEqual([after(40), after(70)])
+  })
+
+  it('uno largo a medio usar no se lleva lo que se pagó después', async () => {
+    const { id, email } = await newMember()
+    await send(notice({ email, amount: '32.00' }))
+    await send(notice({ email }), { now: after(300) })
+    const [first] = await rightsOf(id)
+
+    await revokeEntitlement(db(), ADMIN, { entitlementId: first!.id, now: after(301) })
+
+    const left = (await rightsOf(id)).filter(({ status }) => status === 'active')
+    expect(left.map(({ end }) => end)).toEqual([after(331)])
   })
 
   it('se van los días que dio cada uno, también los de antes, que no los apuntaban', async () => {
@@ -378,7 +418,8 @@ describe('al quitar un apoyo devuelto', () => {
     await revokeEntitlement(db(), ADMIN, { entitlementId: second!.id, now: after(1) })
     expect(await left()).toEqual([after(30), after(120)])
     await revokeEntitlement(db(), ADMIN, { entitlementId: first!.id, now: after(1) })
-    expect(await left()).toEqual([after(90)])
+    // Ya gastó un día del primero.
+    expect(await left()).toEqual([after(91)])
   })
 
   it('uno que se sumó a un Premium del panel, y no a él, conserva sus días', async () => {
@@ -489,6 +530,7 @@ it('«Descargar mis datos» lleva los apoyos y el código', async () => {
         ref: data.kofi_transaction_id,
         amountCents: 400,
         currency: 'EUR',
+        days: 30,
         paidAt: NOW.toISOString(),
       },
     ],

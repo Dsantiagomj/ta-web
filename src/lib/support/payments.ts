@@ -20,7 +20,7 @@ import { sweeper } from '@/lib/members/sweeper'
 import type { Drizzle } from '@/lib/members/viewer'
 
 import { CODE_ALPHABET } from './kofi'
-import { SUPPORT_DAYS, SUPPORT_PLAN, supportDays, supportEnd } from './rules'
+import { SUPPORT_DAYS, SUPPORT_PLAN, storedDays, supportEnd } from './rules'
 
 type Tx = Parameters<Parameters<Drizzle['transaction']>[0]>[0]
 type Env = Record<string, string | undefined>
@@ -69,7 +69,7 @@ async function give(
   now: Date,
   chosen = SUPPORT_DAYS,
 ): Promise<boolean> {
-  const days = supportDays(payment.amountCents, payment.currency) ?? chosen
+  const days = storedDays(payment.amountCents, payment.currency) ?? chosen
   const taken = await tx
     .update(memberSupportPayment)
     .set({ memberId, payerName: null, days })

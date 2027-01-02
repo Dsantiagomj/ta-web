@@ -86,6 +86,8 @@ export type AccountExport = {
       ref: string
       amountCents: number | null
       currency: string | null
+      /** Los días de Premium que dio; `null` en los de antes del 2027-01-02, que dieron 30. */
+      days: number | null
       paidAt: Iso
     }[]
   }
@@ -306,6 +308,7 @@ export async function exportAccountData(
       ref: memberSupportPayment.ref,
       amountCents: memberSupportPayment.amountCents,
       currency: memberSupportPayment.currency,
+      days: memberSupportPayment.days,
       paidAt: memberSupportPayment.paidAt,
     })
     .from(memberSupportPayment)

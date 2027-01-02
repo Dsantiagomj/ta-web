@@ -40,6 +40,13 @@ export function supportDays(cents: number | null, currency: string | null): numb
 }
 
 /**
+ * Los días de un pago ya guardado. Uno que no llega al mínimo solo puede ser de cuando era 3,99: da lo
+ * que se prometía entonces.
+ */
+export const storedDays = (cents: number | null, currency: string | null): number | null =>
+  supportDays(cents, currency) === 0 ? SUPPORT_DAYS : supportDays(cents, currency)
+
+/**
  * Hasta cuándo da Premium un apoyo: sus días sobre el que ya tiene (`current`, su fin más tardío) o,
  * si no tiene o ese fin ya pasó, desde que se da: antes no pudo usarlos.
  */

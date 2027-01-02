@@ -15,7 +15,7 @@ import {
   type MemberSummary,
 } from '@/lib/members/member-list'
 import { waitingPayments, type WaitingPayment } from '@/lib/support/panel'
-import { SUPPORT_TIERS, supportDays } from '@/lib/support/rules'
+import { SUPPORT_TIERS, storedDays } from '@/lib/support/rules'
 
 import {
   assignPaymentAction,
@@ -117,7 +117,7 @@ function Waiting({ payments, state }: { payments: WaitingPayment[]; state: ListS
         <ul className="ta-accounts__rights">
           {payments.map((payment) => {
             // En otra moneda lo elige quien lo da.
-            const days = supportDays(payment.amountCents, payment.currency)
+            const days = storedDays(payment.amountCents, payment.currency)
             return (
               <li key={payment.id}>
                 <span>
