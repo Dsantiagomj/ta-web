@@ -444,6 +444,29 @@
   rotate: 180deg;
 }
 
+/* En el móvil, solo la flecha y encima de la taza del Ko-fi: a la izquierda tapaba el botón
+   principal de cada sección («Abrir la checklist»). El texto queda para el lector de pantalla. */
+@media (max-width: 39.99rem) {
+  .deal-dock {
+    inset: 8rem calc(var(--frame-pad) + env(safe-area-inset-right, 0px)) 4vw auto;
+  }
+
+  .deal-back {
+    top: calc(100dvh - 7.25rem - env(safe-area-inset-bottom, 0px) - var(--ads-bottom, 0px));
+    justify-content: center;
+    width: 2.75rem;
+    padding: 0;
+  }
+
+  .deal-back__t {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .deal-back:hover {
     background: var(--color-surface);

@@ -91,6 +91,12 @@ for (const [width, height] of [
     await expect(back).not.toBeInViewport()
     await page.getByRole('heading', { name: 'Todas las guías' }).first().scrollIntoViewIfNeeded()
     await expect(back).toBeInViewport({ ratio: 1 })
+    if (width === 390) {
+      // En el móvil va encima de la taza del Ko-fi: a la izquierda tapaba «Abrir la checklist».
+      const box = (await back.boundingBox())!
+      expect(box.x).toBeGreaterThan(width - 80)
+      expect(box.width).toBe(box.height)
+    }
     await back.click()
     await expect(page.getByRole('heading', { name: '¿Por dónde empiezas?' })).toBeInViewport()
     for (const card of await cards.all()) await expect(card).toBeInViewport({ ratio: 0.9 })

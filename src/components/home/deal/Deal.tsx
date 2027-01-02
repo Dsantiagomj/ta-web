@@ -177,8 +177,8 @@ export function Deal({ cards }: { cards: readonly Card[] }) {
 }
 
 /**
- * Lo que va debajo del hero, con la vuelta a las cartas: un botón pegado abajo a la izquierda que
- * acompaña desde que el hero queda arriba hasta el pie (deal.css, .deal-dock).
+ * Lo que va debajo del hero, con la vuelta a las cartas: un botón pegado abajo que acompaña desde
+ * que el hero queda arriba hasta el pie (deal.css, .deal-dock).
  */
 export const DealRest = ({ back, children }: { back: boolean; children: ReactNode }) => (
   <div className="deal-rest">
@@ -188,7 +188,7 @@ export const DealRest = ({ back, children }: { back: boolean; children: ReactNod
       <div className="deal-dock" data-layout-lint-ignore="">
         <a className="deal-back" href="#cartas">
           <Arrow />
-          {s.back}
+          <span className="deal-back__t">{s.back}</span>
         </a>
       </div>
     )}
