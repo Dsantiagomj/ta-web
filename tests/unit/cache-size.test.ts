@@ -1,3 +1,4 @@
+import { captureMessage } from '@sentry/nextjs'
 import { describe, expect, it, vi } from 'vitest'
 
 import { loadMetalogros } from '@/app/(frontend)/site-data'
@@ -11,6 +12,7 @@ import {
 const read = vi.hoisted(() => vi.fn())
 vi.mock('@payload-config', () => ({ default: {} }))
 vi.mock('payload', () => ({ getPayload: async () => ({}) }))
+vi.mock('@sentry/nextjs', () => ({ captureMessage: vi.fn() }))
 vi.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn }))
 vi.mock('@/lib/achievements/queries', () => ({ readMetalogrosIndex: vi.fn() }))
 vi.mock('@/lib/achievements/metalogros', () => ({ metalogrosIndexView: read }))
@@ -77,6 +79,16 @@ describe('warnNearCacheLimit', () => {
     expect(log.mock.calls[0][0]).toMatch(/2 MB/)
     expect(log.mock.calls[0][1]).toMatchObject({ area: 'checklists', slug: 'checklist-x' })
     expect(log.mock.calls[0][1].size).toBeGreaterThanOrEqual(CACHE_ENTRY_WARN_AT)
+  })
+
+  it('cada entrada se avisa una vez por proceso: la misma se genera muchas veces al día', () => {
+    const log = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.mocked(captureMessage).mockClear()
+    const big = ofSize(CACHE_ENTRY_WARN_AT)
+    for (const slug of ['una', 'una', 'otra', 'una']) warnNearCacheLimit({ ...entry, slug }, big)
+    expect(log).toHaveBeenCalledTimes(2)
+    expect(captureMessage).toHaveBeenCalledTimes(2)
+    log.mockRestore()
   })
 
   it('con null (no hay checklist) no mide nada', () => {

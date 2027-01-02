@@ -46,7 +46,10 @@ const reportNearLimit: Report = (message, { area, slug, size }) => {
   })
 }
 
-/** El mismo valor; si su entrada pasa del umbral, un aviso con cuál es y los MB. */
+/** Las ya avisadas: una misma entrada se vuelve a leer muchas veces al día, y cada aviso gasta cuota de Sentry. */
+const reported = new Set<string>()
+
+/** El mismo valor; si su entrada pasa del umbral, un aviso por proceso con cuál es y los MB. */
 export function warnNearCacheLimit<T>(
   { area, slug, label, trimIn }: CachedRead,
   value: T,
@@ -54,7 +57,9 @@ export function warnNearCacheLimit<T>(
 ): T {
   if (value === null) return value
   const size = cacheEntrySize(value)
-  if (size >= CACHE_ENTRY_WARN_AT) {
+  const key = `${area}:${slug}`
+  if (size >= CACHE_ENTRY_WARN_AT && !reported.has(key)) {
+    reported.add(key)
     const mb = (size / 1024 / 1024).toFixed(2)
     report(
       `${label} pesa ${mb} MB en la caché de Next, cerca del límite de 2 MB ` +

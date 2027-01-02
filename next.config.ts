@@ -37,7 +37,7 @@ const nextConfig: NextConfig = {
   // tope es para todo lo guardado; lo que no cabe se vuelve a generar al pedirlo
   // (docs/agents/nextjs.md, Page storage).
   cacheHandler: path.resolve(dirname, 'src/lib/site/compressed-cache.ts'),
-  cacheMaxMemorySize: 192 * 1024 * 1024,
+  cacheMaxMemorySize: 256 * 1024 * 1024,
   // Las cabeceras de seguridad en todas las rutas (src/lib/site/security-headers.ts),
   // public/img cacheada en el navegador y en la CDN (src/lib/site/public-image-headers.ts), el
   // lector de capturas guardado para siempre (src/lib/site/reader-headers.ts) y /buscar cacheada en la CDN (src/lib/site/edge-cache.ts).
