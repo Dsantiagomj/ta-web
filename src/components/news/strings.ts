@@ -1,4 +1,4 @@
-// Los textos fijos de /novedades. Las novedades están en src/lib/news/news.json.
+// Los textos fijos de «Novedades». Las novedades están en src/lib/news/news.json.
 export const newsStrings = {
   // Lo que enseñan los buscadores y la vista previa al compartir.
   seo: {
@@ -11,9 +11,17 @@ export const newsStrings = {
   premium: 'Premium',
   note: {
     before: 'Lo que lleva la etiqueta',
-    after: 'se podrá usar cuando abra.',
+    after: 'es para quien tiene Premium.',
     link: 'Ver qué incluye',
     href: '/premium',
   },
+  /** El título de un día que solo trae arreglos. */
+  fixes: 'Arreglos y mejoras',
+  kwak: '¿Kwaaak?',
+  sameDay: (day: string) => `También el ${day}`,
+  /** El primer mes del camino; los demás, `month`. */
+  before: (month: string) => `Antes, en ${month}`,
+  month: (month: string) => `En ${month}`,
+  monthOfYear: (month: string, year: number) => `${month} de ${year}`,
   small: 'También',
 }

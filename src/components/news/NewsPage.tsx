@@ -1,126 +1,172 @@
+import type { CSSProperties } from 'react'
+
+import { SceneImg } from '@/components/home/SceneImg'
 import { StaticImg } from '@/components/site/StaticImg'
-import { type NewsDay, type NewsItem, newsMonths } from '@/lib/news/news'
+import { ButtonLink } from '@/components/ui/Button'
+import { dayLabel, type NewsDay, type NewsItem, newsMonths, yearOf } from '@/lib/news/news'
 
 import './news.css'
+import { NewsArt, NewsList, NewsSmallList, PremiumTag } from './NewsItems'
+import { NEWS_ART, NEWS_PLACES } from './places'
 import { newsStrings as s } from './strings'
 
-const Tag = () => <span className="nv-tag">{s.premium}</span>
+/** Las cartas que caben junto a la grande, y los arreglos que caben bajo su botón. */
+const CARDS = 2
+const SMALL = 3
 
-function Item({ item, first }: { item: NewsItem; first: boolean }) {
-  const { image } = item
+/** Otra novedad del mismo día: una carta del mazo de la portada. */
+function Card({ item, at }: { item: NewsItem; at: number }) {
   return (
-    <li className={image ? 'nv-item nv-item--shot' : 'nv-item'}>
-      <StaticImg
-        className="nv-ico"
-        src={`/img/${item.icon}`}
-        width={48}
-        height={48}
-        loading="lazy"
-      />
-      <div className="nv-txt">
-        <h4>
+    <li style={{ '--i': at } as CSSProperties}>
+      <a className="nv-card" href={item.href}>
+        <NewsArt item={item} />
+        <h3>
           {item.title}
-          {item.premium && (
-            <>
-              {' '}
-              <Tag />
-            </>
-          )}
-        </h4>
+          {item.premium && <PremiumTag />}
+        </h3>
         <p>{item.text}</p>
-        <a className="nv-go" href={item.href}>
-          {item.link}
-          <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-            <path d="M4.5 2.5 8 6 4.5 9.5" />
-          </svg>
-        </a>
-      </div>
-      {image && (
-        // Las dos capturas van en el HTML, igual para todos (ISR), y el CSS esconde la del otro
-        // modo: escondida y con carga diferida, el navegador no la descarga. La de la primera
-        // novedad es lo más grande que se ve al entrar en un móvil (LCP): en oscuro, el modo de
-        // entrada, se pide ya, sin esperar a los estilos.
-        <div className="nv-shot">
-          {(['dark', 'light'] as const).map((mode) => (
-            <StaticImg
-              key={mode}
-              className={`nv-only-${mode}`}
-              src={`/img/novedades/${image.name}-${mode}.webp`}
-              width={image.width}
-              height={image.height}
-              alt={image.alt}
-              {...(first && mode === 'dark'
-                ? { fetchPriority: 'high' as const }
-                : { loading: 'lazy' as const })}
-            />
-          ))}
-        </div>
-      )}
+      </a>
     </li>
   )
 }
 
+/** El kwak de viento, que trae el correo. */
+const Kwak = () => (
+  <div className="nv-kwak" aria-hidden="true">
+    <span className="nv-kwak__body">
+      <SceneImg art={NEWS_ART.kwak} />
+      <SceneImg art={NEWS_ART.letter} className="nv-kwak__letter" />
+    </span>
+    <p>{s.kwak}</p>
+  </div>
+)
+
+/** El último día, en grande sobre el sitio del juego de lo primero que trae. */
+function Now({ day }: { day: NewsDay }) {
+  const { date, small } = day
+  const [main, ...others] = day.items
+  const place = NEWS_PLACES[main?.place ?? 'guides']
+  const cards = others.slice(0, CARDS)
+  const rest = others.slice(CARDS)
+  // Con muchos arreglos, van abajo enteros: partidos en dos sitios no se entenderían.
+  const below = small.length > SMALL && main ? small : []
+  return (
+    <>
+      <section className="nv-now" id={date} aria-labelledby="nv-main">
+        {/* Lo más grande de la primera pantalla (LCP): se pide ya. */}
+        <StaticImg
+          className="nv-now__place"
+          src={place.src}
+          srcSet={place.srcSet}
+          sizes="100vw"
+          width={place.width}
+          height={place.height}
+          alt=""
+          fetchPriority="high"
+        />
+        <div className="nv-now__in">
+          <div className="nv-now__txt">
+            <p className="nv-now__date">
+              <time dateTime={date}>{dayLabel(date)}</time>
+            </p>
+            <h2 id="nv-main">{main?.title ?? s.fixes}</h2>
+            {main && (
+              <>
+                <p>
+                  {main.text}
+                  {main.premium && <PremiumTag />}
+                </p>
+                <ButtonLink className="nv-now__go" href={main.href}>
+                  {main.link}
+                </ButtonLink>
+              </>
+            )}
+            {small.length > 0 && below.length === 0 && (
+              <NewsSmallList changes={small} className="nv-now__small" />
+            )}
+          </div>
+          {cards.length > 0 && (
+            <ul className="nv-cards" role="list">
+              {cards.map((item, i) => (
+                <Card key={item.title} item={item} at={i} />
+              ))}
+            </ul>
+          )}
+          <Kwak />
+        </div>
+      </section>
+      {(rest.length > 0 || below.length > 0) && (
+        <section className="nv-more" aria-labelledby="nv-more">
+          <h2 className="nv-month" id="nv-more">
+            {s.sameDay(dayLabel(date))}
+          </h2>
+          {rest.length > 0 && <NewsList items={rest} as="h3" />}
+          {below.length > 0 && <NewsSmallList changes={below} />}
+        </section>
+      )}
+    </>
+  )
+}
+
+/** Un día del camino. */
+function Day({ day: { date, items, small, label } }: { day: NewsDay & { label: string } }) {
+  const [number, ...rest] = label.split(' ')
+  return (
+    <section className="nv-day" id={date} aria-labelledby={`t-${date}`}>
+      <h3 className="nv-date" id={`t-${date}`}>
+        <a href={`#${date}`}>
+          <time dateTime={date}>
+            <b>{number}</b> <span>{rest.join(' ')}</span>
+          </time>
+        </a>
+      </h3>
+      <div className="nv-day__in">
+        {items.length > 0 && <NewsList items={items} as="h4" />}
+        {items.length > 0 && small.length > 0 && <h4 className="nv-also">{s.small}</h4>}
+        {small.length > 0 && <NewsSmallList changes={small} />}
+      </div>
+    </section>
+  )
+}
+
 /**
- * /novedades (DESIGN.md, News page): lo que cambió en la web para quien la lee, por meses y
- * días. Es la misma para todos y no lleva JavaScript propio.
+ * /novedades (docs/agents/design/shell.md, News page): lo que cambió en la web para quien la lee.
+ * El último día en grande y, detrás, el camino de los anteriores. Es la misma para todos y no
+ * lleva JavaScript propio.
  */
 export function NewsPage({ days }: { days: readonly NewsDay[] }) {
-  const firstItem = days[0]?.items[0]
+  const [now, ...before] = days
+  const months = newsMonths(before)
   return (
     <main className="nv" id="contenido" aria-labelledby="nv-title">
       <header className="nv-head">
         <h1 id="nv-title">{s.title}</h1>
-        <p className="nv-lead">{s.lead}</p>
-        <p className="nv-note">
-          {s.note.before} <Tag /> {s.note.after} <a href={s.note.href}>{s.note.link}</a>
-        </p>
+        <div>
+          <p>{s.lead}</p>
+          <p className="nv-note">
+            {s.note.before}
+            <PremiumTag /> {s.note.after} <a href={s.note.href}>{s.note.link}</a>
+          </p>
+        </div>
       </header>
-      {newsMonths(days).map((month) => (
-        <section className="nv-month" key={month.id} aria-labelledby={month.id}>
-          <h2 id={month.id}>{month.title}</h2>
-          {month.days.map((day) => (
-            <section
-              className="nv-day"
-              key={day.date}
-              id={day.date}
-              aria-labelledby={`t-${day.date}`}
-            >
-              <h3 className="nv-date" id={`t-${day.date}`}>
-                <a href={`#${day.date}`}>
-                  <time dateTime={day.date}>{day.label}</time>
-                </a>
-              </h3>
-              <div className="nv-body">
-                {day.items.length > 0 && (
-                  <ul className="nv-list" role="list">
-                    {day.items.map((item) => (
-                      <Item key={item.title} item={item} first={item === firstItem} />
-                    ))}
-                  </ul>
-                )}
-                {day.items.length > 0 && day.small.length > 0 && (
-                  <h4 className="nv-more">{s.small}</h4>
-                )}
-                {day.small.length > 0 && (
-                  <ul className="nv-small">
-                    {day.small.map((change) => (
-                      <li key={change.text}>
-                        {change.text}
-                        {change.premium && (
-                          <>
-                            {' '}
-                            <Tag />
-                          </>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </section>
-          ))}
-        </section>
-      ))}
+      {now && <Now day={now} />}
+      {now && months.length > 0 && (
+        <div className="nv-path">
+          {months.map(({ id, name, year, days: list }, i) => {
+            const month = year === yearOf(now.date) ? name : s.monthOfYear(name, year)
+            return (
+              <section key={id} aria-labelledby={id}>
+                <h2 className="nv-month" id={id}>
+                  {i ? s.month(month) : s.before(month)}
+                </h2>
+                {list.map((day) => (
+                  <Day key={day.date} day={day} />
+                ))}
+              </section>
+            )
+          })}
+        </div>
+      )}
     </main>
   )
 }

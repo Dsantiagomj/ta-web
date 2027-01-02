@@ -12,9 +12,25 @@ export interface NewsImage {
   height: number
 }
 
+/** El sitio del juego de una novedad: el que ya presenta esa parte de la web (news/places.ts). */
+export type NewsPlace =
+  | 'account'
+  | 'achievements'
+  | 'almanax'
+  | 'board'
+  | 'checklists'
+  | 'games'
+  | 'gift'
+  | 'guides'
+  | 'import'
+  | 'ocre'
+  | 'overlay'
+  | 'planner'
+
 export interface NewsItem {
   /** El dibujo del juego, desde public/img/. Al menos 48 px: nunca se amplía. */
   icon: string
+  place: NewsPlace
   title: string
   text: string
   href: string
@@ -52,27 +68,44 @@ export const isDraft = (next: NonNullable<News['next']>): next is NewsDraft => '
 /** Los días publicados, del más nuevo al más viejo. Nunca la propuesta. */
 export const newsDays = (): NewsDay[] => (news as News).days
 
-export interface NewsMonth {
-  id: string
-  title: string
-  days: (NewsDay & { label: string })[]
-}
-
 const format = (options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat('es', { timeZone: 'UTC', ...options })
 const DAY = format({ day: 'numeric', month: 'long' })
-const MONTH = format({ month: 'long', year: 'numeric' })
+const MONTH = format({ month: 'long' })
+
+const utc = (date: string) => new Date(`${date}T00:00:00Z`)
+
+/** «2 de enero», de AAAA-MM-DD. */
+export const dayLabel = (date: string) => DAY.format(utc(date))
+export const yearOf = (date: string) => utc(date).getUTCFullYear()
+
+export interface NewsMonth {
+  id: string
+  /** «enero» */
+  name: string
+  year: number
+  days: (NewsDay & { label: string })[]
+}
 
 export function newsMonths(days: readonly NewsDay[]): NewsMonth[] {
   const months: NewsMonth[] = []
   for (const day of days) {
-    const date = new Date(`${day.date}T00:00:00Z`)
-    const id = day.date.slice(0, 7)
-    if (months.at(-1)?.id !== id) {
-      const title = MONTH.format(date)
-      months.push({ id, title: title.charAt(0).toUpperCase() + title.slice(1), days: [] })
-    }
-    months.at(-1)?.days.push({ ...day, label: DAY.format(date) })
+    const { date } = day
+    const id = date.slice(0, 7)
+    if (months.at(-1)?.id !== id)
+      months.push({ id, name: MONTH.format(utc(date)), year: yearOf(date), days: [] })
+    months.at(-1)?.days.push({ ...day, label: dayLabel(date) })
   }
   return months
+}
+
+export type DatedNews = NewsItem & { date: string; label: string }
+
+/** Las últimas, de sitios distintos: un día dedicado a una sola cosa no las llena todas. */
+export function latestNews(days: readonly NewsDay[], count: number): DatedNews[] {
+  const seen = new Set<NewsPlace>()
+  return days
+    .flatMap(({ date, items }) => items.map((item) => ({ ...item, date, label: dayLabel(date) })))
+    .filter(({ place }) => !seen.has(place) && seen.add(place))
+    .slice(0, count)
 }

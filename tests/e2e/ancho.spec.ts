@@ -26,7 +26,7 @@ const pages: { name: string; path: string; box: string; toEdge?: boolean }[] = [
   { name: 'los metalogros', path: '/metalogros', box: '.wm h1', toEdge: true },
   { name: 'las guías de Dofus', path: '/guias-dofus', box: '.dhead' },
   { name: 'las checklists', path: '/checklists', box: '.ck-hero' },
-  { name: 'las novedades', path: '/novedades', box: 'main.nv' },
+  { name: 'las novedades', path: '/novedades', box: '.nv-head' },
   { name: 'los juegos', path: '/juegos', box: 'main.jg' },
   { name: 'el Almanax', path: '/almanax', box: '.ax-months' },
   { name: 'una checklist', path: `/${seedChecklists.nebuloso.slug}`, box: 'main.ck' },
