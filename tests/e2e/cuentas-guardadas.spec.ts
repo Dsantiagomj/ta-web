@@ -87,6 +87,17 @@ test('Premium: guarda la guía, la lee sin red y al salir no queda nada', async 
   await page.goto('/checklists')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Esta página no está guardada')
   await expect(page.getByRole('link', { name: seedGuide.title })).toHaveAttribute('href', guidePath)
+  // El sitio del juego y el icono se guardaron con la hoja de la página.
+  const saved = await cachedUrls(page)
+  expect(saved.filter((url) => /\/zaap-\d+\.avif$/.test(url)).length).toBeGreaterThan(0)
+  expect(saved).toContain('/img/game/mision.webp')
+
+  // La red vuelve con la página abierta: lo dice y abre la que se buscaba.
+  await offline(context, false)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ha vuelto la conexión')
+  await page.getByRole('button', { name: 'Abrir la página' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(/conexión|guardada/)
+  await expect(page).toHaveURL(/\/checklists$/)
 
   // Con red otra vez, la lista de la cuenta la marca como copia en este dispositivo.
   await offline(context, false)

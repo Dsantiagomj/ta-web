@@ -397,10 +397,7 @@ describe('la lista de /sin-conexion', () => {
     )
     await render(<OfflineFallback />)
     expect(
-      [...document.querySelectorAll('.mb-line a')].map((a) => [
-        a.textContent,
-        a.getAttribute('href'),
-      ]),
+      [...document.querySelectorAll('li a')].map((a) => [a.textContent, a.getAttribute('href')]),
     ).toEqual([
       ['Bajo la lluvia', '/guia-1'],
       ['Tranquilidad', '/guia-2'],
@@ -410,6 +407,21 @@ describe('la lista de /sin-conexion', () => {
 
   it('sin copias, explica cómo guardar', async () => {
     await render(<OfflineFallback />)
-    expect(document.querySelector('.mb-note')?.textContent).toBe(s.fallback.empty)
+    expect(document.querySelector('ul')).toBeNull()
+    expect(document.body.textContent).toContain(s.fallback.empty)
+  })
+
+  it('cuando la red vuelve lo dice y ofrece abrir la página; si se va otra vez, también', async () => {
+    await render(<OfflineFallback />)
+    const title = () => document.querySelector('[aria-live="polite"] h1')?.textContent
+    expect(title()).toBe(s.fallback.title)
+    await act(async () => void window.dispatchEvent(new Event('online')))
+    expect(title()).toBe(s.fallback.backTitle)
+    expect(document.querySelector('[data-back]')).not.toBeNull()
+    expect(button(s.fallback.open)).toBeDefined()
+    expect(button(s.fallback.retry)).toBeUndefined()
+    await act(async () => void window.dispatchEvent(new Event('offline')))
+    expect(title()).toBe(s.fallback.title)
+    expect(document.querySelector('[data-back]')).toBeNull()
   })
 })

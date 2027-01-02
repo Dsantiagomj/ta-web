@@ -17,9 +17,6 @@ vi.mock('@/lib/members/require-member', () => ({ requireMember }))
 vi.mock('@/components/offline/SavedGuidesIsland', () => ({
   SavedGuidesIsland: () => <div data-island="guardadas" />,
 }))
-vi.mock('@/components/offline/OfflineFallback', () => ({
-  OfflineFallback: () => <div data-island="sin-conexion" />,
-}))
 
 const page = async (plan: string) => {
   requireMember.mockResolvedValueOnce({ signedIn: true, plan, profiles: [] })
@@ -65,7 +62,9 @@ describe('/sin-conexion', () => {
     expect(fallbackMetadata.robots).toEqual({ index: false, follow: false })
     const html = renderToStaticMarkup(await SinConexionPage({ params: Promise.resolve({}) }))
     expect(html).toContain(s.fallback.title)
-    expect(html).toContain('data-island="sin-conexion"')
+    // Lo que se guarda es esto: sin la red de vuelta ni las copias de nadie.
+    expect(html).not.toContain(s.fallback.backTitle)
+    expect(html).toContain(s.fallback.empty)
   })
 
   it('solo en su propia dirección: /sin-conexion/otra es 404', async () => {

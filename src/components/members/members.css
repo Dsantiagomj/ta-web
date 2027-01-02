@@ -1758,10 +1758,6 @@
   stroke-dashoffset: 34;
 }
 
-.sv-retry {
-  justify-self: start;
-}
-
 /* Con el dedo, 44px (DESIGN.md, Accessibility). */
 @media (pointer: coarse) {
   .mb-tabs__tab,
