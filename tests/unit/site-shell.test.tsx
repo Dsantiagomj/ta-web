@@ -209,7 +209,9 @@ describe('las novedades de la cabecera', () => {
 
   it('el altavoz abre lo último, con su fecha, y el camino a todas', () => {
     const markup = header()
-    expect(markup).toMatch(/<button[^>]*aria-label="Novedades"[^>]*data-opens="novedades"/)
+    expect(markup).toMatch(
+      /<button[^>]*data-opens="novedades"[^>]*><span class="sr-only">Novedades<\/span>/,
+    )
     const panel = part(markup, 'menu-novedades', /data-theme-picker/)
     expect(hrefs(panel)).toEqual(['/novedades', ...latest.map(({ href }) => href)])
     for (const { title, label } of latest) {

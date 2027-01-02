@@ -10,7 +10,7 @@ import { HeaderIsland } from './HeaderIsland'
 import { MenuIcon, SearchIcon } from './icons'
 import { hasPanel, type MenuData, menuSections } from './menu-sections'
 import { type Section, SECTIONS, searchIndex } from './nav'
-import { NewsButton } from './scenes/News'
+import { NewsButton, NewsDot } from './scenes/News'
 import { Scene, sceneKeys, ScenePlaces } from './scenes/Scene'
 import { Sheet } from './scenes/Sheet'
 import { siteShellStrings as s } from './strings'
@@ -100,6 +100,7 @@ export function SiteHeader({
               data-open-sheet
             >
               <MenuIcon />
+              <NewsDot />
             </button>
           </div>
         </div>

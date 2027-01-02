@@ -34,6 +34,8 @@ Task LEGAL-1 of `cuentas-premium`. Target: the Payload page with slug `politica-
 
 **Added on 2026-12-29, approved by the owner on 2026-12-30:** the path of the Dofus guide that was opened (`ta-web:camino-dofus`), a new row in section 8. The migration `20261230_020000_legal_texts_dofus_way` publishes it with the release that makes the site keep it (2.0).
 
+**Added on 2027-01-01, waiting for the owner's reading:** the day up to which the news were seen (`ta-web:novedades-vistas`), a new row in section 8. The migration `20270101_190000_legal_texts_news_seen` publishes it with the release that marks what is new (2.0).
+
 ## Note for Torre
 
 ### What changes against the published policy
@@ -372,6 +374,7 @@ Estas son las cookies y los datos que guarda el propio sitio. Las redes de publi
 | `ta-web:almanax` | Almacenamiento local, solo si cambias tu lista de ofrendas del Almanax | Recordar tu lista de ofrendas del Almanax: los días que eliges, el servidor y cuántas ofrendas haces | Hasta que lo borres o cierres sesión |
 | `ta-web:compartidas-hasta` | Almacenamiento local, solo si tuviste Premium y se te acabó | Recordar qué día se acabó, para saber hasta cuándo se sincronizaron tus checklists | Hasta que vuelves a tener Premium o cierras sesión |
 | `ta-web:camino-dofus` | Almacenamiento de la pestaña, solo si abres la guía de un Dofus | Recordar el camino de esa guía, para seguirlo cuando abres sus misiones | Hasta que cierras la pestaña |
+| `ta-web:novedades-vistas` | Almacenamiento local | Recordar hasta qué día viste las novedades de la web, para señalar lo nuevo. No te identifica | Hasta que lo borres |
 | `ta-web:tablero-borradores` | Almacenamiento de la pestaña, solo si escribes en el tablero o en un intercambio | Guardar lo que escribes y aún no envías | Hasta que lo envías, cierras la pestaña o cierras sesión |
 | `ta-web:tablero-vuelta` | Almacenamiento de la pestaña, solo si abres el tablero desde un paso o una guía | Recordar el sitio exacto del que venías, para volver a él | Hasta que vuelves, cierras la pestaña o cierras sesión |
 | `ta-web:tablero-aviso` | Almacenamiento local, solo si alguien te responde en el tablero | Recordar la última respuesta de la que te avisamos, para no repetir el aviso | Hasta que cierras sesión |

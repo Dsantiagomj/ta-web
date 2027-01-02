@@ -3,6 +3,7 @@
 // barra o al menú del móvil: así no pesa en ninguna página.
 import { wake } from '@/components/home/scene-ui'
 import { isStill } from '@/components/home/tabs-ui'
+import { seeLatestNews } from '@/lib/news/seen'
 
 /** Lo que espera el ratón sobre otra sección antes de cambiar de escena. */
 const HOVER = 90
@@ -68,6 +69,7 @@ function open(button: HTMLElement) {
   }
   button.setAttribute('aria-expanded', 'true')
   panel.hidden = false
+  if (button.dataset.opens === 'novedades') seeLatestNews()
   header!.dataset.scene = button.dataset.opens
   show(button.dataset.opens!, '0')
   measure()
@@ -186,4 +188,5 @@ export function toggleStrip(button: HTMLElement) {
   for (const other of document.querySelectorAll<HTMLElement>('.strip__b[aria-expanded="true"]'))
     if (other !== button) fold(other, false)
   fold(button, opening)
+  if (opening && button.getAttribute('aria-controls') === 'sheet-novedades') seeLatestNews()
 }

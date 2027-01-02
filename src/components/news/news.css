@@ -356,6 +356,13 @@
   box-shadow: 0 0 0 0.3125rem var(--color-bg);
 }
 
+.nv-date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.625rem;
+}
+
 .nv-date a {
   display: inline-flex;
   align-items: center;
@@ -368,7 +375,7 @@
   font: 700 2rem/1 var(--font-title);
 }
 
-.nv-date span {
+.nv-date time span {
   font: 600 1.0625rem/1.2 var(--font-ui);
 }
 
@@ -427,7 +434,7 @@
     font-size: 3rem;
   }
 
-  .nv-date span {
+  .nv-date time span {
     margin-top: 0.25rem;
   }
 
@@ -441,4 +448,36 @@
   .nv-day .nv-list:has(> :nth-child(4):last-child) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+}
+
+/* ---------- lo nuevo desde la última visita (seen-script.ts) ---------- */
+.nv-new {
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--radius-pill);
+  background: #f3bd4f;
+  color: #241503;
+  font: 700 0.8125rem/1.3 var(--font-ui);
+  letter-spacing: 0;
+}
+
+.nv-seen {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 0.5rem;
+  color: var(--color-ink);
+  font: 700 1.0625rem/1.4 var(--font-ui);
+}
+
+.nv-seen::before,
+.nv-seen::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-line);
+}
+
+.nv-new:empty,
+.nv-seen:empty {
+  display: none;
 }

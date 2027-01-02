@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as boardKeys from '@/lib/browser-storage/board-keys'
 import * as dofusKeys from '@/lib/browser-storage/dofus-keys'
 import * as keys from '@/lib/browser-storage/keys'
+import * as newsKeys from '@/lib/browser-storage/news-keys'
 import {
   jsonText,
   localStore,
@@ -109,11 +110,13 @@ describe('fuera de src/lib/browser-storage', () => {
   /**
    * Los únicos que lo tocan: textos que corren en línea antes que ningún módulo, y no pueden
    * importar nada. mode-script.ts, en el <head>; early-settings.ts, antes de la checklist;
-   * travel-script.ts y way-script.ts, en las páginas de los Dofus y las misiones.
+   * seen-script.ts, en la cabecera y en /novedades; travel-script.ts y way-script.ts, en las páginas
+   * de los Dofus y las misiones.
    */
   const ALLOWED = [
     'src/lib/theme/mode-script.ts',
     'src/components/checklist/early-settings.ts',
+    'src/components/news/seen-script.ts',
     'src/lib/dofus-guides/travel-script.ts',
     'src/lib/dofus-guides/way-script.ts',
   ]
@@ -132,7 +135,7 @@ describe('fuera de src/lib/browser-storage', () => {
   })
 
   it('nadie escribe a mano el nombre de una clave', () => {
-    const names = Object.values({ ...keys, ...boardKeys, ...dofusKeys }).filter(
+    const names = Object.values({ ...keys, ...boardKeys, ...dofusKeys, ...newsKeys }).filter(
       (value) => typeof value === 'string',
     )
     const written = files.filter((file) => {
@@ -151,6 +154,7 @@ describe('fuera de src/lib/browser-storage', () => {
       'src/lib/legal-texts/content.ts',
       'src/lib/legal-texts/dofus-way.ts',
       'src/lib/legal-texts/games.ts',
+      'src/lib/legal-texts/news-seen.ts',
       'src/lib/legal-texts/shared-until.ts',
       'src/lib/legal-texts/trades.ts',
       'src/lib/progress-sync/sync.ts',

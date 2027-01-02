@@ -19,6 +19,7 @@ import { up as upSharedUntil } from '@/migrations/20261229_210000_legal_texts_sh
 import { up as upDofusWay } from '@/migrations/20261230_020000_legal_texts_dofus_way'
 import { up as upSupport } from '@/migrations/20261230_150000_legal_texts_support'
 import { up as upSupportMinimum } from '@/migrations/20261230_200000_legal_texts_support_minimum'
+import { up as upNewsSeen } from '@/migrations/20270101_190000_legal_texts_news_seen'
 import { up as upOverlay } from '@/migrations/20261226_194500_legal_texts_overlay_settings'
 import { ALMANAX_TEXTS } from '@/lib/legal-texts/almanax'
 import { ALMANAX_ROW_TEXTS } from '@/lib/legal-texts/almanax-row'
@@ -32,6 +33,7 @@ import { OVERLAY_SETTINGS_TEXTS } from '@/lib/legal-texts/overlay-settings'
 import { colombiaDate } from '@/lib/legal-texts/plan'
 import { publishLegalTexts } from '@/lib/legal-texts/publish'
 import { DOFUS_WAY_TEXTS } from '@/lib/legal-texts/dofus-way'
+import { NEWS_SEEN_TEXTS } from '@/lib/legal-texts/news-seen'
 import { SHARED_UNTIL_TEXTS } from '@/lib/legal-texts/shared-until'
 import { SUPPORT_TERMS, SUPPORT_TEXTS } from '@/lib/legal-texts/support'
 import { SUPPORT_MINIMUM_TERMS } from '@/lib/legal-texts/support-minimum'
@@ -136,7 +138,8 @@ const versionsOf = async (id: number) =>
     await payload.findVersions({
       collection: 'pages',
       where: { parent: { equals: id } },
-      sort: '-updatedAt',
+      // Varias versiones comparten fecha: sin desempate, Postgres las da en cualquier orden.
+      sort: ['-updatedAt', '-id'],
       depth: 0,
       pagination: false,
       overrideAccess: true,
@@ -1296,6 +1299,51 @@ describe('el camino de la guía de un Dofus', () => {
 
     const first = await everything(...ids)
     await publishLegalTexts({ db: payload.db.drizzle, logger, texts: DOFUS_WAY_TEXTS })
+    expect(await everything(...ids)).toBe(first)
+    expect(logger.warn).not.toHaveBeenCalled()
+  })
+})
+
+describe('hasta qué día se vieron las novedades', () => {
+  it('añade su fila en las dos páginas y nada más, y solo una vez', async () => {
+    const pages = await createBoth()
+    for (const [day, texts] of [
+      ['2026-12-23', LEGAL_TEXTS],
+      ['2026-12-23', BOARD_TEXTS],
+      ['2026-12-24', BOARD_REPORTS_TEXTS],
+      ['2026-12-24', TRADES_TEXTS],
+      ['2026-12-24', GAMES_TEXTS],
+      ['2026-12-26', OVERLAY_SETTINGS_TEXTS],
+      ['2026-12-26', CHECKLIST_SETTINGS_TEXTS],
+      ['2026-12-27', CHECKLIST_SETTINGS_ROW_TEXTS],
+      ['2026-12-28', ALMANAX_TEXTS],
+      ['2026-12-29', ALMANAX_ROW_TEXTS],
+      ['2026-12-29', SHARED_UNTIL_TEXTS],
+      ['2026-12-30', DOFUS_WAY_TEXTS],
+    ] as const) {
+      const now = new Date(`${day}T15:00:00.000Z`)
+      await publishLegalTexts({ db: payload.db.drizzle, logger, now, texts })
+    }
+    const ids = [pages.privacy.id, pages.cookies.id]
+    const rowsOf = async (id: number) =>
+      content((await read(id)).body)
+        .flatMap((block) => (block.blockType === 'table' ? block.rows! : []))
+        .map(({ cells }) => cells!.map(({ text }) => text!))
+    const before = await Promise.all(ids.map(rowsOf))
+
+    const args = { db: payload.db.drizzle, payload, req: {} } as unknown as Parameters<typeof up>[0]
+    await upNewsSeen(args)
+
+    for (const [index, id] of ids.entries()) {
+      const rows = await rowsOf(id)
+      const at = rows.findIndex(([key]) => key === 'ta-web:novedades-vistas')
+      expect(rows[at - 1]![0]).toContain('ta-web:camino-dofus')
+      expect(rows[at]!.join()).toContain('para señalar lo nuevo. No te identifica')
+      expect(rows.filter((_, i) => i !== at)).toEqual(before[index])
+    }
+
+    const first = await everything(...ids)
+    await publishLegalTexts({ db: payload.db.drizzle, logger, texts: NEWS_SEEN_TEXTS })
     expect(await everything(...ids)).toBe(first)
     expect(logger.warn).not.toHaveBeenCalled()
   })

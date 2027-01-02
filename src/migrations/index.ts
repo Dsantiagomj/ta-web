@@ -118,6 +118,7 @@ import * as migration_20261230_020000_legal_texts_dofus_way from './20261230_020
 import * as migration_20261230_144422_member_support from './20261230_144422_member_support';
 import * as migration_20261230_150000_legal_texts_support from './20261230_150000_legal_texts_support';
 import * as migration_20261230_200000_legal_texts_support_minimum from './20261230_200000_legal_texts_support_minimum';
+import * as migration_20270101_190000_legal_texts_news_seen from './20270101_190000_legal_texts_news_seen';
 
 export const migrations = [
   {
@@ -718,6 +719,11 @@ export const migrations = [
   {
     up: migration_20261230_200000_legal_texts_support_minimum.up,
     down: migration_20261230_200000_legal_texts_support_minimum.down,
-    name: '20261230_200000_legal_texts_support_minimum'
+    name: '20261230_200000_legal_texts_support_minimum',
+  },
+  {
+    up: migration_20270101_190000_legal_texts_news_seen.up,
+    down: migration_20270101_190000_legal_texts_news_seen.down,
+    name: '20270101_190000_legal_texts_news_seen'
   },
 ];

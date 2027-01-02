@@ -124,3 +124,63 @@ body:has(main.nv) .site-news > .np:not([aria-expanded='true']) {
   height: 8rem;
   scale: -1 1;
 }
+
+/* Algo nuevo desde la última visita (news/seen-script.ts). */
+.news-dot {
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--color-accent-2);
+  scale: 0;
+  transition: scale var(--duration-slow) var(--ease-out);
+}
+
+[data-news] .news-dot {
+  scale: 1;
+}
+
+:is(.np, .burger) .news-dot {
+  position: absolute;
+  top: 1rem;
+  right: 0.375rem;
+  box-shadow: 0 0 0 2px var(--color-bar);
+}
+
+.burger {
+  position: relative;
+}
+
+.burger .news-dot {
+  top: 0.5rem;
+}
+
+.np[aria-expanded='true'] .news-dot {
+  box-shadow: none;
+}
+
+.strip__b .news-dot {
+  margin-left: 0.5rem;
+  vertical-align: 0.5em;
+}
+
+/* Solo para el lector de pantalla, y solo mientras hay algo nuevo. */
+.news-fresh {
+  position: absolute;
+  display: none;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+[data-news] .news-fresh {
+  display: block;
+}
+
+@media (forced-colors: active) {
+  .news-dot {
+    background: Highlight;
+  }
+}

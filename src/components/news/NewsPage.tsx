@@ -8,11 +8,15 @@ import { dayLabel, type NewsDay, type NewsItem, newsMonths, yearOf } from '@/lib
 import './news.css'
 import { NewsArt, NewsList, NewsSmallList, PremiumTag } from './NewsItems'
 import { NEWS_ART, NEWS_PLACES } from './places'
+import { newsMarksScript } from './seen-script'
 import { newsStrings as s } from './strings'
 
 /** Las cartas que caben junto a la grande, y los arreglos que caben bajo su botón. */
 const CARDS = 2
 const SMALL = 3
+
+/** Un hueco que llena el script de abajo si ese día es nuevo para quien mira. */
+const empty = { dangerouslySetInnerHTML: { __html: '' }, suppressHydrationWarning: true }
 
 /** Otra novedad del mismo día: una carta del mazo de la portada. */
 function Card({ item, at }: { item: NewsItem; at: number }) {
@@ -68,6 +72,7 @@ function Now({ day }: { day: NewsDay }) {
           <div className="nv-now__txt">
             <p className="nv-now__date">
               <time dateTime={date}>{dayLabel(date)}</time>
+              <span className="nv-new" data-day={date} {...empty} />
             </p>
             <h2 id="nv-main">{main?.title ?? s.fixes}</h2>
             {main && (
@@ -112,27 +117,31 @@ function Now({ day }: { day: NewsDay }) {
 function Day({ day: { date, items, small, label } }: { day: NewsDay & { label: string } }) {
   const [number, ...rest] = label.split(' ')
   return (
-    <section className="nv-day" id={date} aria-labelledby={`t-${date}`}>
-      <h3 className="nv-date" id={`t-${date}`}>
-        <a href={`#${date}`}>
-          <time dateTime={date}>
-            <b>{number}</b> <span>{rest.join(' ')}</span>
-          </time>
-        </a>
-      </h3>
-      <div className="nv-day__in">
-        {items.length > 0 && <NewsList items={items} as="h4" />}
-        {items.length > 0 && small.length > 0 && <h4 className="nv-also">{s.small}</h4>}
-        {small.length > 0 && <NewsSmallList changes={small} />}
-      </div>
-    </section>
+    <>
+      <p className="nv-seen" data-day={date} {...empty} />
+      <section className="nv-day" id={date} aria-labelledby={`t-${date}`}>
+        <h3 className="nv-date" id={`t-${date}`}>
+          <a href={`#${date}`}>
+            <time dateTime={date}>
+              <b>{number}</b> <span>{rest.join(' ')}</span>
+            </time>
+          </a>
+          <span className="nv-new" data-day={date} {...empty} />
+        </h3>
+        <div className="nv-day__in">
+          {items.length > 0 && <NewsList items={items} as="h4" />}
+          {items.length > 0 && small.length > 0 && <h4 className="nv-also">{s.small}</h4>}
+          {small.length > 0 && <NewsSmallList changes={small} />}
+        </div>
+      </section>
+    </>
   )
 }
 
 /**
  * /novedades (docs/agents/design/shell.md, News page): lo que cambió en la web para quien la lee.
- * El último día en grande y, detrás, el camino de los anteriores. Es la misma para todos y no
- * lleva JavaScript propio.
+ * El último día en grande y, detrás, el camino de los anteriores. Es la misma para todos: lo
+ * nuevo desde la última visita lo señala un script en línea (seen-script.ts).
  */
 export function NewsPage({ days }: { days: readonly NewsDay[] }) {
   const [now, ...before] = days
@@ -167,6 +176,7 @@ export function NewsPage({ days }: { days: readonly NewsDay[] }) {
           })}
         </div>
       )}
+      <script dangerouslySetInnerHTML={{ __html: newsMarksScript }} />
     </main>
   )
 }
