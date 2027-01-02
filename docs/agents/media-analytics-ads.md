@@ -38,3 +38,24 @@ Torre decided on 2026-12-14 to show ads on the whole public site: Google AdSense
 - Turning `ADS_ENABLED` off is not instant on stored pages: the loader is in the ISR HTML, while the CSP is computed per request. After setting `ADS_ENABLED` empty, pages generated with ads still run the loader until they regenerate (up to a day, plus the CDN; saving any published page purges the CDN and is the quick way), and the closed CSP blocks its two scripts, which sends CSP reports to Sentry. To roll back cleanly, redeploy (a new container regenerates every page) and purge the Cloudflare cache.
 - `/ads.txt` lists the authorized sellers: the ads.txt lines of the panel's active networks, deduplicated (`adsTxt` in `src/lib/ads/networks.ts`), served by `src/app/ads.txt/route.ts` (dynamic, from `loadAdsSettings`, `Cache-Control: public, max-age=300` for the CDN) and let through by the proxy like `robots.txt` (`GENERATED_FILE` in `src/lib/redirects/known-slugs.ts`). It is served even with the switch off: it declares who may sell, it loads nothing. `tests/unit/ad-networks.test.ts` checks the default carries the AdSense publisher of the script. Torre adds flower-ads' lines in the panel when they send them.
 - Budgets: E2E and Lighthouse start the app with `ADS_ENABLED` empty (`tests/e2e/app-server.ts`, `scripts/lhci-env.ts`), so the 155 KB budget keeps measuring only our JavaScript. Ads come on top of it (about 73 KB gzipped for `adsbygoogle.js` alone, plus what it and Seedtag load).
+
+### Ad blocking
+
+Review the first 14 days **after the stable 2.0.0 production deployment**, not the date of the tag. Record that deployment date locally for the reminder. This is observation only: no messages, access restrictions, AdSense changes or new visitor identifiers.
+
+On stable releases from 2.0.0, with both ads and Umami enabled, the loader starts measurement only on eligible documents after the membership check. It skips Premium, unknown membership, excluded paths and frames. A client navigation does not start another sample. The check compares two hidden elements and fetches two identical local text files without credentials. Neither file is executed. No probe contacts an ad network.
+
+The visual check waits one task so a `MutationObserver` can remove the ad-like element. If the browser cannot create the request timeout, only the network result is unknown. A positive visual check still counts.
+
+Each document has three signals in `window.__taAdSignals`: `ready` starts one sample, and `adsense_loaded` and `seedtag_loaded` each report one script load. An absent key has never fired. The loader sets it to `true` (pending), even before React mounts. The consumer sets it to `false` (consumed) **before** starting work. Keep the key: the loader checks for its presence to prevent duplicate events on repeated loads or remounts.
+
+| Umami event | Meaning |
+|---|---|
+| `adblock_detected` | Probable filtering: only the ad-like element was hidden or removed, or only the ad-like request failed twice while both controls succeeded. |
+| `adblock_clear` | Neither check found filtering. This does not prove an ad was shown. |
+| `adblock_unknown` | No positive evidence and at least one inconclusive check. Inspect the `visual` and `network` properties when available. |
+| `adsense_loaded`, `seedtag_loaded` | The corresponding script loaded, at most once per document. The flower-ads wrapper alone does not count. A missing event may reflect consent, configuration or connection problems, not a blocker. |
+
+1. In Umami, use the same date range and filters for all three detection events. Count **distinct visitors** with any result, with at least one detected result, and with only unknown results. Divide detected visitors by visitors with any result; report the unknown-only share separately. Do not sum unique counts across events: a visitor can change state. If only event totals are available, report a document rate instead.
+2. Compare device, browser and country segments. Check the two script loads against sampled documents where those networks were enabled. Inspect consent and delivery before interpreting gaps. A blocker can also suppress Umami itself; the results describe measured traffic, not all people or lost revenue.
+3. Decide whether to improve coverage, keep observing or test a dismissible message. No follow-up phase starts automatically.

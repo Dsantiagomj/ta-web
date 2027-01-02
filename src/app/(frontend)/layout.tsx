@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 
+import { AdMeasurement } from '@/components/site/AdMeasurement'
 import { Ambience } from '@/components/site/Ambience'
 import { KofiFloat } from '@/components/site/Kofi'
 import { SiteFooter } from '@/components/site/SiteFooter'
@@ -8,7 +9,7 @@ import { legalLinks, TOP_ANCHOR } from '@/components/site/nav'
 import { communityPlaces, ownPages, plannerOpen } from '@/components/site/own-pages'
 import { SiteHeader } from '@/components/site/SiteHeader'
 import { membersMode } from '@/lib/members/flags'
-import { adsEnabled, adsScript } from '@/lib/ads/ads'
+import { adsEnabled, adsScript, measureAds } from '@/lib/ads/ads'
 import { loadAdsSettings } from '@/lib/ads/load'
 import { liveNetworks } from '@/lib/ads/networks'
 import { umamiConfig, umamiScript } from '@/lib/analytics/umami'
@@ -62,6 +63,8 @@ export default async function FrontendLayout({ children }: { children: ReactNode
   const accounts = membersMode(process.env)
   const adNetworks = adsEnabled(process.env) ? liveNetworks(await loadAdsSettings()) : []
 
+  const measure = !!analytics && adNetworks.length > 0 && measureAds(process.env.APP_VERSION)
+
   // data-scroll-behavior: el desplazamiento suave (globals.css) es para las anclas de la
   // página; Next lo apaga al cambiar de ruta, que salta arriba sin animación.
   return (
@@ -80,12 +83,13 @@ export default async function FrontendLayout({ children }: { children: ReactNode
         {adNetworks.length > 0 && (
           <script
             dangerouslySetInnerHTML={{
-              __html: adsScript({ members: accounts !== 'off', networks: adNetworks }),
+              __html: adsScript({ members: accounts !== 'off', networks: adNetworks, measure }),
             }}
           />
         )}
       </head>
       <body id={TOP_ANCHOR}>
+        {measure && <AdMeasurement />}
         <SiteHeader
           dofus={dofus}
           checklists={checklists}

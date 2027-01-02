@@ -3,7 +3,16 @@
 // sin configurar) no existe y no se manda nada. Nunca viaja nada que identifique a la persona
 // (S9): un valor con «@» se quita antes de enviar. Sin dependencias, para no pesar en las islas.
 
-export type TrackEvent = 'signup_start' | 'signup_done' | 'import_offered' | 'import_done'
+export type TrackEvent =
+  | 'signup_start'
+  | 'signup_done'
+  | 'import_offered'
+  | 'import_done'
+  | 'adblock_clear'
+  | 'adblock_detected'
+  | 'adblock_unknown'
+  | 'adsense_loaded'
+  | 'seedtag_loaded'
 export type TrackData = Record<string, string | number | boolean>
 
 declare global {
