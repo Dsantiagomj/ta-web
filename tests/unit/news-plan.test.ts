@@ -9,6 +9,7 @@ import { cutNews, newsWarnings } from '../../scripts/news-plan.ts'
 
 const item = (title: string) => ({
   icon: 'game/mision.webp',
+  place: 'guides' as const,
   title,
   text: 'Un texto.',
   href: '/checklists',

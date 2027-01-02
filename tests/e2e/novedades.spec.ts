@@ -19,7 +19,10 @@ test('se llega desde el pie, cuenta lo publicado y no la propuesta del próximo 
   await page.locator('footer').getByRole('link', { name: 'Novedades', exact: true }).click()
   await expect(page).toHaveURL(PATH)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(newsStrings.title)
-  await expect(page.locator('.nv-day')).toHaveCount(news.days.length)
+  // El último día va en grande; los demás, en el camino. Todos con su ancla.
+  await expect(page.locator('.nv-now')).toHaveId(news.days[0].date)
+  const before = await page.locator('.nv-day').evaluateAll((days) => days.map((day) => day.id))
+  expect(before).toEqual(news.days.slice(1).map((day) => day.date))
   const main = page.locator('main')
   await expect(main).toContainText(news.days.flatMap((day) => day.items)[0].title)
   const next = news.next as { items?: { title: string }[] } | null
@@ -60,10 +63,7 @@ for (const mode of ['dark', 'light'] as const) {
       ).toBe(true)
     }
     await expect(page.locator(`.nv-only-${other}`).first()).toBeHidden()
-    // La de la primera novedad se pide en oscuro siempre, antes de saber el modo (NewsPage).
-    const first = news.days[0].items[0]?.image?.name
-    const spare = wrong.filter((url) => url.includes('/img/novedades/'))
-    expect(spare.filter((url) => !url.endsWith(`/${first}-dark.webp`))).toEqual([])
+    expect(wrong.filter((url) => url.includes('/img/novedades/'))).toEqual([])
     const { violations } = await new AxeBuilder({ page }).include('main').withTags(WCAG).analyze()
     expect(violations.map(({ id, nodes }) => ({ id, n: nodes.length }))).toEqual([])
   })
@@ -80,7 +80,7 @@ test('las fechas y los enlaces miden lo que pide un dedo', async ({ browser, bas
   const page = await context.newPage()
   await page.goto(PATH)
   const heights = await page
-    .locator('.nv-date a, .nv-go')
+    .locator('.nv-date a, .nv-now__go, .nv-card, .nv-item')
     .evaluateAll((links) => links.map((link) => link.getBoundingClientRect().height))
   expect(heights.length).toBeGreaterThan(0)
   expect(Math.min(...heights)).toBeGreaterThanOrEqual(44)

@@ -200,18 +200,6 @@
    los lados y, por abajo, en diagonal: el panel de la búsqueda cabe de sobra dentro. */
 .hero {
   --deal-night: #0b1c3a;
-  --deal-paper: #eef2df;
-  --deal-ink: #0f5a60;
-  --deal-gold: #f3a52c;
-  --deal-magic: #6fe9da;
-  /* Lo escrito en el papel de la búsqueda, y el fondo de sus dibujos: el del dorso. */
-  --deal-text: #0b444a;
-  --deal-text-2: #2f666b;
-  --deal-back: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--deal-magic) 30%, var(--deal-ink)),
-    color-mix(in srgb, var(--deal-ink) 80%, #000)
-  );
   --deal-shadow: 0 0.5rem 1.25rem rgb(3 10 26 / 0.45);
 
   position: relative;

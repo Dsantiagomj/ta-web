@@ -1,243 +1,444 @@
-/* /novedades: lo que cambió en la web, por meses y días (DESIGN.md, News page). Clases `nv`;
-   solo tokens existentes. */
+/* /novedades: el último día sobre su sitio del juego y el camino de los anteriores (DESIGN.md,
+   News page). Clases `nv`. */
 
-.nv {
-  padding: 1.75rem var(--frame-pad) 3rem;
-}
+@import './news-list.css';
 
 .nv :is(h1, h2, h3, h4, p) {
   margin: 0;
 }
 
 .nv-head {
-  max-width: 47.5rem;
+  display: grid;
+  gap: 0.75rem 3rem;
+  padding: 1.75rem var(--frame-pad) 1.5rem;
 }
 
 .nv-head h1 {
   color: var(--color-ink);
-  font: 700 clamp(2rem, 1.4rem + 2.4vw, 3rem) / 1.02 var(--font-title);
+  font: 700 var(--text-4xl) / 1.02 var(--font-title);
   text-transform: uppercase;
 }
 
-.nv .nv-lead {
-  margin-top: 0.875rem;
+.nv-head p {
   color: var(--color-ink-2);
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.nv-head .nv-note {
+  margin-top: 0.375rem;
   font-size: 1rem;
-  line-height: 1.65;
 }
 
-.nv .nv-note {
-  margin-top: 0.5rem;
-  color: var(--color-ink-2);
-  font-size: 0.9375rem;
-  line-height: 1.7;
-}
-
-.nv a {
+.nv-note a {
   color: var(--color-accent);
+  text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 
-.nv-note a,
-.nv-go {
-  text-decoration: underline;
+@media (min-width: 64rem) {
+  .nv-head {
+    grid-template-columns: 1fr minmax(0, 40rem);
+    align-items: end;
+  }
 }
 
-.nv-tag {
-  display: inline-flex;
-  align-items: center;
-  height: 1.375rem;
-  padding: 0 0.5rem;
-  border: 1px solid currentColor;
-  border-radius: var(--radius-pill);
-  color: var(--color-accent-2);
-  font: 600 0.6875rem/1 var(--font-body);
-  white-space: nowrap;
-  vertical-align: 0.125em;
+/* ---------- el último día ---------- */
+
+/* De noche y de día igual: el paisaje manda y lo escrito va en blanco sobre su sombra. */
+.nv-now {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #0b0b0d;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 3vw), 0 100%);
+  color: #fff;
+  scroll-margin-top: 4rem;
 }
 
-.nv-month {
-  margin-top: 2.5rem;
+.nv-now__place {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  object-position: 60% 30%;
 }
 
-.nv-month > h2 {
-  padding-bottom: 0.875rem;
-  border-bottom: 1px solid var(--color-line);
-  color: var(--color-ink);
-  font: 600 1.5rem/1.2 var(--font-ui);
+.nv-now::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    rgb(8 10 6 / 0.9),
+    rgb(8 10 6 / 0.66) 42%,
+    rgb(8 10 6 / 0.25) 75%,
+    rgb(8 10 6 / 0.45)
+  );
 }
 
-.nv-day {
-  display: grid;
-  gap: 1.25rem;
-  padding-block: 2rem;
-  scroll-margin-top: 5rem;
-}
-
-.nv-day + .nv-day {
-  border-top: 1px solid var(--color-line);
-}
-
-.nv-date {
-  font: 600 1.125rem/1.35 var(--font-ui);
-}
-
-.nv .nv-date a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.5rem;
-  margin-block: -0.25rem;
-  color: var(--color-ink);
-  text-decoration: none;
-}
-
-.nv .nv-date a:hover {
-  text-decoration: underline;
-}
-
-.nv-body {
-  min-width: 0;
-}
-
-.nv-list {
+.nv-now__in {
+  position: relative;
   display: grid;
   gap: 2rem;
+  padding: 2.5rem var(--frame-pad) calc(3vw + 2.5rem);
+}
+
+.nv-now__txt {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 1rem;
+  max-width: 34rem;
+  font-size: 1.125rem;
+  line-height: 1.55;
+}
+
+.nv-now__date {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 700;
+}
+
+.nv-now h2 {
+  font: 700 clamp(2.25rem, 1.4rem + 3.2vw, 4rem) / 1.02 var(--font-title);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.nv-now .nv-tag {
+  color: #f2c14e;
+}
+
+.nv-now__go {
+  height: 3.25rem;
+  font-size: 1.125rem;
+}
+
+.nv-now :focus-visible {
+  outline-color: #fff;
+}
+
+.nv-now__small {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  color: rgb(255 255 255 / 0.88);
+  font-size: 1rem;
+  list-style: none;
+}
+
+/* Lo demás de ese día, en cartas del mazo de la portada. */
+.nv-cards {
+  display: grid;
+  gap: 1rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.nv-item {
+.nv-card {
   display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr);
-  gap: 1rem;
-  align-items: start;
+  grid-template: auto 1fr / 6rem minmax(0, 1fr);
+  gap: 0.25rem 0.875rem;
+  padding: 0.625rem;
+  border-radius: 0.875rem;
+  background: var(--deal-paper);
+  box-shadow:
+    inset 0 0 0 0.25rem var(--deal-paper),
+    inset 0 0 0 calc(0.25rem + 1px) var(--deal-gold),
+    0 0.75rem 1.75rem rgb(3 10 6 / 0.5);
+  color: var(--deal-text);
+  text-decoration: none;
 }
 
-.nv-ico {
-  width: 3rem;
-  height: 3rem;
-  object-fit: contain;
+.nv-card .nv-art {
+  grid-row: 1 / 3;
+  min-height: 6.5rem;
+  border-radius: 0.5rem;
+  clip-path: none;
 }
 
-.nv-txt {
-  max-width: 40rem;
+.nv-card .nv-art__place {
+  position: absolute;
+  inset: 0;
 }
 
-.nv-txt h4 {
-  color: var(--color-ink);
-  font: 600 1.25rem/1.35 var(--font-ui);
-  text-wrap: balance;
+.nv-card .nv-art__thing {
+  top: 50%;
 }
 
-.nv .nv-txt p {
-  margin-top: 0.375rem;
-  color: var(--color-ink-2);
-  font-size: 1rem;
-  line-height: 1.6;
-  text-wrap: pretty;
+.nv-card .nv-tag {
+  color: inherit;
 }
 
-.nv-go {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  min-height: 2.5rem;
-  font: 600 0.9375rem/1.3 var(--font-ui);
+.nv-card h3 {
+  align-self: end;
+  padding: 0.25rem 0.5rem 0 0;
+  font: 700 1.125rem/1.15 var(--font-title);
 }
 
-.nv-go path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.nv-card p {
+  padding: 0 0.5rem 0.5rem 0;
+  color: var(--deal-text-2);
+  font-size: 0.9375rem;
+  line-height: 1.45;
 }
 
-/* La captura nunca se pinta más ancha que su archivo, ni tan grande que se vea borrosa. */
-.nv-shot {
-  grid-column: 1 / -1;
-  justify-self: start;
-  max-width: 30rem;
-  overflow: hidden;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-}
-
-.nv-shot img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-}
-
-[data-mode='light'] .nv-only-dark,
-[data-mode='dark'] .nv-only-light {
+.nv-kwak {
   display: none;
 }
 
-.nv .nv-more {
-  margin: 2rem 0 0.5rem;
+@media (min-width: 64rem) {
+  .nv-now__in {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1.5rem;
+    min-height: 33rem;
+  }
+
+  .nv-cards {
+    display: flex;
+    align-items: center;
+  }
+
+  .nv-cards li {
+    width: 14rem;
+    rotate: calc(-3deg + var(--i) * 6deg);
+    transition:
+      rotate var(--duration-slow) var(--ease-out),
+      translate var(--duration-slow) var(--ease-out);
+  }
+
+  .nv-cards li + li {
+    margin-left: 0.25rem;
+    translate: 0 1rem;
+  }
+
+  .nv-cards li:is(:hover, :focus-within) {
+    z-index: 2;
+    rotate: 0deg;
+    translate: 0 -0.75rem;
+  }
+
+  .nv-card {
+    grid-template: auto auto 1fr / minmax(0, 1fr);
+    align-content: start;
+    min-height: 22rem;
+  }
+
+  .nv-card .nv-art {
+    grid-row: auto;
+    height: 10rem;
+  }
+
+  .nv-card :is(h3, p) {
+    padding-inline: 0.5rem;
+  }
+}
+
+/* El kwak, donde le queda sitio junto a las cartas. */
+@media (min-width: 82rem) {
+  .nv-cards {
+    padding-right: 11rem;
+  }
+
+  .nv-kwak {
+    position: absolute;
+    right: var(--frame-pad);
+    bottom: calc(3vw + 3.5rem);
+    display: block;
+  }
+
+  .nv-kwak__body {
+    position: relative;
+    display: block;
+    width: 11rem;
+    transform-origin: 50% 95%;
+    scale: -1 1;
+    animation: nv-breath 2.6s var(--ease-in-out) infinite alternate;
+  }
+
+  .nv-kwak__body > img {
+    width: 100%;
+    height: auto;
+  }
+
+  .nv-kwak__body > .nv-kwak__letter {
+    position: absolute;
+    right: -14%;
+    bottom: 8%;
+    width: 46%;
+    rotate: 16deg;
+  }
+
+  .nv-kwak p {
+    position: absolute;
+    right: 34%;
+    bottom: 88%;
+    padding: 0.5rem 0.875rem;
+    border-radius: var(--radius-md);
+    background: #fff8e4;
+    box-shadow: 0 0.375rem 1.25rem rgb(0 0 0 / 0.35);
+    color: #2a2118;
+    font: 600 1rem/1.35 var(--font-ui);
+    white-space: nowrap;
+  }
+}
+
+@keyframes nv-breath {
+  to {
+    transform: scale(1.008, 0.985);
+  }
+}
+
+/* ---------- el camino ---------- */
+
+.nv-path,
+.nv-more {
+  padding: 3rem var(--frame-pad) 2rem;
+}
+
+.nv-path:last-child {
+  padding-bottom: 5rem;
+}
+
+.nv-more + .nv-path {
+  padding-top: 1rem;
+}
+
+.nv-month {
+  margin-bottom: 1rem !important;
   color: var(--color-ink);
-  font: 600 1rem/1.4 var(--font-ui);
+  font: 700 1.75rem/1.1 var(--font-title);
+  text-transform: uppercase;
+}
+
+.nv-path section + section > .nv-month {
+  margin-top: 2rem;
+}
+
+/* El mismo trazo de puntos del camino de las guías de Dofus: une cada día con el siguiente. */
+.nv-day {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem 0 2rem 2rem;
+  scroll-margin-top: 4rem;
+}
+
+.nv-day:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 2.625rem;
+  bottom: -2.625rem;
+  left: 0.3125rem;
+  width: 0.375rem;
+  background: radial-gradient(circle, var(--color-accent-2) 0.125rem, transparent 0.1875rem) 0 0 /
+    0.375rem 0.875rem repeat-y;
+  opacity: 0.75;
+}
+
+.nv-day::after {
+  content: '';
+  position: absolute;
+  top: 2.125rem;
+  left: 0;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--color-accent-2);
+  box-shadow: 0 0 0 0.3125rem var(--color-bg);
+}
+
+.nv-date a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.nv-date b {
+  font: 700 2rem/1 var(--font-title);
+}
+
+.nv-date span {
+  font: 600 1.0625rem/1.2 var(--font-ui);
+}
+
+.nv-date a:hover span {
+  text-decoration: underline;
+}
+
+.nv-day__in {
+  min-width: 0;
+}
+
+.nv .nv-also {
+  margin: 1.75rem 0 0.5rem;
+  color: var(--color-ink);
+  font: 700 1.0625rem/1.4 var(--font-ui);
 }
 
 .nv-small {
   display: grid;
-  gap: 0.5rem;
-  max-width: 44rem;
+  gap: 0.375rem 2.5rem;
   margin: 0;
-  padding-left: 1.125rem;
+  padding: 0 0 0 1.125rem;
   color: var(--color-ink-2);
-  font-size: 1rem;
   line-height: 1.55;
   list-style: disc;
 }
 
-.nv-small li::marker {
-  color: var(--color-muted);
+.nv-more .nv-list + .nv-small {
+  margin-top: 2rem;
 }
 
 @media (pointer: coarse) {
-  .nv .nv-date a,
-  .nv-go {
+  .nv-date a {
     min-height: 2.75rem;
   }
 }
 
-@media (min-width: 40rem) {
-  .nv-shot {
-    grid-column: 2;
-  }
-}
-
 @media (min-width: 64rem) {
-  .nv {
-    padding-top: 2.5rem;
-  }
-
   .nv-day {
-    grid-template-columns: 11rem minmax(0, 1fr);
+    grid-template-columns: 9rem minmax(0, 1fr);
     gap: 2rem;
-    padding-block: 2.5rem;
+    padding-left: 2.5rem;
   }
 
   .nv-date {
     position: sticky;
-    top: 5.5rem;
+    top: 5rem;
     align-self: start;
   }
 
-  .nv-list {
-    gap: 2.5rem;
+  .nv-date time > * {
+    display: block;
   }
 
-  .nv-item--shot {
-    grid-template-columns: 3rem minmax(0, 1fr) min(25rem, 38%);
+  .nv-date b {
+    font-size: 3rem;
   }
 
-  .nv-item--shot .nv-shot {
-    grid-column: 3;
-    margin-left: 1rem;
+  .nv-date span {
+    margin-top: 0.25rem;
+  }
+
+  .nv-small {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Cuatro caben justas en una fila: mejor que tres y una suelta. */
+@media (min-width: 80rem) {
+  .nv-day .nv-list:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }

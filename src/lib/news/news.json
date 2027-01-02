@@ -26,6 +26,7 @@
       "items": [
         {
           "icon": "game/mision.webp",
+          "place": "guides",
           "title": "Marca la misión nada más abrir su guía",
           "text": "«Marcar como hecha» está ahora también arriba, junto al nombre de la misión. Así no tienes que bajar hasta el final de la guía.",
           "href": "/premium",
@@ -34,6 +35,7 @@
         },
         {
           "icon": "game/dofus/dofus-nebuloso.webp",
+          "place": "checklists",
           "title": "Cada checklist guarda lo suyo",
           "text": "Desde el 30 de diciembre, con la cuenta gratis, lo que marcas en una checklist se queda en esa checklist. Lo que marcaste antes sigue hecho en todas. Con Premium, una misión marcada sale hecha en todas las que la llevan.",
           "href": "/checklists",
@@ -58,6 +60,7 @@
       "items": [
         {
           "icon": "game/dofus/dolmanax.webp",
+          "place": "almanax",
           "title": "El Almanax ya está en la web",
           "text": "Mira el bonus de hoy, la ofrenda que pide Ontoral Zo y cuánto falta para que cambien. El calendario te enseña los días que vienen: abre cualquiera para ver su bonus y su ofrenda.",
           "href": "/almanax",
@@ -65,6 +68,7 @@
         },
         {
           "icon": "game/objetivos/free.webp",
+          "place": "almanax",
           "title": "Busca el bonus que esperas",
           "text": "Escribe una mazmorra, un oficio o un objeto y te salen los días que lo tienen. Puedes descargarlos para tu calendario.",
           "href": "/almanax",
@@ -72,6 +76,7 @@
         },
         {
           "icon": "game/objetivos/bring.webp",
+          "place": "almanax",
           "title": "Tus ofrendas, en una sola lista",
           "text": "Elige los días y para cuántos personajes, y la lista suma lo que tienes que juntar. Copia el nombre de cada objeto para buscarlo en el mercadillo.",
           "href": "/almanax",
@@ -86,6 +91,7 @@
       "items": [
         {
           "icon": "game/piedras-de-alma/gigantesca.webp",
+          "place": "ocre",
           "title": "Las almas del Ocre, encima del juego",
           "text": "Abre la lista del Dofus Ocre en una ventana pequeña sobre el juego. Ahí marcas tus almas, cuentas las repetidas y pasas de etapa o de región sin volver a la página.",
           "href": "/lista-ocre",
@@ -94,6 +100,7 @@
         },
         {
           "icon": "game/mision.webp",
+          "place": "overlay",
           "title": "Busca otra guía sin cerrar la ventana",
           "text": "La ventana encima del juego tiene una lupa. Escribe el nombre de una misión y su guía se abre ahí mismo. Cuando vuelves a la anterior, sigues en el paso en que la dejaste.",
           "href": "/premium",
@@ -102,6 +109,7 @@
         },
         {
           "icon": "game/combate.webp",
+          "place": "overlay",
           "title": "Sigue con la siguiente misión sin cerrar la ventana",
           "text": "Al llegar al último paso de una guía encima del juego, te sale la siguiente misión del logro. Púlsala y se abre en la misma ventana, por el paso en que la dejaste. También puedes marcar como hecha la que terminas.",
           "href": "/premium",
@@ -110,6 +118,7 @@
         },
         {
           "icon": "game/mision.webp",
+          "place": "checklists",
           "title": "Reinicia una checklist o empieza de cero",
           "text": "«Reiniciar el progreso» borra solo la checklist que tienes abierta y te avisa de las misiones que siguen hechas porque las terminaste en otro sitio. Si quieres empezar de cero, marca la casilla para borrar todo el progreso de tu personaje.",
           "href": "/checklists",
@@ -129,6 +138,7 @@
       "items": [
         {
           "icon": "game/mision.webp",
+          "place": "planner",
           "title": "Los Dofus que ya tienes, marcados",
           "text": "Cuando un paso de una checklist te pide un Dofus que te dio un paso anterior, sale marcado en cuanto completas ese paso. Y debajo te dice en qué paso se consigue.",
           "href": "/checklist-silvestre",
@@ -136,6 +146,7 @@
         },
         {
           "icon": "game/mision.webp",
+          "place": "import",
           "title": "Trae tus misiones desde Dofus",
           "text": "Sube capturas de tus ventanas de Misiones y de Logros y la web marca en tu personaje las que ya terminaste. Las revisas antes de guardar y puedes deshacerlo después. Las capturas se leen en tu navegador y no se envían a ningún sitio.",
           "href": "/cuenta/importar",
@@ -144,6 +155,7 @@
         },
         {
           "icon": "game/combate.webp",
+          "place": "overlay",
           "title": "Minimiza la guía en combate",
           "text": "La ventana encima del juego tiene un botón que la encoge hasta su título, para que no estorbe en combate o al mirar el mapa. Con otro clic vuelve a su tamaño.",
           "href": "/premium",
@@ -166,6 +178,7 @@
       "items": [
         {
           "icon": "game/mision.webp",
+          "place": "checklists",
           "title": "Las checklists, a tu manera",
           "text": "Un botón nuevo abre los ajustes de la checklist: qué paso se abre, si se esconden los pasos hechos, los objetos que ya tienes o las misiones opcionales, pasos más compactos y el tamaño de la letra. Y una checklist empezada ya abre en tu siguiente paso, no en el primero.",
           "href": "/checklist-progresion",
@@ -173,6 +186,7 @@
         },
         {
           "icon": "game/mision.webp",
+          "place": "overlay",
           "title": "Encima del juego, a tu manera",
           "text": "Escoge si las capturas salen ocultas, en miniatura o a lo ancho, el tamaño de la letra y si la ventana va en claro o en oscuro. Y en el último paso, marca la misión como hecha sin volver a la página.",
           "href": "/premium",
@@ -206,6 +220,7 @@
       "items": [
         {
           "icon": "game/tablero.webp",
+          "place": "board",
           "title": "Checklists y Comunidad, en el menú",
           "text": "En Comunidad tienes juntos el tablero, el intercambio de almas y el Discord. El tablero y los intercambios se pueden abrir sin cuenta, para ver cómo funcionan.",
           "href": "/tablero",
@@ -213,6 +228,7 @@
         },
         {
           "icon": "game/cabezas/sacrogrito-mujer.webp",
+          "place": "account",
           "title": "Comenta con el nombre de tu personaje",
           "text": "Tus comentarios en las guías salen con el nombre de tu personaje, no con el de tu cuenta. Si aún no tienes uno, créalo y vuelves a la misma guía para comentar.",
           "href": "/cuenta/personaje",
@@ -220,6 +236,7 @@
         },
         {
           "icon": "game/mision.webp",
+          "place": "guides",
           "title": "Buscar encuentra toda la web",
           "text": "Escribe «juegos», «tablero» o «planificador» y Buscar te lleva a esa página, igual que a las guías.",
           "href": "/buscar",
@@ -253,6 +270,7 @@
       "items": [
         {
           "icon": "juegos/ficha.webp",
+          "place": "games",
           "title": "Adivina el mapa y adivina el monstruo",
           "text": "Dos juegos para ver cuánto conoces el Mundo de los Doce: marca en el mapamundi de dónde es una captura, o escribe el nombre de un monstruo pixelado antes de que se aclare. Las partidas libres son para todos, sin cuenta. Con cuenta tienes un reto nuevo cada día, que suma puntos en la clasificación del mes.",
           "href": "/juegos",
@@ -260,6 +278,7 @@
         },
         {
           "icon": "game/piedras-de-alma/gigantesca.webp",
+          "place": "ocre",
           "title": "Cambia las almas que te sobran",
           "text": "La lista del Ocre te dice quién de tu servidor tiene repetidas las almas que te faltan. Le propones un cambio, lo hablan ahí mismo y, al confirmarlo, se actualizan las dos listas. Ofrecer tus repetidas es de Premium; proponer un cambio es gratis con cualquier cuenta.",
           "href": "/lista-ocre",
@@ -281,6 +300,7 @@
       "items": [
         {
           "icon": "game/dofus/pinata-de-pino.webp",
+          "place": "gift",
           "title": "Regalo de Navidad: Premium al crear tu cuenta",
           "text": "Toda cuenta que se cree hasta el 31 de diciembre de 2026 trae Premium de regalo hasta ese día, sin pulsar nada. Si conoces a alguien que juegue, cuéntaselo.",
           "href": "/entrar/registro",
@@ -289,6 +309,7 @@
         },
         {
           "icon": "game/tablero.webp",
+          "place": "board",
           "title": "Pide unirte a un grupo con un botón",
           "text": "En cada anuncio del tablero, pulsa «Quiero unirme». Quien lo publicó ve tu petición y decide si te suma, y tú recibes un aviso cuando lo haga.",
           "href": "/tablero",
@@ -296,6 +317,7 @@
         },
         {
           "icon": "game/tablero.webp",
+          "place": "board",
           "title": "El tablero se actualiza solo",
           "text": "Los mensajes nuevos, las peticiones para unirse y los avisos aparecen al momento, sin refrescar la página.",
           "href": "/tablero",
@@ -303,6 +325,7 @@
         },
         {
           "icon": "game/tablero.webp",
+          "place": "board",
           "title": "Encuentra gente para jugar",
           "text": "Publica para qué mazmorra, misión o paso buscas gente y pónganse de acuerdo ahí mismo, aunque no jueguen a la misma hora. Publicar es de Premium; responder es gratis con cualquier cuenta.",
           "href": "/tablero",
@@ -311,6 +334,7 @@
         },
         {
           "icon": "game/cabezas/sacrogrito-mujer.webp",
+          "place": "account",
           "title": "Tus personajes, ordenados por servidor",
           "text": "Si juegas en varios servidores, «Personaje» los agrupa y pone primero el del personaje con el que estás jugando.",
           "href": "/cuenta/personaje",
@@ -319,6 +343,7 @@
         },
         {
           "icon": "game/piedras-de-alma/enorme.webp",
+          "place": "ocre",
           "title": "Las almas del Ocre, dentro de la checklist del 1 al 200",
           "text": "Cada paso con una mazmorra que cuenta para el Ocre te dice qué alma capturar y con qué piedra. Si la marcas ahí, también queda marcada en la checklist del Dofus Ocre.",
           "href": "/checklist-progresion#paso-34",
@@ -332,6 +357,7 @@
         },
         {
           "icon": "game/objetivos/free.webp",
+          "place": "achievements",
           "title": "Los metalogros de cada personaje",
           "text": "En «Misiones y logros» eliges un personaje y ves qué logros tiene completos y qué misiones le faltan.",
           "href": "/metalogros",
@@ -340,6 +366,7 @@
         },
         {
           "icon": "game/dofus/dofus-esmeralda.webp",
+          "place": "planner",
           "title": "El planificador se guarda en tu cuenta",
           "text": "Los Dofus que elegiste, las mazmorras hechas y los objetos que ya tienes te esperan en cualquier dispositivo.",
           "href": "/planificador",
@@ -391,6 +418,7 @@
       "items": [
         {
           "icon": "game/mision.webp",
+          "place": "overlay",
           "title": "Las checklists, encima del juego",
           "text": "Una ventana pequeña te lleva misión a misión, sin cambiar de pestaña. En el ordenador, con Chrome o Edge, se queda encima de Dofus; en otros navegadores la pones al lado.",
           "href": "/checklists",
@@ -412,6 +440,7 @@
       "items": [
         {
           "icon": "game/objetivos/bring.webp",
+          "place": "import",
           "title": "Trae a tu cuenta lo que ya habías marcado",
           "text": "Si usabas las checklists sin cuenta, elige en qué personaje guardar ese progreso. Si te equivocas, tienes 30 días para deshacerlo desde «Personaje».",
           "href": "/cuenta/personaje",
@@ -430,6 +459,7 @@
       "items": [
         {
           "icon": "game/cabezas/yopuka-hombre.webp",
+          "place": "checklists",
           "title": "Haz una checklist con tu grupo",
           "text": "Invita a tus amigos con un enlace. Cada uno marca lo suyo y todos ven por qué paso va el resto. Solo quien crea el grupo necesita Premium: los demás entran con una cuenta gratis.",
           "href": "/checklists",
@@ -444,6 +474,7 @@
         },
         {
           "icon": "game/kamas.webp",
+          "place": "planner",
           "title": "La lista de compras de tu ruta",
           "text": "El planificador suma los objetos que piden las misiones que te faltan. Los tachas a medida que los consigues.",
           "href": "/planificador",
@@ -461,6 +492,7 @@
       "items": [
         {
           "icon": "game/cabezas/ocra-mujer.webp",
+          "place": "account",
           "title": "Ya puedes crear tu cuenta",
           "text": "Es gratis: entras con tu correo, con Google o con Discord, y tu progreso te sigue a cualquier dispositivo. Sin cuenta, todo sigue funcionando como siempre.",
           "href": "/entrar/registro",
@@ -474,6 +506,7 @@
         },
         {
           "icon": "game/objetivos/npc.webp",
+          "place": "guides",
           "title": "Comenta en las guías",
           "text": "Al final de cada guía de misión puedes preguntar, contar un truco o avisar de algo que cambió. Para escribir necesitas una cuenta.",
           "href": "/el-barbero-de-anutropia",
@@ -481,6 +514,7 @@
         },
         {
           "icon": "game/dofus/dofus-turquesa.webp",
+          "place": "planner",
           "title": "El planificador de Dofus",
           "text": "Elige los Dofus que quieres y te arma la ruta: solo las misiones que le faltan a tu personaje, en orden y juntas por zona.",
           "href": "/planificador",
@@ -495,6 +529,7 @@
         },
         {
           "icon": "game/cabezas/sram-hombre.webp",
+          "place": "account",
           "title": "Un progreso para cada personaje",
           "text": "Crea todos los que juegas, elige con cuál estás y mira en «Mi equipo» qué misiones le faltan a cada uno. Lo que marcas en una guía sale hecho en toda la web.",
           "href": "/premium",
@@ -503,6 +538,7 @@
         },
         {
           "icon": "game/objetivos/map.webp",
+          "place": "overlay",
           "title": "Las guías, mientras juegas",
           "text": "Ponlas en una ventana encima del juego, guárdalas para leerlas sin conexión y deja tus notas en cada paso.",
           "href": "/premium",
@@ -555,6 +591,7 @@
       "items": [
         {
           "icon": "game/combate.webp",
+          "place": "checklists",
           "title": "Lo que te hace falta antes de empezar una checklist",
           "text": "Cada prerrequisito tiene su icono, su zona y el enlace a su guía. La pestaña «Objetos» ahora tiene buscador.",
           "href": "/checklist-nebuloso",
@@ -586,6 +623,7 @@
       "items": [
         {
           "icon": "game/objetivos/free.webp",
+          "place": "achievements",
           "title": "Logros que se dividen en dos caminos",
           "text": "Cuando un logro te hace elegir, cada vía sale con sus misiones y sus objetos. Así decides antes de empezar.",
           "href": "/el-monarquico",
@@ -611,6 +649,7 @@
       "items": [
         {
           "icon": "torre/recorte.webp",
+          "place": "guides",
           "title": "Estrenamos web",
           "text": "Las guías de Torre tienen casa nueva, con las direcciones de siempre: misiones, logros, guías de cada Dofus y checklists que guardan tu progreso sin crear cuenta.",
           "href": "/",
@@ -624,6 +663,7 @@
         },
         {
           "icon": "game/dofus/dolmanax.webp",
+          "place": "checklists",
           "title": "La checklist del nivel 1 al 200",
           "text": "Un solo camino con todos los Dofus: qué misión toca, dónde parar y qué objetos llevar en cada paso.",
           "href": "/checklist-progresion",

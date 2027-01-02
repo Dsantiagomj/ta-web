@@ -217,6 +217,20 @@
   --gutter: 1rem;
   --frame-max: 110rem;
   --frame-pad: max(var(--gutter), calc((100% - var(--frame-max)) / 2));
+
+  /* El papel y el dorso de las cartas del hipermago (docs/agents/design/home.md, The cards of the
+     hero): iguales en todos los temas y en los dos modos, con su propia tinta. */
+  --deal-paper: #eef2df;
+  --deal-ink: #0f5a60;
+  --deal-gold: #f3a52c;
+  --deal-magic: #6fe9da;
+  --deal-text: #0b444a;
+  --deal-text-2: #2f666b;
+  --deal-back: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--deal-magic) 30%, var(--deal-ink)),
+    color-mix(in srgb, var(--deal-ink) 80%, #000)
+  );
 }
 
 @media (min-width: 40rem) {
