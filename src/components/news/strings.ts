@@ -11,7 +11,7 @@ export const newsStrings = {
   premium: 'Premium',
   note: {
     before: 'Lo que lleva la etiqueta',
-    after: 'se podrá usar cuando abra.',
+    after: 'es para quien tiene Premium.',
     link: 'Ver qué incluye',
     href: '/premium',
   },

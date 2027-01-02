@@ -139,11 +139,11 @@ describe('NewsPage', () => {
     expect(early?.[0]).toContain('fetchPriority="high"')
   })
 
-  it('lo de Premium lleva su etiqueta y la nota dice que aún no ha abierto, sin fecha', () => {
+  it('lo de Premium lleva su etiqueta y la nota dice para quién es', () => {
     const premium = all.days.flatMap((d) => [...d.items, ...d.small]).filter((n) => n.premium)
     // Una por novedad y la de la nota.
     expect(markup.match(/class="nv-tag"/g)).toHaveLength(premium.length + 1)
-    expect(text).toContain('Lo que lleva la etiqueta Premium se podrá usar cuando abra.')
+    expect(text).toContain('Lo que lleva la etiqueta Premium es para quien tiene Premium.')
     expect(text).not.toMatch(/muy pronto/i)
   })
 })
