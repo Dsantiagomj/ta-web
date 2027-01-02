@@ -31,6 +31,8 @@ const MONO = ['hugo', 'vera'].map((id) => one(id, 'Draconiros'))
 const ALONE = one('bram', 'Brial')
 
 let done: Record<string, boolean>
+/** La misión a medias de cada uno, como la da la cuenta. */
+let kept: Record<string, unknown>
 let posts: { profile: string; entries: { key: string; removed?: boolean }[] }[]
 /** Lo que contesta el menú de la cuenta cuando se le pide otro personaje. */
 let account: 'ok' | 'failed' | 'absent'
@@ -86,6 +88,7 @@ beforeEach(() => {
   localStorage.clear()
   window.dispatchEvent(new StorageEvent('storage', { key: null }))
   done = {}
+  kept = {}
   posts = []
   account = 'ok'
   window.addEventListener(PICK_CHARACTER_EVENT, onPick)
@@ -98,7 +101,13 @@ beforeEach(() => {
       }
       const { list } = readCharacters(localStorage)!
       return Promise.resolve(
-        Response.json({ profiles: list.map(({ id }) => ({ id, done: done[id] ? ['5'] : [] })) }),
+        Response.json({
+          profiles: list.map(({ id }) => ({
+            id,
+            done: done[id] ? ['5'] : [],
+            ...(kept[id] ? { kept: { '5': kept[id] } } : {}),
+          })),
+        }),
       )
     }),
   )
@@ -272,6 +281,23 @@ describe('con todo el equipo', () => {
     expect(isDone()).toBeUndefined()
     expect(pills().map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'true'])
   })
+
+  it.each(['con calma', 'sin esperar a que se guarde'])(
+    'volver a tocar, %s, devuelve la que alguien tenía a medias',
+    async (pace) => {
+      kept = { sol: { o: 42 } }
+      await start()
+      await pick('*Tal Kasha')
+      button().click()
+      if (pace === 'con calma') {
+        await vi.waitFor(() => expect(toast()).toContain('hecha para'))
+      }
+      button().click()
+      const ofSol = () => posts.filter((p) => p.profile === 'sol')
+      await vi.waitFor(() => expect(ofSol()).toHaveLength(2))
+      expect(ofSol()[1]!.entries).toMatchObject([{ key: '5', value: { o: 42 } }])
+    },
+  )
 
   it('si ya la tenían todos, el botón no la quita: dice cómo', async () => {
     done = { lin: true, kairo: true, sol: true }
