@@ -63,6 +63,12 @@ export const siteShellStrings = {
   searchLabel: 'Buscar Ctrl K',
   /** Lo que lee un lector de pantalla tras un enlace que se abre en otra pestaña. */
   newTab: ' (se abre en otra pestaña)',
+  /** El altavoz de la barra y su franja en el menú del móvil (scenes/News.tsx). */
+  news: {
+    title: 'Novedades',
+    about: 'Lo último que añadimos a la web.',
+    all: 'Ver todas las novedades',
+  },
   /** Las escenas de la cabecera y las franjas del menú del móvil (scenes/). */
   scenes: {
     /** El enlace a la página de cada sección, junto a su nombre. */

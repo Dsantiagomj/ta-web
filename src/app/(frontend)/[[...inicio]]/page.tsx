@@ -12,6 +12,7 @@ import { Perks } from '@/components/home/perks/Perks'
 import { openTools, Tools } from '@/components/home/tools/Tools'
 import { World } from '@/components/home/world/World'
 import { LiveStrip } from '@/components/home/LiveStrip'
+import { HomeNews } from '@/components/news/HomeNews'
 import { JsonLd } from '@/components/site/JsonLd'
 import { communityPlaces, plannerOpen } from '@/components/site/own-pages'
 import { visibleNotice } from '@/lib/site-copy/notice'
@@ -42,7 +43,7 @@ export const generateStaticParams = noStaticIndex
 
 /**
  * La portada (DESIGN.md, Layout: Home): el directo si lo hay (el worker de Twitch de Torre, en
- * caché un minuto: loadLiveState), el hero con la búsqueda y las cartas, las checklists, las herramientas,
+ * caché un minuto: loadLiveState), el hero con la búsqueda y las cartas, las checklists, lo último en la web, las herramientas,
  * Premium, todas las guías sobre el mapamundi, cómo es una guía y Torre. Los
  * textos son de «Portada e índices», las redes de Torre de «Ajustes del sitio» y las secciones
  * de «Navegación»: se leen en el servidor y no suman JavaScript. El aviso de Torre (pestaña Aviso
@@ -87,6 +88,7 @@ export default async function HomePage({ params }: { params: IndexParams }) {
       />
       <DealRest back={cards.length > 0}>
         <Lineup sheets={lineup} texts={home.checklists} />
+        <HomeNews />
         <Tools {...open} />
         {open.planner && <Perks />}
         <World zones={zones} sections={nav.sections} dofusText={home.areas.dofusText} />

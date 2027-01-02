@@ -1,0 +1,126 @@
+/* Novedades en la cabecera (docs/agents/design/shell.md, Header): el altavoz de la barra, su
+   escena y su franja en el menú del móvil, que lo sustituye por debajo de 1200px. */
+.site-news {
+  display: none;
+}
+
+@media (min-width: 75rem) {
+  .site-news {
+    display: block;
+  }
+}
+
+.np.np--icon {
+  justify-content: center;
+  width: 2.75rem;
+  padding: 0;
+  color: var(--color-ink-2);
+}
+
+.np--icon svg {
+  width: 1.375rem;
+  height: 1.375rem;
+  opacity: 1;
+}
+
+.np--icon[aria-expanded='true'] svg {
+  rotate: none;
+}
+
+body:has(main.nv) .site-news > .np:not([aria-expanded='true']) {
+  color: var(--color-accent);
+}
+
+.sc-news {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.sc-news a {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 0.375rem;
+  height: 100%;
+  padding-bottom: 0.875rem;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  text-decoration: none;
+  transition: translate var(--duration-base) var(--ease-out);
+}
+
+.sc-news .nv-art {
+  height: 8rem;
+}
+
+.sc-news :is(b, small) {
+  padding-inline: 0.875rem;
+}
+
+.sc-news b {
+  margin-top: 0.375rem;
+  font: 700 1.0625rem/1.25 var(--font-ui);
+  text-wrap: balance;
+}
+
+.sc-news small {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+/* En el menú del móvil, una fila por novedad. */
+.sheet .sc-news {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.sheet .sc-news a {
+  grid-template: auto auto / 5.5rem minmax(0, 1fr);
+  gap: 0.125rem 0;
+  padding: 0;
+}
+
+.sheet .sc-news .nv-art {
+  grid-row: 1 / 3;
+  height: 100%;
+  min-height: 4.75rem;
+  clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%);
+}
+
+.sheet .sc-news .nv-art__place {
+  position: absolute;
+  inset: 0;
+}
+
+.sheet .sc-news .nv-art__thing {
+  top: 50%;
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.sheet .sc-news b {
+  align-self: end;
+  margin-top: 0.5rem;
+  font-size: 1rem;
+}
+
+.sheet .sc-news small {
+  align-self: start;
+  padding-bottom: 0.5rem;
+}
+
+@media (min-width: 48rem) {
+  .sheet .sc-news {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* El kwak mira hacia el nombre. */
+.strip__who--kwak {
+  top: 1rem;
+  right: 3.25rem;
+  height: 8rem;
+  scale: -1 1;
+}

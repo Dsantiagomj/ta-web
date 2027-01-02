@@ -23,6 +23,7 @@ import { Well } from '@/components/site/Well'
 import { communityPlaces, plannerOpen } from '@/components/site/own-pages'
 import { searchNav } from '@/components/site/search'
 import { LEGACY_SITE_ORIGIN } from '@/lib/site/legacy'
+import { latestNews, newsDays } from '@/lib/news/news'
 import { resolveNavigation } from '@/lib/site-copy/navigation'
 import { resolveSiteSettings } from '@/lib/site-copy/resolve'
 
@@ -87,6 +88,8 @@ const sheetOf = (markup: string, key: string) =>
 const barOf = (markup: string) =>
   markup.slice(markup.indexOf('class="site-nav"'), markup.indexOf('</nav>'))
 const phoneOf = (markup: string) => markup.slice(markup.indexOf('id="site-sheet"'))
+/** Sin las tarjetas de lo último de /novedades, que enlazan cualquier página. */
+const withoutNews = (markup: string) => markup.replaceAll(/<ul class="sc-news".*?<\/ul>/g, '')
 const hrefs = (markup: string) => [...markup.matchAll(/href="([^"]+)"/g)].map((m) => m[1])
 
 /** Los Dofus sin guía publicada: salen apagados y sin enlace. */
@@ -201,6 +204,38 @@ describe('el botón de cuenta (AUTH-10, OPS-3)', () => {
   })
 })
 
+describe('las novedades de la cabecera', () => {
+  const latest = latestNews(newsDays(), 4)
+
+  it('el altavoz abre lo último, con su fecha, y el camino a todas', () => {
+    const markup = header()
+    expect(markup).toMatch(/<button[^>]*aria-label="Novedades"[^>]*data-opens="novedades"/)
+    const panel = part(markup, 'menu-novedades', /data-theme-picker/)
+    expect(hrefs(panel)).toEqual(['/novedades', ...latest.map(({ href }) => href)])
+    for (const { title, label } of latest) {
+      expect(panel).toContain(title)
+      expect(panel).toContain(`<small>${label}</small>`)
+    }
+    // Su sitio del juego se pide al abrirla, como los de las secciones.
+    expect(markup).toMatch(/<img[^>]*data-scene="novedades"[^>]*data-src=/)
+  })
+
+  it('en el menú del móvil es una franja, no otro enlace más abajo', () => {
+    const phone = phoneOf(header())
+    expect(hrefs(sheetOf(phone, 'novedades'))).toEqual([
+      ...latest.map(({ href }) => href),
+      '/novedades',
+    ])
+    expect(phone.slice(phone.indexOf('class="sheet__more"'))).not.toContain('href="/novedades"')
+  })
+
+  it('sale aunque Torre oculte todas las secciones', () => {
+    const markup = html(<SiteHeader dofus={[]} checklists={[]} sections={[]} initialMode="dark" />)
+    expect(markup).toContain('id="menu-novedades"')
+    expect(markup).toContain('id="sheet-novedades"')
+  })
+})
+
 describe('la búsqueda del menú', () => {
   const index = searchIndex(DOFUS, CHECKLISTS)
 
@@ -263,6 +298,8 @@ describe('SiteHeader', () => {
       'menu-checklists',
       'menu-comunidad',
       'menu-almanax',
+      // No es una sección de Torre: va con los botones de la derecha.
+      'menu-novedades',
     ])
     for (const id of buttons) expect(markup).toMatch(new RegExp(`id="${id}"[^>]*hidden`))
     for (const name of ['Clases', 'Mazmorras', 'Próximamente'])
@@ -469,10 +506,12 @@ describe('SiteHeader', () => {
   })
 
   it('el menú del móvil enlaza Premium, las novedades, el Discord y el Ko-fi, una vez cada uno', () => {
-    const links = hrefs(phoneOf(header()))
+    const phone = phoneOf(header())
+    // Lo que cuenta cada novedad puede llevar a cualquiera de ellas.
+    const links = hrefs(withoutNews(phone))
     for (const href of ['/premium', '/novedades', KOFI_URL])
       expect(links.filter((each) => each === href)).toHaveLength(1)
-    const icons = phoneOf(header()).split('sheet__soc')[1]
+    const icons = phone.split('sheet__soc')[1]
     expect(hrefs(icons)).toEqual(SOCIALS.slice(0, 3).map((s) => s.href))
   })
 
@@ -790,7 +829,7 @@ describe('la navegación de Torre (global Navegación)', () => {
     expect(markup).not.toContain('menu-checklists')
     expect(markup).not.toContain('sheet-checklists')
     expect(markup).not.toContain('href="/checklist-nebuloso"')
-    expect(markup).not.toContain(`href="${section('checklists').href}"`)
+    expect(withoutNews(markup)).not.toContain(`href="${section('checklists').href}"`)
   })
 
   it('el pie y la búsqueda siguen la misma navegación', () => {

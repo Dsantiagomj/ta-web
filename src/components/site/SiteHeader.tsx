@@ -10,6 +10,7 @@ import { HeaderIsland } from './HeaderIsland'
 import { MenuIcon, SearchIcon } from './icons'
 import { hasPanel, type MenuData, menuSections } from './menu-sections'
 import { type Section, SECTIONS, searchIndex } from './nav'
+import { NewsButton } from './scenes/News'
 import { Scene, sceneKeys, ScenePlaces } from './scenes/Scene'
 import { Sheet } from './scenes/Sheet'
 import { siteShellStrings as s } from './strings'
@@ -17,8 +18,8 @@ import './site.css'
 
 /**
  * La cabecera de todo el sitio (docs/agents/design/shell.md, Header): el logo, las secciones de
- * «Navegación» en su orden y con sus nombres (sin las «Próximamente»), la búsqueda, «Apariencia»,
- * la cuenta y, por debajo de 1200px, el menú del móvil. Cada sección abre bajo la barra una escena
+ * «Navegación» en su orden y con sus nombres (sin las «Próximamente»), la búsqueda, las novedades,
+ * «Apariencia», la cuenta y, por debajo de 1200px, el menú del móvil. Cada sección abre bajo la barra una escena
  * del juego con lo suyo. Todo se pinta en el servidor; la isla abre la búsqueda y el menú, y las
  * escenas llegan con scenes/scenes-ui.ts la primera vez que se usan.
  */
@@ -87,6 +88,7 @@ export function SiteHeader({
               {/* Con un espacio: el nombre del botón es lo que se lee en él. */}{' '}
               <kbd>{s.searchShortcut}</kbd>
             </button>
+            <NewsButton />
             <ThemePicker initialTheme={initialTheme} initialMode={initialMode} />
             {accounts !== 'off' && <AccountSlot mode={accounts} />}
             <button
@@ -102,7 +104,9 @@ export function SiteHeader({
           </div>
         </div>
         <i className="site-hdr__mark" aria-hidden="true" />
-        <ScenePlaces keys={[...sceneKeys(sections), ...(accounts === 'off' ? [] : ['cuenta'])]} />
+        <ScenePlaces
+          keys={[...sceneKeys(sections), 'novedades', ...(accounts === 'off' ? [] : ['cuenta'])]}
+        />
       </header>
       <div className="site-veil" aria-hidden="true" />
       <Sheet signUp={accounts === 'on'} {...data} />

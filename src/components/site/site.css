@@ -19,6 +19,9 @@
 @import './scenes/scenes.css';
 @import './scenes/sheet.css';
 @import './scenes/account.css';
+@import './scenes/news.css';
+/* La ventana de una novedad: en la cabecera, la portada y /novedades. */
+@import '../news/news-art.css';
 
 /*
  * La cabecera y el pie de todo el sitio (docs/agents/design/shell.md, Header y Footer), según el
@@ -84,6 +87,12 @@ html {
   margin-left: auto;
 }
 
+@media (min-width: 75rem) and (max-width: 79.99rem) {
+  .site-hdr__act {
+    gap: 0.125rem;
+  }
+}
+
 /* A 320px (o con mucho zoom) la barra se aprieta para no desbordar. */
 @media (max-width: 22.49rem) {
   .site-hdr__in {
@@ -132,8 +141,8 @@ html {
   height: 1.25rem;
 }
 
-/* La búsqueda: la lupa a todo ancho y, desde 1400px, que es donde caben junto a las secciones, su
-   nombre y su atajo. */
+/* La búsqueda: la lupa a todo ancho y, desde 1400px, que es donde cabe junto a las secciones, su
+   nombre; desde 1440px, también su atajo. */
 .spill {
   display: flex;
   flex: none;
@@ -171,12 +180,19 @@ html {
 
 @media (min-width: 87.5rem) {
   .spill {
-    min-width: 11rem;
-    padding: 0 0.625rem 0 1rem;
+    padding: 0 1rem;
   }
 
   .spill > span {
     display: block;
+  }
+}
+
+/* Su atajo, cuando cabe. */
+@media (min-width: 90rem) {
+  .spill {
+    min-width: 11rem;
+    padding-right: 0.625rem;
   }
 
   .spill kbd {

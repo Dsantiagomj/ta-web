@@ -21,6 +21,7 @@ export const SCENE_PLACES: Record<string, SceneArt[]> = {
   checklists: LINEUP.map(({ place }) => landscape(place)),
   comunidad: [placeArt('feria')],
   almanax: [landscape('santuario')],
+  novedades: [landscape('torre')],
   cuenta: [placeArt('paso-1')],
 }
 
