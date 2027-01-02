@@ -75,7 +75,8 @@ export async function grantPremium(
 
 /**
  * Quita una concesión manual o un apoyo al instante: la fila queda `revoked` (con su fin, para el
- * historial). Los apoyos que iban detrás de uno que seguía vigente se adelantan los días que dio. Los derechos del proveedor de pagos los cambian solo sus avisos, no el panel.
+ * historial). Los apoyos que iban detrás de uno que seguía vigente se adelantan los días que le
+ * quedaban. Los derechos del proveedor de pagos los cambian solo sus avisos, no el panel.
  */
 export async function revokeEntitlement(
   db: Drizzle,
@@ -125,6 +126,8 @@ export async function revokeEntitlement(
         ),
       )
       .orderBy(asc(memberEntitlement.currentPeriodEnd))
+    // Se van los días que le quedaban, no los ya usados: lo que se pagó después conserva los suyos.
+    const unused = Math.min(daysOf(revoked.ref) * DAY_MS, end.getTime() - now.getTime())
     // Solo los que se sumaron a este, uno tras otro. Uno que se sumó a otro Premium no perdió nada.
     let previous = end
     for (const next of later) {
@@ -132,7 +135,7 @@ export async function revokeEntitlement(
       await tx
         .update(memberEntitlement)
         .set({
-          currentPeriodEnd: new Date(next.end.getTime() - daysOf(revoked.ref) * DAY_MS),
+          currentPeriodEnd: new Date(next.end.getTime() - unused),
           updatedAt: now,
         })
         .where(eq(memberEntitlement.id, next.id))
