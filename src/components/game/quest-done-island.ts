@@ -29,14 +29,14 @@ import {
   readCharacters,
 } from '@/lib/checklists/progress/character'
 import { followProgress, type ProgressChange } from '@/lib/checklists/progress/follow'
-import { isQuestDone, markQuest } from '@/lib/checklists/progress/quest-done'
+import { isQuestDone, markQuest, restoreQuests } from '@/lib/checklists/progress/quest-done'
 import {
   isMarkDone,
   markChange,
   parseQuestMark,
   type QuestMark,
 } from '@/lib/checklists/progress/quest-mark'
-import { ownEntry, putEntry, type Progress } from '@/lib/checklists/progress/store'
+import type { Progress } from '@/lib/checklists/progress/store'
 
 import { readState } from '@/lib/progress-sync/queue'
 
@@ -131,27 +131,13 @@ export function startQuestDone(): void {
     const timeOf = (p: Progress, id: number) =>
       on ? p.quests[id]?.at : p.quests[id] ? undefined : p.gone?.quests[id]
     /** Lo de antes de marcar: conserva los demás cambios y no pisa una edición posterior. */
-    const restored = (current: Progress, now: number): Progress => {
-      let next = { ...current, quests: { ...current.quests }, steps: { ...current.steps } }
-      for (const id of change) {
+    const restored = (current: Progress, now: number): Progress =>
+      change.every((id) => {
         const at = timeOf(current, id)
-        if (at === undefined || at !== timeOf(marked, id)) return current
-        const original = before.quests[id]
-        if (!original) {
-          const cleared = markQuest(next, id, false, now)
-          next = { ...cleared, quests: { ...cleared.quests }, steps: { ...cleared.steps } }
-          continue
-        }
-        next.quests[id] = { ...original, at: now }
-        const step = original.by?.s
-        if (!step || before.steps[step] === marked.steps[step]) continue
-        const old = ownEntry(before.steps, step)
-        if (old && ownEntry(current.steps, step)?.at === ownEntry(marked.steps, step)?.at) {
-          putEntry(next.steps, step, { ...old, at: now })
-        }
-      }
-      return next
-    }
+        return at !== undefined && at === timeOf(marked, id)
+      })
+        ? restoreQuests(current, { ids: change, before, marked }, now)
+        : current
     const texts = batchTexts ?? s
     say(on ? texts.toastDone(name) : texts.toastUndone(name), () => {
       batch = null

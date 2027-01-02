@@ -27,6 +27,8 @@ const setCharacters = (active: string, list: Character[]) =>
 
 /** Lo que el servidor dice que hizo cada personaje. */
 let server: Record<string, string[]>
+/** Las que no son solo «hecha»: a medias, o con la checklist que las marcó. */
+let kept: Record<string, Record<string, unknown>>
 let postStatus: number
 let posts: {
   profile: string
@@ -56,6 +58,7 @@ function stubServer() {
           profiles: Object.entries(server).map(([id, done]) => ({
             id,
             done: done.filter((q) => wanted.includes(q)),
+            ...(kept[id] && { kept: kept[id] }),
           })),
         }),
       )
@@ -106,6 +109,7 @@ const toast = () => document.querySelector('.toast[data-visible]')
 beforeEach(() => {
   localStorage.clear()
   server = { lin: [], kiwi: ['5', '6'], grumo: ['5', '8'] }
+  kept = {}
   stubServer()
   page()
 })
@@ -237,6 +241,53 @@ describe('la página de un logro', () => {
       entries: [{ kind: 'quest', key: '6', value: { o: 'done' } }],
     })
     expect(did(1)).toEqual(['Kiwi'])
+  })
+
+  it('«Deshacer» devuelve la misión que estaba a medias, no la borra', async () => {
+    kept = { kiwi: { '8': { o: 42, by: { c: 7, s: 'a' } } } }
+    await start()
+    await ready()
+    expect(did(2)).toEqual(['Grumo'])
+    open(2)
+    popButtons()[0]!.click()
+    await vi.waitFor(() => expect(toast()?.textContent).toContain('«De clase» hecha para Kiwi'))
+    expect(did(2)).toEqual(['Kiwi', 'Grumo'])
+
+    toast()!.querySelector<HTMLButtonElement>('.toast__act')!.click()
+    await vi.waitFor(() => expect(posts).toHaveLength(2))
+    expect(posts[1]!.entries).toEqual([
+      { kind: 'quest', key: '8', at: expect.any(Number), value: { o: 42, by: { c: 7, s: 'a' } } },
+    ])
+    expect(did(2)).toEqual(['Grumo'])
+  })
+
+  it('«Deshacer» una desmarcada conserva la checklist que la marcó', async () => {
+    kept = { kiwi: { '6': { o: 'done', by: { c: 7, s: 'a' } } } }
+    await start()
+    await ready()
+    open(1)
+    popButtons()[0]!.click()
+    await vi.waitFor(() => expect(toast()?.textContent).toContain('sin hacer para Kiwi'))
+    toast()!.querySelector<HTMLButtonElement>('.toast__act')!.click()
+    await vi.waitFor(() => expect(posts).toHaveLength(2))
+    expect(posts[1]!.entries[0]!.value).toEqual({ o: 'done', by: { c: 7, s: 'a' } })
+    expect(did(1)).toEqual(['Kiwi'])
+  })
+
+  it('si el servidor no deja escribir, la que estaba a medias sigue a medias', async () => {
+    kept = { kiwi: { '8': { o: 42 } } }
+    await start()
+    await ready()
+    postStatus = 403
+    open(2)
+    popButtons()[0]!.click()
+    await vi.waitFor(() => expect(toast()?.textContent).toContain('Sin Premium'))
+    postStatus = 200
+    popButtons()[0]!.click()
+    await vi.waitFor(() => expect(toast()?.textContent).toContain('hecha para Kiwi'))
+    toast()!.querySelector<HTMLButtonElement>('.toast__act')!.click()
+    await vi.waitFor(() => expect(posts).toHaveLength(3))
+    expect(posts[2]!.entries[0]!.value).toEqual({ o: 42 })
   })
 
   it('«Marcar para todos» escribe para cada personaje al que le falta', async () => {

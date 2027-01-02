@@ -262,6 +262,7 @@ export function startMetalogrosProgress(host: HTMLElement, page: QuestPage): () 
             mates.length,
           ),
         texts,
+        undo !== null,
       )
       .then((saved) => {
         if (now && batch === now) batch = { row, targets: saved }

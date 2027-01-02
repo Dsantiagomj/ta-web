@@ -82,6 +82,9 @@ let team: Record<string, number[]> = {}
 let asked: number[][] = []
 /** Lo que se guardó para los demás. */
 let sent: { profile: string; keys: string[] }[] = []
+/** Lo último que se guardó para los demás, tal cual, y lo que tenían a medias. */
+let values: unknown[] = []
+let kept: Record<string, Record<string, unknown>> = {}
 
 beforeEach(() => {
   vi.stubGlobal(
@@ -96,9 +99,15 @@ beforeEach(() => {
   team = {}
   asked = []
   sent = []
+  values = []
+  kept = {}
   vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
     if (init?.method === 'POST') {
-      const body = JSON.parse(String(init.body)) as { profile: string; entries: { key: string }[] }
+      const body = JSON.parse(String(init.body)) as {
+        profile: string
+        entries: { key: string; value?: unknown }[]
+      }
+      values = body.entries.map(({ value }) => value)
       sent.push({ profile: body.profile, keys: body.entries.map(({ key }) => key) })
       return Response.json({ now: Date.now() })
     }
@@ -107,6 +116,7 @@ beforeEach(() => {
     const profiles = Object.entries(team).map(([id, all]) => ({
       id,
       done: all.filter((quest) => ids.includes(quest)),
+      ...(kept[id] && { kept: kept[id] }),
     }))
     return Response.json({ profiles })
   })
@@ -351,6 +361,32 @@ describe('con todo el equipo', () => {
     expect(pressed('astrub', 1)).toBe('false')
     expect(stored()).toEqual([1, 2])
   })
+
+  it.each(['al repetir', 'con «Deshacer»'])(
+    '%s, lo que cada uno tenía a medias sigue a medias',
+    async (how) => {
+      done(1)
+      const mine = readProgress(localStorage)
+      mine.quests[2] = { o: 7, by: { c: 1, s: 'a' }, at: 1 }
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify(mine))
+      characters('lin', LIN, KIWI)
+      asTeam()
+      team = { kiwi: [1] }
+      kept = { kiwi: { 2: { o: 9 } } }
+      await start()
+      await vi.waitFor(() => expect(pressed('astrub', 1)).toBe('false'))
+      circle('astrub', 1)!.click()
+      await vi.waitFor(() => expect(toast()?.textContent).toContain('«Uno» completo'))
+      expect(readProgress(localStorage).quests[2]!.o).toBe('done')
+
+      if (how === 'al repetir') circle('astrub', 1)!.click()
+      else toast()!.querySelector<HTMLButtonElement>('.toast__act')!.click()
+      await vi.waitFor(() => expect(sent).toHaveLength(2))
+      expect(values).toEqual([{ o: 9 }])
+      expect(readProgress(localStorage).quests[2]).toMatchObject({ o: 7, by: { c: 1, s: 'a' } })
+      expect(pressed('astrub', 1)).toBe('false')
+    },
+  )
 })
 
 it('al salir de la página se apaga y al volver arranca con la nueva', async () => {
