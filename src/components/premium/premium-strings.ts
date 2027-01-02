@@ -52,16 +52,6 @@ export const premiumStrings = {
     text: 'Una donación a Torre en Ko-fi te da Premium: 30 días desde 4 euros, 3 meses desde 10, 6 meses desde 19 y 12 meses desde 36.',
     cta: 'Conseguir Premium',
   },
-  // Mientras dura el regalo de Navidad; su línea, con la fecha, es de src/lib/members/gift.ts.
-  gift: {
-    new: 'Crea tu cuenta y estrena Premium',
-    mine: 'Tu cuenta ya tiene Premium',
-    signUp: 'Crear cuenta',
-    signIn: 'Entrar',
-    later: 'Después del regalo, el día que Premium abra lo anunciamos en Discord.',
-    laterHow: 'Después del regalo, puedes seguir con Premium con una donación en Ko-fi.',
-    how: 'Ver cómo',
-  },
   compare: {
     title: 'Gratis y Premium',
     label: 'Qué tiene cada plan',

@@ -351,15 +351,6 @@ describe('SignUpForm', () => {
     expect(host.textContent).toContain(authStrings.rateLimited)
   })
 
-  it('cuenta el regalo de Navidad solo mientras está abierto', async () => {
-    await mount(<SignUpForm {...props} gift />)
-    expect(q<HTMLElement>('.mb-gift')?.textContent).toBe(
-      'Regalo de Navidad: tu cuenta trae Premium hasta el 31 de diciembre.',
-    )
-    await mount(<SignUpForm {...props} />)
-    expect(q('.mb-gift')).toBeNull()
-  })
-
   it('cuenta el registro en Umami: signup_start al enviar y signup_done al crearse, sin el correo', async () => {
     const taTrack = vi.fn()
     window.taTrack = taTrack

@@ -39,7 +39,6 @@ import { member, memberTables } from './schema'
 import { freeSessionLimit, trimFreeSessions } from './session-limit'
 import { memberSignUpAtomic, signUpAttempts } from './sign-up-attempt'
 import { memberSignUpCap } from './sign-up-cap'
-import { giveSignUpGift } from './sign-up-gift'
 import {
   memberAccountLinking,
   memberSocialProviders,
@@ -529,9 +528,6 @@ function memberDatabaseHooks(
         after: async (user: { id: string }, context: GenericEndpointContext | null) => {
           signUpAtomic.afterUserCreate(user)
           await devices.afterUserCreate(user, context)
-          // Antes de la sesión: la primera visita ya es Premium. Nunca lanza (sign-up-gift.ts). Como
-          // el dispositivo, solo con una petición: un miembro que crea una prueba nace gratis.
-          if (context) await giveSignUpGift(db, { memberId: user.id, env, now: now() })
         },
       },
     },

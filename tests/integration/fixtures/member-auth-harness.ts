@@ -38,8 +38,6 @@ export function authFor(
       // Todas las pruebas comparten base y día: el tope diario de registros (sign-up-cap.ts) lo
       // fijan solo las suyas.
       MEMBERS_EMAIL_SIGNUPS_PER_DAY: '1000000',
-      // El regalo de Navidad depende del día de hoy: solo lo encienden sus pruebas.
-      MEMBERS_GIFT_DISABLED: '1',
       ...env,
     },
     now,
