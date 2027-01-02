@@ -22,16 +22,16 @@ import {
   readCharacters,
   type Character,
 } from '@/lib/checklists/progress/character'
-import { followProgress } from '@/lib/checklists/progress/follow'
-import { isQuestDone, markQuest } from '@/lib/checklists/progress/quest-done'
+import { followProgress, type ProgressChange } from '@/lib/checklists/progress/follow'
+import { isQuestDone, markQuest, restoreQuests } from '@/lib/checklists/progress/quest-done'
 import {
   isMarkDone,
   markChange,
   parseQuestMark,
   type QuestMark,
 } from '@/lib/checklists/progress/quest-mark'
-import { emptyProgress } from '@/lib/checklists/progress/store'
-import { toEntries, type SyncEntry } from '@/lib/progress-sync/entries'
+import { emptyProgress, putEntry, type Progress } from '@/lib/checklists/progress/store'
+import { changedEntries, fromEntries, type SyncEntry } from '@/lib/progress-sync/entries'
 import { pushEntries } from '@/lib/progress-sync/transport'
 import { apiFetch } from '@/lib/site/api-fetch'
 
@@ -79,14 +79,6 @@ function face(c: Character): HTMLElement {
   return initial
 }
 
-/** La misión de una entrada para otro personaje: la de `markQuest`, la que envía la sincronización. */
-function questEntries(change: number[], on: boolean, now: number): SyncEntry[] {
-  let progress = emptyProgress()
-  // Para desmarcar hace falta que exista: así `markQuest` deja la marca de borrado con la hora.
-  if (!on) progress = change.reduce((p, id) => markQuest(p, id, true, now - 1), progress)
-  return toEntries(change.reduce((p, id) => markQuest(p, id, on, now), progress))
-}
-
 type Outcome = 'ok' | 'readonly' | 'failed'
 
 async function post(profile: string, entries: SyncEntry[]): Promise<Outcome> {
@@ -100,18 +92,33 @@ async function post(profile: string, entries: SyncEntry[]): Promise<Outcome> {
   return status === 'read-only' ? 'readonly' : 'failed'
 }
 
-/** Lo que hizo cada personaje de las misiones dadas, o `null` si el servidor no lo da. */
-async function load(all: number[]): Promise<Map<string, Set<number>> | null> {
-  const team = new Map<string, Set<number>>()
+/**
+ * Las misiones de cada personaje entre las dadas, también las que tiene a medias, o `null` si el
+ * servidor no lo da. Sin su hora, que no hace falta: todas llevan la 0.
+ */
+async function load(all: number[]): Promise<Map<string, Progress> | null> {
+  const team = new Map<string, Progress>()
   for (let from = 0; from < all.length; from += CHUNK) {
     const q = all.slice(from, from + CHUNK).join(',')
     const { ok, data } = await apiFetch<{ profiles?: unknown }>(`/api/equipo?q=${q}`)
     if (!ok || !Array.isArray(data?.profiles)) return null
-    for (const profile of data.profiles as ({ id?: unknown; done?: unknown } | null)[]) {
+    for (const profile of data.profiles as ({
+      id?: unknown
+      done?: unknown
+      kept?: unknown
+    } | null)[]) {
       if (typeof profile?.id !== 'string' || !Array.isArray(profile.done)) continue
-      const set = team.get(profile.id) ?? new Set<number>()
-      for (const id of profile.done) if (Number.isInteger(Number(id))) set.add(Number(id))
-      team.set(profile.id, set)
+      const progress = team.get(profile.id) ?? emptyProgress()
+      for (const id of profile.done) {
+        if (Number.isInteger(Number(id)))
+          putEntry(progress.quests, String(id), { o: 'done', at: 0 })
+      }
+      const kept = Object.entries((profile.kept ?? {}) as Record<string, unknown>)
+      const { quests } = fromEntries(
+        kept.map(([key, value]) => ({ kind: 'quest', key, at: 0, value })),
+      )
+      Object.assign(progress.quests, quests)
+      team.set(profile.id, progress)
     }
   }
   return team
@@ -132,8 +139,8 @@ export function startTeam(): () => void {
   // El control del personaje activo, la sincronización y otra pestaña mueven sus cuentas.
   const live = followProgress(storage, () => render())
   let characters = readCharacters(storage)
-  /** Lo que hizo cada personaje (los demás; el activo se lee del navegador). */
-  let team = new Map<string, Set<number>>()
+  /** Las misiones de cada personaje (los demás; el activo se lee del navegador). */
+  let team = new Map<string, Progress>()
   /** Si `team` cubre las misiones de la página de ahora. */
   let ready = false
   let pageKey = ''
@@ -144,7 +151,8 @@ export function startTeam(): () => void {
   const others = () =>
     characters ? characters.list.filter((c) => c.id !== characters!.active) : []
   const mine = (mark: QuestMark) => isMarkDone(mark, (id) => isQuestDone(live.progress, id))
-  const has = (c: Character) => (id: number) => team.get(c.id)?.has(id) ?? false
+  const progressOf = (c: Character) => team.get(c.id) ?? emptyProgress()
+  const has = (c: Character) => (id: number) => isQuestDone(progressOf(c), id)
   const did = (c: Character, mark: QuestMark) => isMarkDone(mark, has(c))
 
   // El aviso de abajo, con «Deshacer».
@@ -158,30 +166,36 @@ export function startTeam(): () => void {
     c: Character
     ids: number[]
     on: boolean
-  }
-
-  const setDone = (c: Character, ids: number[], on: boolean) => {
-    const set = team.get(c.id) ?? new Set<number>()
-    for (const id of ids) {
-      if (on) set.add(id)
-      else set.delete(id)
-    }
-    team.set(c.id, set)
+    /** Lo pone `change` al hacerlo: cómo dejarlas como estaban, también las que tenía a medias. */
+    undo?: ProgressChange
   }
 
   /**
    * Marca o desmarca para varios personajes a la vez: la página cambia ya, cada uno se guarda
    * con su petición, y el que falla vuelve a como estaba y se dice. Qué misiones
-   * cambian en cada uno lo dice markChange, como en el personaje activo.
+   * cambian en cada uno lo dice markChange, como en el personaje activo. `undoing`: son los de un
+   * cambio anterior, y se deshacen con su `undo`.
    */
-  const change = async (targets: Target[], quest: string): Promise<void> => {
+  const change = async (targets: Target[], quest: string, undoing = false): Promise<void> => {
     // Una lectura que salió antes de este cambio traería lo de antes y lo desharía en pantalla.
     ticket += 1
-    for (const t of targets) setDone(t.c, t.ids, t.on)
-    render()
     const now = Date.now()
+    const writes = targets.map((t) => {
+      const mark: ProgressChange = (current, at) =>
+        t.ids.reduce((progress, id) => markQuest(progress, id, t.on, at), current)
+      const before = progressOf(t.c)
+      const marked = ((undoing && t.undo) || mark)(before, now)
+      const undo: ProgressChange = (p, at) => restoreQuests(p, { ids: t.ids, before, marked }, at)
+      team.set(t.c.id, marked)
+      t.undo = undo
+      return {
+        entries: changedEntries(before, marked),
+        revert: () => team.set(t.c.id, undo(progressOf(t.c), now)),
+      }
+    })
+    render()
     const outcomes = await Promise.all(
-      targets.map((t) => post(t.c.id, questEntries(t.ids, t.on, now))),
+      writes.map(({ entries }, index) => post(targets[index]!.c.id, entries)),
     )
     const saved: Target[] = []
     let failure: { c: Character; outcome: Outcome } | null = null
@@ -191,7 +205,7 @@ export function startTeam(): () => void {
         saved.push(t)
         continue
       }
-      setDone(t.c, t.ids, !t.on)
+      writes[index]!.revert()
       failure ??= { c: t.c, outcome }
     }
     render()
@@ -210,6 +224,7 @@ export function startTeam(): () => void {
         void change(
           saved.map((t) => ({ ...t, on: !t.on })),
           quest,
+          true,
         ),
     )
   }
