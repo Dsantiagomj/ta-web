@@ -11,6 +11,7 @@ import { getViewer } from '@/lib/members/viewer'
 
 import { loadQuestGuide, questGuideHasShots, QuestGuideView } from '../../[slug]/slug-page'
 import { publishedSource } from '../../[slug]/slug-source'
+import { isKnownSlug } from '../../known-slug'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -24,7 +25,8 @@ export const dynamic = 'force-dynamic'
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const page = membersEnabled(process.env) ? await publishedSource.guide(slug) : null
+  if (!membersEnabled(process.env) || !(await isKnownSlug(slug))) return {}
+  const page = await publishedSource.guide(slug)
   if (!page) return {}
   return {
     title: compactStrings.metaTitle(page.guide.title),
@@ -36,6 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CompactGuidePage({ params }: Props) {
   if (!membersEnabled(process.env)) notFound()
   const { slug } = await params
+  if (!(await isKnownSlug(slug))) notFound()
   const [page, viewer] = await Promise.all([
     loadQuestGuide(slug, publishedSource),
     getViewer(await headers()),
