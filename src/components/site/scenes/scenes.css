@@ -39,9 +39,21 @@
   transition: color var(--duration-fast) var(--ease-standard);
 }
 
-@media (max-width: 87.49rem) {
+/* Con la cuenta, las novedades y «Apariencia» a la derecha, las secciones se aprietan. */
+@media (max-width: 95.99rem) {
   .np {
+    gap: 0.25rem;
     padding-inline: 0.75rem;
+  }
+}
+
+@media (max-width: 79.99rem) {
+  .site-nav {
+    margin-left: 0.5rem;
+  }
+
+  .np {
+    padding-inline: 0.4375rem;
   }
 }
 
@@ -71,7 +83,7 @@ body:has(main[data-section='almanax']) .site-nav__item[data-section='almanax'] >
   }
 }
 
-.site-nav__item > .np[aria-expanded='true'] {
+:is(.site-nav__item, .site-news) > .np[aria-expanded='true'] {
   color: var(--color-btn-ink);
 }
 
@@ -174,7 +186,13 @@ body:has(main[data-section='almanax']) .site-nav__item[data-section='almanax'] >
   scale: 1;
 }
 
-.scenes img:is([data-scene='misiones'], [data-scene='dofus'], [data-scene='comunidad']) {
+.scenes
+  img:is(
+    [data-scene='misiones'],
+    [data-scene='dofus'],
+    [data-scene='comunidad'],
+    [data-scene='novedades']
+  ) {
   filter: brightness(0.5) saturate(1.1);
 }
 
@@ -262,14 +280,14 @@ body:has(main[data-section='almanax']) .site-nav__item[data-section='almanax'] >
   outline-offset: 0.1875rem;
 }
 
-:is(.sc-zones, .sc-eggs, .sc-cast, .sc-tools, .sc-days ul) {
+:is(.sc-zones, .sc-eggs, .sc-cast, .sc-tools, .sc-news, .sc-days ul) {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 /* Las piezas entran en orden al abrir. */
-.site-hdr .panel:not([hidden]) :is(.sc-zones, .sc-cast, .sc-tools, .sc-days ul) > li {
+.site-hdr .panel:not([hidden]) :is(.sc-zones, .sc-cast, .sc-tools, .sc-news, .sc-days ul) > li {
   animation: scene-rise var(--duration-enter) var(--ease-out) backwards;
   animation-delay: calc(60ms + var(--i) * 30ms);
 }
@@ -620,7 +638,7 @@ body:has(main[data-section='almanax']) .site-nav__item[data-section='almanax'] >
     translate: 0.25rem 0;
   }
 
-  :is(.sc-zones, .sc-tools) a:hover {
+  :is(.sc-zones, .sc-tools, .sc-news) a:hover {
     translate: 0 -0.375rem;
   }
 

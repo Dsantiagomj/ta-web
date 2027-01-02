@@ -138,6 +138,18 @@ test.describe('cabecera', () => {
     expect(await axe(page, '#menu-comunidad')).toEqual([])
   })
 
+  test('el altavoz abre lo último de Novedades, y pasa axe', async ({ page }) => {
+    await open(page)
+    await page.getByRole('button', { name: 'Novedades' }).click()
+    const panel = page.locator('#menu-novedades')
+    await expect(panel).toBeVisible()
+    await expect(page.locator('.scenes img[data-on]')).toHaveAttribute('data-scene', 'novedades')
+    await expect(panel.locator('.sc-news a')).toHaveCount(4)
+    expect(await axe(page, '.site-hdr')).toEqual([])
+    await panel.getByRole('link', { name: 'Ver todas las novedades' }).click()
+    await expect(page).toHaveURL('/novedades')
+  })
+
   test('Almanax pide sus días al abrirse, y pasa axe', async ({ page }) => {
     const asked: string[] = []
     page.on('request', (request) => {
@@ -335,23 +347,26 @@ test.describe('cabecera', () => {
     expect(slugs).not.toContain(draftGuide.slug)
   })
 
-  test('la búsqueda es una lupa y, desde 1400px, dice su nombre y su atajo', async ({ page }) => {
+  test('la búsqueda es una lupa; desde 1400px dice su nombre y, desde 1440px, su atajo', async ({
+    page,
+  }) => {
     await open(page)
     const pill = page.getByRole('button', { name: 'Buscar Ctrl K' })
-    for (const [width, named] of [
-      [390, false],
-      [900, false],
-      [1200, false],
-      [1399, false],
-      [1400, true],
-      [1920, true],
+    for (const [width, named, shortcut] of [
+      [390, false, false],
+      [900, false, false],
+      [1200, false, false],
+      [1399, false, false],
+      [1400, true, false],
+      [1440, true, true],
+      [1920, true, true],
     ] as const) {
       await page.setViewportSize({ width, height: 900 })
       const box = (await pill.boundingBox())!
       expect(box.height, `${width}px`).toBeGreaterThanOrEqual(44)
       expect(box.width, `${width}px`).toBeGreaterThanOrEqual(44)
       await expect(pill.locator('span')).toBeVisible({ visible: named })
-      await expect(pill.locator('kbd')).toBeVisible({ visible: named })
+      await expect(pill.locator('kbd')).toBeVisible({ visible: shortcut })
     }
   })
 
@@ -812,8 +827,12 @@ test.describe('cabecera en el móvil', () => {
     // Clases y Mazmorras («Próximamente») tampoco salen en el menú del móvil.
     for (const name of ['Clases', 'Mazmorras']) await expect(sheet.getByText(name)).toHaveCount(0)
     // Lo que no es una sección, debajo.
-    for (const name of ['Premium', 'Novedades'])
-      await expect(sheet.getByRole('link', { name, exact: true })).toBeVisible()
+    await expect(sheet.getByRole('link', { name: 'Premium', exact: true })).toBeVisible()
+    const news = sheet.getByRole('button', { name: 'Novedades' })
+    await news.click()
+    await expect(news).toHaveAttribute('aria-expanded', 'true')
+    await expect(sheet.getByRole('link', { name: 'Ver todas las novedades' })).toBeVisible()
+    await expect(sheet.locator('.sc-news a')).toHaveCount(4)
     expect(await axe(page, '#site-sheet')).toEqual([])
 
     await page.keyboard.press('Escape')

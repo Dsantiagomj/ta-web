@@ -44,6 +44,17 @@ export const GearIcon = ({ className }: IconProps) => (
   </Svg>
 )
 
+/** El altavoz de «Novedades». */
+export const MegaphoneIcon = ({ className }: IconProps) => (
+  <Svg viewBox="0 0 20 20" className={className}>
+    <path
+      {...stroke}
+      strokeWidth="1.6"
+      d="M3 8.2v3.6h2.6l7.4 3.7V4.5L5.6 8.2zM6 12l1.1 4.4h1.9L8 13.1M15.6 7.4a3.6 3.6 0 0 1 0 5.2"
+    />
+  </Svg>
+)
+
 export const MenuIcon = ({ className }: IconProps) => (
   <Svg viewBox="0 0 18 18" className={className}>
     <path {...stroke} strokeWidth="1.8" d="M3 5h12M3 9h12M3 13h12" />

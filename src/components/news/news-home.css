@@ -1,0 +1,19 @@
+/* «Lo último en la web», en la portada (docs/agents/design/home.md). */
+.home-news__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  margin-bottom: 1.75rem;
+}
+
+@media (min-width: 64rem) {
+  .home-news .nv-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .home-news .nv-art {
+    height: 12.5rem;
+  }
+}

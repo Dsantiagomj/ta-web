@@ -97,6 +97,16 @@ test('desde 1200px la cabecera con «Entrar» no se pisa ni desborda', async ({ 
   await page.goto(`${ORIGIN}/`)
   for (const width of [1200, 1280, 1366, 1399, 1400, 1440, 1536]) {
     await page.setViewportSize({ width, height: 900 })
+    // «Entrar» acaba en el margen de la página: con una pieza de más, la fila se salía sin desbordar.
+    const over = await page.locator('.site-hdr__act').evaluate((act) => {
+      const row = act.parentElement!
+      const margin = parseFloat(getComputedStyle(row).paddingRight)
+      return (
+        act.lastElementChild!.previousElementSibling!.getBoundingClientRect().right -
+        (row.getBoundingClientRect().right - margin)
+      )
+    })
+    expect(over, `${width}px`).toBeLessThanOrEqual(0.5)
     const [nav, actions] = await Promise.all(
       ['.site-nav', '.site-hdr__act'].map(
         async (selector) => (await page.locator(selector).boundingBox())!,

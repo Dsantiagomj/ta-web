@@ -1,67 +1,57 @@
-import type { CSSProperties } from 'react'
-
 import { Lockup } from '@/components/brand/Lockup'
 import { SceneImg } from '@/components/home/SceneImg'
 import { ENTRAR } from '@/components/members/entrar/links'
-import { ChevronIcon } from '@/components/ui/ChevronIcon'
 import { cx } from '@/components/ui/cx'
+import { NEWS_PATH } from '@/lib/news/path'
 
 import { CloseIcon, SocialIcon } from '../icons'
 import { hasPanel, type MenuData, menuSections } from '../menu-sections'
 import { KOFI_URL, MORE_PAGES, type Section, social, socialLinks } from '../nav'
 import { NEW_TAB, NewTabNote } from '../NewTab'
 import { siteShellStrings as s } from '../strings'
+import { NewsStrip } from './News'
 import { stripArt } from './places'
 import { SceneBody, SceneGo } from './SceneBody'
+import { Strip } from './Strip'
 
-/** Una sección: una franja de su sitio del juego que se abre ahí mismo, o un enlace a su página. */
-function Strip({ sec, at, ...data }: MenuData & { sec: Section; at: number }) {
+/** La franja de una sección. */
+function SectionStrip({ sec, at, ...data }: MenuData & { sec: Section; at: number }) {
   const { place, phone, who } = stripArt(sec)
-  const face = (
-    <>
-      <picture>
-        {phone && <source media="(max-width: 30rem)" srcSet={phone.src} />}
-        <SceneImg
-          art={place}
-          sizes="100vw"
-          className={cx('strip__land', phone && 'strip__land--phone')}
-        />
-      </picture>
-      <SceneImg
-        art={who}
-        className={cx('strip__who', who.width === who.height && 'strip__who--thing')}
-      />
-      <b>{sec.label}</b>
-    </>
-  )
-  const id = `sheet-${sec.key}`
   return (
-    <li className="strip" style={{ '--i': at } as CSSProperties}>
-      {hasPanel(sec) ? (
+    <Strip
+      at={at}
+      id={`sheet-${sec.key}`}
+      label={sec.label}
+      place={place}
+      phone={phone}
+      who={
+        <SceneImg
+          art={who}
+          className={cx('strip__who', who.width === who.height && 'strip__who--thing')}
+        />
+      }
+      href={sec.href}
+    >
+      {hasPanel(sec) && (
         <>
-          <button type="button" className="strip__b" aria-expanded="false" aria-controls={id}>
-            {face}
-            <ChevronIcon />
-          </button>
-          <div className="strip__p" id={id} hidden>
-            <div className="strip__in">
-              <SceneBody sec={sec} {...data} />
-              <SceneGo sec={sec} socials={data.socials} />
-            </div>
-          </div>
+          <SceneBody sec={sec} {...data} />
+          <SceneGo sec={sec} socials={data.socials} />
         </>
-      ) : (
-        <a className="strip__b" href={sec.href}>
-          {face}
-        </a>
       )}
-    </li>
+    </Strip>
   )
 }
 
-/** El menú del móvil: una franja por sección y, debajo, la cuenta, lo demás del sitio y las redes. */
+/** Las que no tienen su franja: Novedades sí la tiene. */
+const MORE = MORE_PAGES.filter(({ href }) => href !== NEWS_PATH)
+
+/**
+ * El menú del móvil: una franja por sección y otra de Novedades y, debajo, la cuenta, lo demás del
+ * sitio y las redes.
+ */
 export function Sheet({ signUp, ...data }: MenuData & { signUp: boolean }) {
-  const { sections, socials } = data
+  const { socials } = data
+  const sections = menuSections(data.sections)
   const discord = social('discord', socials)
   return (
     <dialog className="sheet" id="site-sheet" aria-label={s.menu}>
@@ -73,9 +63,10 @@ export function Sheet({ signUp, ...data }: MenuData & { signUp: boolean }) {
       </div>
       <div className="sheet__body">
         <ul className="strips" role="list">
-          {menuSections(sections).map((sec, i) => (
-            <Strip key={sec.key} sec={sec} at={i} {...data} />
+          {sections.map((sec, i) => (
+            <SectionStrip key={sec.key} sec={sec} at={i} {...data} />
           ))}
+          <NewsStrip at={sections.length} />
         </ul>
         <div className="sheet__foot">
           {/* Con la sesión abierta no se ve (html[data-member]). */}
@@ -88,7 +79,7 @@ export function Sheet({ signUp, ...data }: MenuData & { signUp: boolean }) {
             </p>
           )}
           <ul className="sheet__more" role="list">
-            {MORE_PAGES.map(({ name, href }) => (
+            {MORE.map(({ name, href }) => (
               <li key={href}>
                 <a href={href}>{name}</a>
               </li>

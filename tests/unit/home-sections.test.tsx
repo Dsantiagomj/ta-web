@@ -9,12 +9,28 @@ import { Perks } from '@/components/home/perks/Perks'
 import { SignUp } from '@/components/home/signup/SignUp'
 import { Tools } from '@/components/home/tools/Tools'
 import { World } from '@/components/home/world/World'
+import { HomeNews } from '@/components/news/HomeNews'
 import { section, social } from '@/components/site/nav'
 import { BREEDS } from '@/lib/members/breeds'
+import { latestNews, newsDays } from '@/lib/news/news'
 import { resolveNavigation } from '@/lib/site-copy/navigation'
 import { resolveIndexTexts, resolveSiteSettings } from '@/lib/site-copy/resolve'
 
 const html = (node: React.ReactNode) => renderToStaticMarkup(node)
+describe('Lo último en la web', () => {
+  it('enseña tres novedades, sin repetir sitio, y lleva a todas', () => {
+    const markup = html(<HomeNews />)
+    const latest = latestNews(newsDays(), 3)
+    expect(latest).toHaveLength(3)
+    for (const { title, href, text } of latest)
+      for (const piece of [title, `href="${href}"`, text]) expect(markup).toContain(piece)
+    expect(markup.match(/<li/g)).toHaveLength(3)
+    expect(markup).toContain('href="/novedades"')
+    // Va bajo la portada: nada suyo se pide al cargar.
+    expect(markup.match(/<img /g)).toHaveLength(markup.match(/loading="lazy"/g)!.length)
+  })
+})
+
 describe('Todas las guías', () => {
   const art = { src: '/media/pnj.webp', width: 358, height: 720 }
   const guides = [{ title: 'Aquí huele a gas', slug: 'aqui-huele-a-gas' }]
