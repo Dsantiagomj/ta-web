@@ -23,13 +23,14 @@ import {
   type Character,
 } from '@/lib/checklists/progress/character'
 import { followProgress, type ProgressChange } from '@/lib/checklists/progress/follow'
-import { isQuestDone, markQuest, restoreQuests } from '@/lib/checklists/progress/quest-done'
+import { isQuestDone, markQuest } from '@/lib/checklists/progress/quest-done'
 import {
   isMarkDone,
   markChange,
   parseQuestMark,
   type QuestMark,
 } from '@/lib/checklists/progress/quest-mark'
+import { restoreQuests } from '@/lib/checklists/progress/restore-quests'
 import { emptyProgress, putEntry, type Progress } from '@/lib/checklists/progress/store'
 import { changedEntries, fromEntries, type SyncEntry } from '@/lib/progress-sync/entries'
 import { pushEntries } from '@/lib/progress-sync/transport'
