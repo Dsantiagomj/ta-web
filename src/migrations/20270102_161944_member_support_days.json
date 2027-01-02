@@ -50289,6 +50289,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "days": {
+          "name": "days",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "paid_at": {
           "name": "paid_at",
           "type": "timestamp (3) with time zone",
@@ -54063,6 +54069,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "6b32b765-cc9b-4006-8e8c-c5f9f5d0f5f9",
+  "id": "08d201d7-72a3-400e-a890-1cd7d1bf6f1f",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { KofiSupport } from '@/components/members/suscripcion/KofiSupport'
 import { PlanCard } from '@/components/members/suscripcion/PlanCard'
 import { PremiumPage } from '@/components/premium/PremiumPage'
+import { SUPPORT_TIERS } from '@/lib/support/rules'
 
 // Cómo se consigue Premium con una donación en Ko-fi, en «Suscripción» y en /premium. Con las
 // donaciones apagadas las dos páginas siguen como antes («Muy pronto»): plan-card y premium-page.
@@ -30,10 +31,15 @@ describe('KofiSupport', () => {
       />,
     )
 
-  it('dice el mínimo y lo que da, con el código para el mensaje y Ko-fi en otra pestaña', () => {
+  it('dice lo que da cada importe, con el código para el mensaje y Ko-fi en otra pestaña', () => {
     const host = support()
     expect(host.querySelector('h2')?.textContent).toBe('Cómo tener Premium')
-    expect(host.textContent).toContain('desde 4 euros, te da 30 días de Premium.')
+    expect([...host.querySelectorAll('li')].map((li) => li.textContent)).toEqual([
+      '4 € 30 días',
+      '10 € 3 meses',
+      '18 € 6 meses',
+      '32 € 12 meses',
+    ])
     expect(host.querySelector('code')?.textContent).toBe('TA-ABCD2345')
     expect(host.querySelector('button')?.getAttribute('aria-label')).toBe('Copiar el código')
     const link = host.querySelector('a')
@@ -79,7 +85,12 @@ describe('/premium con donaciones', () => {
     expect(host.textContent).not.toMatch(/muy pronto|Próximamente/i)
     const card = host.querySelector('.pr__soon')
     expect(card?.querySelector('h2')?.textContent).toBe('Cómo tener Premium')
-    expect(card?.textContent).toContain('desde 4 euros')
+    expect(card?.textContent).toContain('30 días desde 4 euros')
+    // Los importes, los mismos que da el servidor.
+    const amounts = card!.textContent!.matchAll(/desde (\d+)/g)
+    expect([...amounts].map(([, euros]) => Number(euros) * 100)).toEqual(
+      SUPPORT_TIERS.map(({ cents }) => cents),
+    )
     expect(hrefs(card!)).toEqual(['/cuenta/suscripcion'])
     expect(host.textContent).toContain('¿Premium se renueva solo?')
     expect(host.textContent).not.toContain('¿Cuándo abre Premium?')

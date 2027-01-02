@@ -255,7 +255,7 @@ describe('MembersView', () => {
       'Manual (regalo de Navidad): Vigente, hasta el 14 de enero de 2027',
       'Manual (dado desde el panel): Terminado, acabó el 14 de enero de 2027',
       'Manual (dado desde el panel): Revocado, iba hasta el 14 de enero de 2027',
-      'Ko-fi (30 días por su apoyo): Vigente, hasta el 14 de enero de 2027',
+      'Ko-fi (por su apoyo): Vigente, hasta el 14 de enero de 2027',
       'Paddle (mensual): Vigente, hasta el 14 de enero de 2027',
     ])
     expect(rows.map((row) => row.querySelectorAll('button').length)).toEqual([1, 0, 0, 1, 0])
@@ -281,11 +281,20 @@ describe('MembersView', () => {
         currency: null,
         paidAt: new Date('2027-01-06T15:00:00Z'),
       },
+      {
+        id: 'p3',
+        source: 'kofi',
+        ref: 'pago-3',
+        name: 'Eva',
+        amountCents: 1000,
+        currency: 'EUR',
+        paidAt: new Date('2027-01-07T15:00:00Z'),
+      },
     ])
     const page = await render({ q: 'ana' })
     const waiting = page.querySelector('.ta-accounts__waiting')!
-    expect(words(waiting.querySelector('summary'))).toBe('Apoyos sin cuenta 2')
-    const [one, two] = waiting.querySelectorAll('li')
+    expect(words(waiting.querySelector('summary'))).toBe('Apoyos sin cuenta 3')
+    const [one, two, three] = waiting.querySelectorAll('li')
     expect(words(one!.querySelector('span'))).toBe(
       'Ana, Ko-fi, GBP 5,50, del 5 de enero de 2027Pago pago-1',
     )
@@ -296,6 +305,12 @@ describe('MembersView', () => {
     expect(form.action).toContain('assign-action')
     expect(fields(form)).toEqual({ q: 'ana', paymentId: 'p1' })
     expect(form.querySelector<HTMLInputElement>('input[name=email]')!.required).toBe(true)
+    // En euros el tiempo lo dice el importe; en otra moneda lo elige quien lo da.
+    const times = [...form.querySelectorAll<HTMLOptionElement>('select[name=days] option')]
+    expect(times.map(({ value }) => value)).toEqual(['30', '90', '180', '365'])
+    expect(words(form.querySelector('button'))).toBe('Dar ese tiempo')
+    expect(three!.querySelector('select')).toBeNull()
+    expect(words(three!.querySelector('button'))).toBe('Dar 90 días')
   })
 
   it('sin apoyos esperando no hay nada que enseñar', async () => {

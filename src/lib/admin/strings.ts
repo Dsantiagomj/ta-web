@@ -496,7 +496,7 @@ export const panelStrings = {
     plans: {
       beta: 'dado desde el panel',
       'navidad-2026': 'regalo de Navidad',
-      apoyo: '30 días por su apoyo',
+      apoyo: 'por su apoyo',
     } as Record<string, string>,
     statuses: {
       active: 'Vigente',
@@ -521,14 +521,17 @@ export const panelStrings = {
     waiting: {
       title: 'Apoyos sin cuenta',
       intro:
-        'Pagos de Ko-fi que dan 30 días de Premium y no sabemos de quién son, o en otra ' +
-        'moneda: comprueba que lleguen a 4 euros. Escribe el correo de su cuenta para ' +
-        'dárselos. Si nadie los pide, se borran solos.',
+        'Pagos de Ko-fi que dan Premium y no sabemos de quién son, o en otra moneda: comprueba ' +
+        'cuántos euros son y elige el tiempo. Escribe el correo de su cuenta para dárselo. Si ' +
+        'nadie los pide, se borran solos.',
       noName: 'Sin nombre',
       paidOn: (date: string) => `del ${date}`,
       ref: (ref: string) => `Pago ${ref}`,
       emailLabel: 'Correo de su cuenta',
-      assign: 'Dar 30 días',
+      assign: (days: number) => `Dar ${days} días`,
+      assignChosen: 'Dar ese tiempo',
+      daysLabel: 'Tiempo que da',
+      daysOption: (cents: number, days: number) => `${days} días (desde ${cents / 100} €)`,
     },
     notices: {
       granted: 'Listo: ya tiene Premium.',
