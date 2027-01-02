@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { Card } from '@/components/ui/Card'
+import { ButtonLink } from '@/components/ui/Button'
 import { Picture } from '@/components/ui/Picture'
 import type { ImageAsset } from '@/components/ui/types'
 import { StaticImg } from '@/components/site/StaticImg'
@@ -9,6 +9,7 @@ import type { Invitation } from '@/lib/members/groups'
 import { ENTRAR, withNext } from '../entrar/links'
 
 import { grupoStrings as s } from './grupo-strings'
+import { GroupScene } from './GroupScene'
 import { JoinForm, type JoinCharacter } from './JoinForm'
 
 export type InvitationViewer =
@@ -36,18 +37,15 @@ const Mates = ({ invitation }: { invitation: Invitation }) => (
 )
 
 function Title({ children }: { children: ReactNode }) {
-  return (
-    <h1 className="gp-title" id="gp-title" tabIndex={-1}>
-      {children}
-    </h1>
-  )
+  return <h1 className="side__t">{children}</h1>
 }
 
 /**
- * La tarjeta de /grupo/<código> (S5, prototipo `invitacion.html`): el huevo de la checklist, un
- * título, las caras con «N de 8 en el grupo» y un estado: abierto (con sesión, el formulario
- * para entrar; sin ella, «Crear cuenta» y «Entrar»), caducado, lleno, en pausa (sin decir por
- * qué) o ya dentro. Es del servidor: solo el formulario de entrar es del cliente.
+ * /grupo/<código> (S5; docs/agents/design/premium.md, Checklists en grupo): la checklist, un
+ * título, las caras con «N de 8 en el grupo», al lado la isla con el grupo (GroupScene), y un
+ * estado: abierto (con sesión, el formulario para entrar; sin ella, «Crear cuenta» y «Entrar»),
+ * caducado, lleno, en pausa (sin decir por qué) o ya dentro. Es del servidor: solo el formulario de
+ * entrar es del cliente.
  */
 export function InvitationCard({
   code,
@@ -64,9 +62,9 @@ export function InvitationCard({
   const href = `/${checklist.slug}`
   const here = `/grupo/${code}`
   const seeChecklist = (
-    <a className="gp-b gp-b--ghost" href={href}>
+    <ButtonLink variant="secondary" href={href}>
       {s.expired.seeChecklist}
-    </a>
+    </ButtonLink>
   )
 
   let body: ReactNode
@@ -76,13 +74,11 @@ export function InvitationCard({
         <>
           <Title>{s.member.title}</Title>
           <Mates invitation={invitation} />
-          <p className="gp-p">
+          <p className="side__l">
             {s.member.lead} <b>{invitation.joinedAs}</b>. {s.member.tail}
           </p>
-          <div className="gp-acts">
-            <a className="gp-b gp-b--solid" href={href}>
-              {s.member.go}
-            </a>
+          <div className="side__go">
+            <ButtonLink href={href}>{s.member.go}</ButtonLink>
           </div>
         </>
       )
@@ -91,8 +87,8 @@ export function InvitationCard({
       body = (
         <>
           <Title>{s.expired.title}</Title>
-          <p className="gp-p">{s.expired.lead(owner)}</p>
-          <div className="gp-acts">{seeChecklist}</div>
+          <p className="side__l">{s.expired.lead(owner)}</p>
+          <div className="side__go">{seeChecklist}</div>
         </>
       )
       break
@@ -101,8 +97,8 @@ export function InvitationCard({
         <>
           <Title>{s.full.title}</Title>
           <Mates invitation={invitation} />
-          <p className="gp-p">{s.full.lead(owner, invitation.max)}</p>
-          <div className="gp-acts">{seeChecklist}</div>
+          <p className="side__l">{s.full.lead(owner, invitation.max)}</p>
+          <div className="side__go">{seeChecklist}</div>
         </>
       )
       break
@@ -111,8 +107,8 @@ export function InvitationCard({
         <>
           <Title>{s.paused.title}</Title>
           <Mates invitation={invitation} />
-          <p className="gp-p">{s.paused.lead(owner)}</p>
-          <div className="gp-acts">{seeChecklist}</div>
+          <p className="side__l">{s.paused.lead(owner)}</p>
+          <div className="side__go">{seeChecklist}</div>
         </>
       )
       break
@@ -123,32 +119,28 @@ export function InvitationCard({
           <Mates invitation={invitation} />
           {!viewer.signedIn ? (
             <>
-              <p className="gp-p">{s.signedOut.lead}</p>
-              <div className="gp-acts">
-                <a className="gp-b gp-b--solid" href={withNext(ENTRAR.signUp, here)}>
-                  {s.signedOut.signUp}
-                </a>
-                <a className="gp-b gp-b--ghost" href={withNext(ENTRAR.signIn, here)}>
+              <p className="side__l">{s.signedOut.lead}</p>
+              <div className="side__go">
+                <ButtonLink href={withNext(ENTRAR.signUp, here)}>{s.signedOut.signUp}</ButtonLink>
+                <ButtonLink variant="secondary" href={withNext(ENTRAR.signIn, here)}>
                   {s.signedOut.signIn}
-                </a>
+                </ButtonLink>
               </div>
               <p className="gp-note">{s.signedOut.note}</p>
             </>
           ) : viewer.characters.length === 0 ? (
             <>
-              <p className="gp-p">{s.noCharacter.lead}</p>
-              <div className="gp-acts">
-                <a className="gp-b gp-b--solid" href={viewer.welcomeHref}>
-                  {s.noCharacter.create}
-                </a>
-                <a className="gp-b gp-b--ghost" href={href}>
+              <p className="side__l">{s.noCharacter.lead}</p>
+              <div className="side__go">
+                <ButtonLink href={viewer.welcomeHref}>{s.noCharacter.create}</ButtonLink>
+                <ButtonLink variant="secondary" href={href}>
                   {s.open.notNow}
-                </a>
+                </ButtonLink>
               </div>
             </>
           ) : (
             <>
-              <p className="gp-p">{s.open.lead}</p>
+              <p className="side__l">{s.open.lead}</p>
               <JoinForm code={code} checklistHref={href} characters={viewer.characters} />
             </>
           )}
@@ -157,21 +149,28 @@ export function InvitationCard({
       break
   }
 
+  // Ya dentro, el suyo va en su sitio y no con los demás.
+  const mine =
+    invitation.state === 'member'
+      ? invitation.faces.find((face) => face.name === invitation.joinedAs)
+      : undefined
   return (
-    <div className="gp-wrap">
-      <Card as="section" className="gp-card" aria-labelledby="gp-title">
-        <p className="gp-kicker">{s.eyebrow}</p>
+    <>
+      <div className="side__col gp">
         <a className="gp-ck" href={href}>
-          <span className="gp-egg">
-            {checklist.egg && <Picture image={checklist.egg} alt="" sizes="2.75rem" />}
-          </span>
-          <span>
-            <b>{checklist.name}</b>
-            <small>{s.siteName}</small>
-          </span>
+          {checklist.egg && (
+            <span className="gp-egg">
+              <Picture image={checklist.egg} alt="" sizes="2.75rem" />
+            </span>
+          )}
+          <b>{checklist.name}</b>
         </a>
         {body}
-      </Card>
-    </div>
+      </div>
+      <GroupScene
+        people={invitation.state === 'expired' ? [] : invitation.faces.filter((f) => f !== mine)}
+        seat={invitation.state === 'open' ? 'open' : (mine ?? null)}
+      />
+    </>
   )
 }

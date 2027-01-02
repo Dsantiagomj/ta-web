@@ -1,57 +1,31 @@
-/* /grupo/<código> (PREM-7): la invitación a un grupo de checklist. Solo tokens del sistema. */
+/* /grupo/<código> (PREM-7; docs/agents/design/premium.md, Checklists en grupo): la invitación a un
+   grupo de checklist. El texto y la escena son los de site/side/side.css; aquí, lo del grupo. */
 
-@keyframes gp-rise {
-  from {
-    opacity: 0;
-    transform: translateY(0.375rem);
-  }
-}
-
-.gp-wrap {
-  display: grid;
-  place-items: start center;
-  min-height: 70vh;
-  padding: 3rem var(--frame-pad) 4rem;
-}
-
-.gp-card {
-  display: grid;
-  gap: 1rem;
-  width: min(30rem, 100%);
-  padding: 1.75rem;
-  box-shadow: var(--shadow-float);
-  animation: gp-rise var(--duration-enter) var(--ease-out) both;
-}
-
-.gp-kicker {
-  margin: 0;
-  color: var(--color-accent-2);
-  font: var(--text-eyebrow--font-weight) var(--text-eyebrow) / 1 var(--font-ui);
-  letter-spacing: var(--text-eyebrow--letter-spacing);
-  text-transform: uppercase;
+.gp .side__t {
+  font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.5rem);
+  overflow-wrap: anywhere;
 }
 
 /* La checklist a la que invitan, con su huevo: lleva a su página. */
 .gp-ck {
-  display: flex;
-  gap: 0.75rem;
+  display: inline-flex;
+  justify-self: start;
+  gap: 0.625rem;
   align-items: center;
+  max-width: 100%;
   min-height: 2.75rem;
-  padding: 0.5rem 0.75rem 0.5rem 0.5rem;
-  border-radius: var(--radius-md);
-  background: var(--color-well);
   color: var(--color-ink);
+  font: 600 1.0625rem/1.3 var(--font-ui);
   text-decoration: none;
 }
 
-.gp-ck b {
-  display: block;
-  font: 600 var(--text-sm) / 1.3 var(--font-ui);
+.gp-ck:hover b {
+  text-decoration: underline;
+  text-underline-offset: 0.1875rem;
 }
 
-.gp-ck small {
-  color: var(--color-muted);
-  font-size: var(--text-xs);
+.gp-ck b {
+  font-weight: inherit;
 }
 
 .gp-egg {
@@ -68,32 +42,20 @@
   object-fit: contain;
 }
 
-.gp-title {
-  margin: 0.25rem 0 0;
-  font: 700 var(--text-xl) / 1.25 var(--font-title);
-  outline: none;
-}
-
-.gp-p {
-  margin: 0;
-  color: var(--color-ink-2);
-  line-height: 1.55;
-}
-
 .gp-note {
-  margin: 0;
-  color: var(--color-muted);
-  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
   line-height: 1.5;
 }
 
 /* Las caras de quien ya está, con «N de 8 en el grupo». */
 .gp-mates {
   display: flex;
-  gap: 0.625rem;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
   align-items: center;
-  color: var(--color-ink-2);
-  font: 600 var(--text-sm) / 1 var(--font-ui);
+  color: var(--color-ink);
+  font: 600 1rem/1.3 var(--font-ui);
 }
 
 .gp-faces {
@@ -104,19 +66,18 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
-  margin-left: -0.5rem;
+  width: 2.5rem;
+  height: 2.5rem;
   overflow: hidden;
-  border: 2px solid var(--color-surface);
   border-radius: 50%;
-  background: var(--color-well);
+  background: var(--color-raised);
+  box-shadow: 0 0 0 2px var(--color-bg);
   color: var(--color-ink-2);
-  font: 700 var(--text-xs) / 1 var(--font-ui);
+  font: 700 var(--text-sm) / 1 var(--font-ui);
 }
 
-.gp-face:first-child {
-  margin-left: 0;
+.gp-faces .gp-face + .gp-face {
+  margin-left: -0.625rem;
 }
 
 .gp-face img {
@@ -142,26 +103,56 @@
 }
 
 .gp-q {
+  margin-bottom: 0.625rem;
   padding: 0;
-  font: 700 var(--text-sm) / 1.3 var(--font-ui);
+  color: var(--color-ink);
+  font: 700 1.0625rem/1.3 var(--font-ui);
 }
 
+.gp-find input {
+  width: 100%;
+  height: 2.75rem;
+  padding: 0 0.875rem;
+  border: 1.5px solid var(--color-muted);
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
+  color: var(--color-ink);
+  font: 500 var(--text-base) / 1 var(--font-body);
+}
+
+.gp-find input::placeholder {
+  color: var(--color-ink-2);
+}
+
+/* Con muchos personajes la lista se desliza por dentro: el botón sigue a la vista. */
 .gp-chars {
   display: grid;
-  gap: 0.25rem;
+  gap: 0.375rem;
+  max-height: 14.5rem;
+  margin: -0.25rem;
+  padding: 0.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .gp-opt {
   position: relative;
   display: grid;
-  grid-template-columns: 2.25rem minmax(0, 1fr) 1.25rem;
+  grid-template-columns: 2.5rem minmax(0, 1fr) 1.5rem;
   gap: 0.75rem;
   align-items: center;
-  min-height: 3rem;
-  padding: 0.25rem 0.75rem 0.25rem 0.5rem;
+  min-height: 3.5rem;
+  padding: 0.375rem 0.75rem;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
   cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.gp-opt[hidden] {
+  display: none;
 }
 
 .gp-opt:has(input:checked) {
@@ -181,119 +172,130 @@
   pointer-events: none;
 }
 
-.gp-face--lg {
-  width: 2.25rem;
-  height: 2.25rem;
-  margin-left: 0;
-  border-color: var(--color-slot-line);
-  background: var(--color-slot);
-}
-
-.gp-opt:has(input:checked) .gp-face--lg {
-  border-color: var(--color-accent);
-}
-
 .gp-opt__x {
   display: grid;
   min-width: 0;
-  line-height: 1.25;
 }
 
 .gp-opt__x b {
   overflow: hidden;
-  font: 600 0.9375rem / 1.25 var(--font-ui);
+  color: var(--color-ink);
+  font: 600 1rem/1.3 var(--font-ui);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .gp-opt__x small {
-  color: var(--color-muted);
-  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
 }
 
 .gp-opt__tick {
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 1.5rem;
+  height: 1.5rem;
   fill: none;
   stroke: var(--color-accent);
-  stroke-width: 2.4;
+  stroke-width: 2.6;
   stroke-linecap: round;
   stroke-linejoin: round;
   opacity: 0;
-  transform: scale(0.6);
+  scale: 0.6;
   transition:
     opacity var(--duration-fast) var(--ease-out),
-    transform var(--duration-fast) var(--ease-out);
+    scale var(--duration-base) var(--ease-out);
 }
 
 .gp-opt:has(input:checked) .gp-opt__tick {
   opacity: 1;
-  transform: none;
+  scale: 1;
 }
 
 .gp-error {
-  margin: 0;
   color: var(--color-danger);
   font: 600 var(--text-sm) / 1.4 var(--font-ui);
 }
 
-.gp-acts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+/* Desactivado hasta que la página responde, pero se ve como siempre (ScriptForm.tsx). */
+.gp-join button[data-waiting] {
+  opacity: 1;
 }
 
-.gp-b {
-  display: inline-flex;
-  gap: 0.375rem;
-  align-items: center;
-  justify-content: center;
-  min-height: 2.75rem;
-  padding: 0 1rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius-pill);
-  font: 700 var(--text-sm) / 1 var(--font-ui);
-  text-decoration: none;
-  cursor: pointer;
-  transition:
-    background-color var(--duration-fast) var(--ease-standard),
-    transform var(--duration-press) var(--ease-out);
+/* ── La isla ──────────────────────────────────────────────────────── */
+
+.side__w--island {
+  --ratio: 2.0752;
+  --zoom: 1.75;
+  --fx: 0.525;
+  --fy: 0.47;
+  --sx: 50cqw;
+  --sy: 50cqh;
+  --shade: linear-gradient(rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.2));
+  background-image: var(--shade), url('/img/inicio/paisaje-submar-800.avif');
 }
 
-.gp-b:active {
-  transform: scale(0.97);
+[data-mode='light'] .side__w--island {
+  --shade: linear-gradient(transparent, transparent);
 }
 
-.gp-b:disabled:not([data-waiting]) {
-  opacity: 0.4;
-  pointer-events: none;
+/* Alguien en su casilla: --x y --y son sus pies. Debajo, su sombra. */
+.gp-in {
+  position: absolute;
+  top: calc(var(--y) * 100%);
+  left: calc(var(--x) * 100%);
+  z-index: var(--z);
 }
 
-.gp-b--solid {
-  background: var(--color-btn);
-  color: var(--color-btn-ink);
+.gp-in::before {
+  content: '';
+  position: absolute;
+  width: calc(var(--H) * 0.13);
+  aspect-ratio: 2.2;
+  border-radius: 50%;
+  background: rgb(10 30 50 / 0.32);
+  translate: -50% -50%;
 }
 
-.gp-b--solid:hover {
-  background: var(--color-btn-hi);
+.gp-in img {
+  position: absolute;
+  bottom: calc(var(--H) * -0.012);
+  left: 0;
+  width: auto;
+  max-width: none;
+  height: calc(var(--H) * 0.27);
+  translate: -50% 0;
 }
 
-.gp-b--ghost {
-  border-color: var(--color-line);
-  background: none;
-  color: var(--color-ink);
+/* El sitio de quien mira: un hueco con luz, donde entra el personaje que elige. */
+.gp-in--free::before {
+  width: calc(var(--H) * 0.2);
+  background: radial-gradient(
+    closest-side,
+    rgb(255 244 180 / 0.95),
+    rgb(255 214 90 / 0.5) 60%,
+    transparent
+  );
+  animation: side-glow 1.4s ease-in-out infinite alternate;
 }
 
-.gp-b--ghost:hover {
-  background: var(--color-well);
+.gp-in--free img {
+  animation: gp-arrive var(--duration-slow) var(--ease-out);
 }
 
-@media (max-width: 40rem) {
-  .gp-card {
-    padding: 1.25rem;
+@keyframes gp-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-12%);
   }
+}
 
-  .gp-wrap {
-    padding-top: 1.5rem;
+@media (min-width: 50rem) {
+  .side__w--island {
+    background-image: var(--shade), url('/img/inicio/paisaje-submar-1600.avif');
+  }
+}
+
+@media (min-width: 64rem) {
+  .side__w--island {
+    --zoom: 1.45;
   }
 }

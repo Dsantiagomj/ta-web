@@ -3,14 +3,16 @@
 // checklist y su panel viven con ellos (`group-ui`).
 export const grupoStrings = {
   metaTitle: 'Invitación a un grupo',
-  eyebrow: 'Invitación a un grupo',
-  siteName: 'Torrente Arcano',
   title: (owner: string) => `${owner} te invita a hacer esta checklist en grupo`,
   count: (count: number, max: number) => `${count} de ${max} en el grupo`,
   facesLabel: 'Quién está en el grupo',
   open: {
     lead: 'Cada uno marca lo suyo y todos ven quién va por qué paso y a quién le falta cada uno. No necesitas Premium.',
     question: '¿Con qué personaje entras?',
+    /** Con muchos personajes (JoinForm). */
+    find: 'Buscar un personaje',
+    findHint: 'Nombre, clase o servidor',
+    notFound: 'No encontramos a nadie con ese nombre, clase o servidor.',
     note: 'El grupo verá el nombre del personaje, su cara y su avance en esta checklist. Nada más: ni tu correo ni tus otros personajes.',
     join: 'Unirme al grupo',
     joining: 'Entrando…',

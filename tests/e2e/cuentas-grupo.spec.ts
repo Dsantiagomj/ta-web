@@ -48,6 +48,9 @@ test('Lin crea el grupo, Kiwi entra gratis con el enlace y cada uno ve el avance
   )
   await expect(guest.page.getByText('1 de 8 en el grupo')).toBeVisible()
   await expect(guest.page.getByRole('radio', { name: /Kiwi/ })).toBeChecked()
+  // En la isla, Lin y, en el sitio libre, Kiwi.
+  await expect(guest.page.locator('.gp-in img')).toHaveCount(2)
+  await expect(guest.page.locator('.gp-in--free img')).toBeVisible()
   await guest.page.getByRole('button', { name: 'Unirme al grupo' }).click()
   await expect(guest.page).toHaveURL(url)
   await expect(groupButton(guest.page)).toHaveAccessibleName('Grupo de esta checklist: 2 personas')
