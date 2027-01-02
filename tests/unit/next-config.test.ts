@@ -22,7 +22,7 @@ describe('next.config', () => {
     expect(handler.default.name).toBe('CompressedCache')
     // El sitio entero comprimido, con margen, y lejos de lo que pesa el proceso.
     const limit = nextConfig.cacheMaxMemorySize ?? 0
-    expect(limit).toBeGreaterThanOrEqual(128 * 1024 * 1024)
+    expect(limit).toBeGreaterThanOrEqual(224 * 1024 * 1024)
     expect(limit).toBeLessThanOrEqual(256 * 1024 * 1024)
   })
 

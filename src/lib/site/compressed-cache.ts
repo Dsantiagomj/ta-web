@@ -33,7 +33,17 @@ const { default: FileSystemCache } = createRequire(import.meta.url)(
 /** El reloj con el que Next compara cuándo se guardó algo y cuándo caducó su etiqueta. */
 const now = () => Math.floor(performance.timeOrigin + performance.now())
 
+/** Lo que se guarda, para el aviso. */
+type Kind = 'páginas' | 'tarjetas' | 'lecturas'
+
+/** Una redirección o un 404 cuentan como páginas. */
+function kindOf(value: CacheHandlerValue['value']): Kind {
+  if (value?.kind === 'FETCH') return 'lecturas'
+  return value?.kind === 'APP_ROUTE' ? 'tarjetas' : 'páginas'
+}
+
 interface Entry extends Omit<CacheHandlerValue, 'value'> {
+  kind: Kind
   /** El valor tal cual: mientras se comprime y mientras está entre los más recientes. */
   value?: CacheHandlerValue['value']
   packed?: Uint8Array
@@ -50,6 +60,9 @@ interface Entry extends Omit<CacheHandlerValue, 'value'> {
  * las más vistas se quedan abiertas, como en Next, que guarda así 50 MB.
  */
 const OPEN_SHARE = 1 / 4
+
+/** Si comprimido ocupa más que esta parte (una imagen), tenerlo además abierto no ahorra nada. */
+const WORTH_OPENING = 0.9
 
 /** Como mucho un aviso de caché llena por hora: que se repita dice que el tope se quedó corto. */
 const WARN_EVERY_MS = 60 * 60_000
@@ -106,7 +119,7 @@ export class CompressedStore {
    */
   async prepare(key: string): Promise<void> {
     const entry = this.entries.get(key)
-    if (!entry?.packed || entry.value !== undefined || entry.rawSize > this.maxOpenBytes) return
+    if (!entry?.packed || entry.value !== undefined || !this.staysOpen(entry)) return
     entry.opening ??= this.openAway(key, entry, entry.packed)
     await entry.opening
   }
@@ -142,7 +155,8 @@ export class CompressedStore {
     const size = key.length + raw.length
     // Más grande que el tope: echaría a todas las demás y tampoco cabría.
     if (size > this.maxBytes) return
-    const entry: Entry = { value, lastModified, cacheControl, rawSize: raw.length, size }
+    const kind = kindOf(value)
+    const entry: Entry = { kind, value, lastModified, cacheControl, rawSize: raw.length, size }
     this.entries.set(key, entry)
     this.bytes += size
     pack(raw, (error, packed) => {
@@ -178,13 +192,18 @@ export class CompressedStore {
     entry.size = size
   }
 
+  /** Si merece quedarse abierta: cabe, y abrirla de nuevo costaría. */
+  private staysOpen({ packed, rawSize }: Entry): boolean {
+    return rawSize <= this.maxOpenBytes && packed!.length < rawSize * WORTH_OPENING
+  }
+
   /** Deja abierta la entrada recién usada y cierra las que hace más que no se usan. */
   private keepOpen(key: string, entry: Entry, value: CacheHandlerValue['value']): void {
     if (this.open.delete(key)) {
       this.open.set(key, entry)
       return
     }
-    if (entry.rawSize > this.maxOpenBytes) return
+    if (!this.staysOpen(entry)) return
     for (const [oldKey, old] of this.open) {
       if (this.openBytes + entry.rawSize <= this.maxOpenBytes) break
       this.close(oldKey, old)
@@ -211,20 +230,52 @@ export class CompressedStore {
     this.bytes -= entry.size
   }
 
+  /**
+   * Hace sitio. Las tarjetas salen antes que nada: no se comprimen, juntas pesan más de la mitad que
+   * las páginas y perder una solo cuesta pintarla de nuevo. Por eso solo se avisa de lo demás.
+   */
   private evict(): void {
-    for (const key of this.entries.keys()) {
-      if (this.bytes <= this.maxBytes) break
-      this.remove(key)
-      this.evicted++
-    }
+    this.evictOldest((entry) => entry.kind === 'tarjetas')
+    this.evicted += this.evictOldest(() => true)
     if (!this.evicted || now() - this.warnedAt < WARN_EVERY_MS) return
     console.warn(
       `La caché de páginas y datos ha llegado a su tope. Han salido ${this.evicted} entradas desde ` +
         'el último aviso, y se generan de nuevo al pedirlas. Si se repite, sube cacheMaxMemorySize ' +
-        '(next.config.ts).',
+        `(next.config.ts). ${this.contents()}`,
     )
     this.warnedAt = now()
     this.evicted = 0
+  }
+
+  /** Quita las que hace más que no se usan hasta que quepa todo, y dice cuántas. */
+  private evictOldest(may: (entry: Entry) => boolean): number {
+    let gone = 0
+    if (this.bytes <= this.maxBytes) return gone
+    for (const [key, entry] of this.entries) {
+      if (!may(entry)) continue
+      this.remove(key)
+      gone++
+      if (this.bytes <= this.maxBytes) break
+    }
+    return gone
+  }
+
+  /** Qué ocupa el sitio: cuántas entradas de cada clase y sus MB, y los de las copias abiertas. */
+  private contents(): string {
+    const mb = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} MB`
+    const kinds: Record<Kind, { count: number; bytes: number }> = {
+      páginas: { count: 0, bytes: 0 },
+      tarjetas: { count: 0, bytes: 0 },
+      lecturas: { count: 0, bytes: 0 },
+    }
+    for (const [key, entry] of this.entries) {
+      kinds[entry.kind].count++
+      kinds[entry.kind].bytes += entry.size - (this.open.has(key) ? entry.rawSize : 0)
+    }
+    const parts = Object.entries(kinds).map(
+      ([kind, { count, bytes }]) => `${kind}: ${count} (${mb(bytes)})`,
+    )
+    return `Guarda ${parts.join('; ')}; sin comprimir: ${mb(this.openBytes)}.`
   }
 }
 

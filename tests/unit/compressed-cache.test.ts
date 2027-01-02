@@ -485,6 +485,53 @@ describe('el almacén comprimido', () => {
     expect(warn).toHaveBeenLastCalledWith(expect.stringContaining('Han salido 3 entradas'))
   })
 
+  it('sin sitio salen antes las tarjetas, sin aviso; si sale otra cosa, el aviso dice qué lo ocupa', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const full = new CompressedStore(7 * MB, 2 * MB)
+    const add = async (key: string, value: unknown) => {
+      full.set(key, { value: value as never, lastModified: 1 })
+      await packed()
+    }
+    const sized = (size: number) => ({ ...page(''), rscData: randomBytes(size) })
+    const card = { kind: 'APP_ROUTE', body: randomBytes(1.5 * MB), headers: {}, status: 200 }
+    const kept = (keys: string[]) => keys.filter((key) => full.get(key))
+
+    await add('/a', sized(MB))
+    await add('lectura', data('x'.repeat(1.5 * MB)))
+    for (const key of ['/a/og', '/b/og', '/c/og']) await add(key, card)
+    expect(kept(['/a', 'lectura', '/a/og', '/b/og', '/c/og'])).toEqual([
+      '/a',
+      'lectura',
+      '/b/og',
+      '/c/og',
+    ])
+    await add('/b', sized(4 * MB))
+    expect(kept(['/b/og', '/c/og', '/a', 'lectura', '/b'])).toEqual(['/a', 'lectura', '/b'])
+    expect(warn).not.toHaveBeenCalled()
+
+    await add('/c', sized(MB))
+    expect(kept(['/a', 'lectura', '/b', '/c'])).toEqual(['lectura', '/b', '/c'])
+    expect(warn).toHaveBeenCalledExactlyOnceWith(
+      expect.stringMatching(
+        /Han salido 1 entradas.*Guarda páginas: 2 \(5\.0 MB\); tarjetas: 0 \(0\.0 MB\); lecturas: 1 \(0\.0 MB\); sin comprimir: 1\.5 MB\./,
+      ),
+    )
+  })
+
+  it('una imagen no se guarda también abierta: comprimida ya ocupa lo mismo', async () => {
+    const body = randomBytes(50_000)
+    const card = { kind: 'APP_ROUTE', body, headers: {}, status: 200 }
+    await savePage(request(), '/a/og', card, ROUTE)
+    await packed()
+    vi.mocked(zstdDecompress).mockClear()
+    for (let visit = 0; visit < 2; visit++) {
+      expect((await readPage(request(), '/a/og', ROUTE))?.value).toStrictEqual(card)
+    }
+    expect(store().currentSize).toBeLessThan(51_000)
+    // Abrirla es copiarla: no hace falta otro hilo.
+    expect(zstdDecompress).not.toHaveBeenCalled()
+  })
+
   it('con la caché llena, abrir una entrada echa a otras y no a ella', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
     const full = new CompressedStore(100_000)

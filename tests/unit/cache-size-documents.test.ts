@@ -75,7 +75,8 @@ describe('lo que pesa la lectura en caché de cada documento', () => {
 
   it('cada lectura tiene su propio aviso en Sentry', async () => {
     big.text = 'x'.repeat(CACHE_ENTRY_WARN_AT)
-    for (const [name] of READS) await publishedSource[name]('prueba-x')
+    // Otro slug: cada entrada se avisa una vez por proceso, y «prueba-x» ya se avisó.
+    for (const [name] of READS) await publishedSource[name]('prueba-y')
     const fingerprints = captureMessage.mock.calls.map(([, info]) => info.fingerprint.join())
     expect(new Set(fingerprints).size).toBe(READS.length)
   })
