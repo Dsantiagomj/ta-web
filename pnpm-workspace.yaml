@@ -23,7 +23,14 @@ overrides:
   '@esbuild-kit/core-utils>esbuild': 0.25.12
   # Solo la rama 10 (typescript-eslint). La rama 3 la usan plugins de ESLint que llaman
   # a minimatch como función, y la 11 ya no lo permite.
-  minimatch@10: 11.0.13
+  minimatch@10: 11.0.33
+  # Los plugins de compilación de Sentry piden ^14, que no tiene arreglo: 15.0.14 cierra los dos
+  # avisos de glob (GHSA-ph72-6qx5-m2gq y GHSA-w4g8-mp59-hhc3). Trae minimatch 11.0.33.
+  glob@14: 15.0.21
+  # Payload fija 8.23.1, que solo usa en desarrollo; 8.23.4 cierra cuatro avisos altos.
+  ws@8: 8.23.4
+  # payload > json-schema-to-typescript, al generar los tipos; 4.3.3 cierra GHSA-2xrw-5p2q-h55j.
+  js-yaml@4: 4.3.3
   # @sentry/nextjs > @sentry/cloudflare y vitest piden ^8; 8.3.8 cierra el aviso crítico del
   # servidor de desarrollo expuesto en la red (GHSA-p4f5-76q4-ffq7, <8.3.7).
   vite: 8.3.8
