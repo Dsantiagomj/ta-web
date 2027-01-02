@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-import '@/components/members/members.css'
+import '@/components/offline/offline-page.css'
 import { OfflineFallback } from '@/components/offline/OfflineFallback'
 import { offlineUiStrings } from '@/components/offline/offline-strings'
 
@@ -24,12 +24,7 @@ export const metadata: Metadata = {
 export default async function SinConexionPage({ params }: { params: IndexParams }) {
   await onlyIndex(params)
   return (
-    <main id="contenido" className="mb-frame sv-page">
-      <header className="mb-head">
-        <p className="mb-eyebrow">{s.eyebrow}</p>
-        <h1 className="mb-title">{s.title}</h1>
-        <p className="mb-lead">{s.lead}</p>
-      </header>
+    <main id="contenido" className="side">
       <OfflineFallback />
     </main>
   )

@@ -54,12 +54,15 @@ export const offlineUiStrings = {
       'Borramos las copias de este dispositivo. Tu lista sigue en tu cuenta: si vuelves a Premium, se descargan otra vez.',
   },
   fallback: {
-    eyebrow: 'Sin conexión',
     title: 'Esta página no está guardada',
     lead: 'Sin internet solo se abren las guías que guardaste en este dispositivo.',
     listTitle: 'Tus guías sin conexión',
     empty:
       'No tienes guías guardadas en este dispositivo. Cuando vuelvas a tener internet, pulsa «Guardar» en las guías que quieras llevar contigo.',
     retry: 'Volver a intentarlo',
+    /** La red volvió con la página abierta. */
+    backTitle: 'Ha vuelto la conexión',
+    backLead: 'Ya puedes abrir la página que buscabas.',
+    open: 'Abrir la página',
   },
 } as const
